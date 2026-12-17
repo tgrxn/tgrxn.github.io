@@ -197,23 +197,34 @@
   <!-- HEADER -->
   <header class="sticky top-0 z-40 border-b border-[var(--ink)] bg-[var(--paper)]">
     <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
-      <a href="#top" class="font-title text-xs font-bold tracking-widest uppercase hover:underline sm:text-sm">
+      <a href="#top" class="font-title text-xs font-bold tracking-widest uppercase hover:underline sm:text-sm" data-i18n="brand">
         TEGAR / WEBSITE
       </a>
 
-      <nav aria-label="Primary" class="hidden items-center gap-5 text-xs uppercase md:flex">
-        <a href="#anything" class="hover:underline">01.Anything</a>
-        <a href="#notes" class="hover:underline">02.Notes</a>
-        <a href="#media" class="hover:underline">03.Media</a>
-        <a href="#contact" class="hover:underline">04.Contact</a>
+      <nav aria-label="Primary" data-i18n-aria="navPrimaryAria" class="hidden items-center gap-5 text-xs uppercase md:flex">
+        <a href="#anything" class="hover:underline" data-i18n="navAnything">01.Anything</a>
+        <a href="#notes" class="hover:underline" data-i18n="navNotes">02.Notes</a>
+        <a href="#media" class="hover:underline" data-i18n="navMedia">03.Media</a>
+        <a href="#contact" class="hover:underline" data-i18n="navContact">04.Contact</a>
       </nav>
 
       <div class="flex items-center gap-2">
+        <button
+          id="lang-toggle"
+          type="button"
+          class="btn-1bit rounded-sm px-3 py-2 text-xs font-semibold tracking-wider uppercase sm:px-2.5 sm:py-1.5"
+          aria-label="Toggle language (EN / ID)"
+          data-i18n-aria="langToggleAria"
+        >
+          ID
+        </button>
+
         <button
           id="theme-toggle"
           type="button"
           class="btn-1bit rounded-sm px-3 py-2 text-xs font-semibold tracking-wider uppercase sm:px-2.5 sm:py-1.5"
           aria-label="Toggle Light and Dark Mode"
+          data-i18n-aria="themeToggleAria"
         >
           ◐ DARK
         </button>
@@ -225,6 +236,7 @@
           aria-expanded="false"
           aria-controls="mobile-nav"
           aria-label="Toggle Navigation Menu"
+          data-i18n-aria="mobileMenuAria"
         >
           ≡
         </button>
@@ -234,13 +246,14 @@
     <nav
       id="mobile-nav"
       aria-label="Mobile"
+      data-i18n-aria="navMobileAria"
       class="hidden border-t border-[var(--ink)] bg-[var(--paper)] px-4 py-2 text-xs uppercase md:hidden"
     >
       <div class="flex flex-col divide-y divide-dotted divide-[var(--ink)]">
-        <a href="#anything" class="mobile-nav-link py-3 font-medium hover:underline">01 · Anything</a>
-        <a href="#notes" class="mobile-nav-link py-3 font-medium hover:underline">02 · Notes</a>
-        <a href="#media" class="mobile-nav-link py-3 font-medium hover:underline">03 · Media</a>
-        <a href="#contact" class="mobile-nav-link py-3 font-medium hover:underline">04 · Contact</a>
+        <a href="#anything" class="mobile-nav-link py-3 font-medium hover:underline" data-i18n="mobAnything">01 · Anything</a>
+        <a href="#notes" class="mobile-nav-link py-3 font-medium hover:underline" data-i18n="mobNotes">02 · Notes</a>
+        <a href="#media" class="mobile-nav-link py-3 font-medium hover:underline" data-i18n="mobMedia">03 · Media</a>
+        <a href="#contact" class="mobile-nav-link py-3 font-medium hover:underline" data-i18n="mobContact">04 · Contact</a>
       </div>
     </nav>
   </header>
@@ -252,43 +265,43 @@
     <section class="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start">
       <div class="space-y-5 sm:space-y-6 md:col-span-7">
         <div class="space-y-2">
-          <p class="text-[11px] tracking-widest uppercase sm:text-xs">
+          <p class="text-[11px] tracking-widest uppercase sm:text-xs" data-i18n="heroSubtitle">
             PERSONAL WEBSITE
           </p>
           <h1 class="text-3xl font-bold tracking-tight sm:text-5xl">TEGAR</h1>
-          <p class="text-xs leading-relaxed sm:text-sm">
+          <p class="text-xs leading-relaxed sm:text-sm" data-i18n="heroBio">
             Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
           </p>
         </div>
 
         <div class="border-1bit rounded-sm bg-[var(--paper)] p-3 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-bold">STATUS : ONLINE</span>
-            <span>UTC+7 · INDONESIA</span>
+            <span class="font-bold" data-i18n="statusLabel">STATUS : ONLINE</span>
+            <span data-i18n="locationLabel">UTC+7 · INDONESIA</span>
           </div>
         </div>
 
         <div class="space-y-1.5 pt-1 text-xs sm:space-y-2 sm:text-sm">
-          <p class="text-[11px] font-bold tracking-widest uppercase">CONTENTS</p>
+          <p class="text-[11px] font-bold tracking-widest uppercase" data-i18n="contentsHeading">CONTENTS</p>
           <a href="#anything" class="leader-row px-1 py-2 hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:py-0.5">
-            <span class="truncate">01. Anything</span>
+            <span class="truncate" data-i18n="tocAnything">01. Anything</span>
             <span class="leader-dots"></span>
-            <span class="shrink-0">04 ITEMS</span>
+            <span class="shrink-0" data-i18n="tocAnythingMeta">04 ITEMS</span>
           </a>
           <a href="#notes" class="leader-row px-1 py-2 hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:py-0.5">
-            <span class="truncate">02. Notes</span>
+            <span class="truncate" data-i18n="tocNotes">02. Notes</span>
             <span class="leader-dots"></span>
-            <span class="shrink-0">INDEX</span>
+            <span class="shrink-0" data-i18n="tocNotesMeta">INDEX</span>
           </a>
           <a href="#media" class="leader-row px-1 py-2 hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:py-0.5">
-            <span class="truncate">03. Media</span>
+            <span class="truncate" data-i18n="tocMedia">03. Media</span>
             <span class="leader-dots"></span>
-            <span class="shrink-0">GALLERY</span>
+            <span class="shrink-0" data-i18n="tocMediaMeta">03 TYPES</span>
           </a>
           <a href="#contact" class="leader-row px-1 py-2 hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:py-0.5">
-            <span class="truncate">04. Contact</span>
+            <span class="truncate" data-i18n="tocContact">04. Contact</span>
             <span class="leader-dots"></span>
-            <span class="shrink-0">DIRECT</span>
+            <span class="shrink-0" data-i18n="tocContactMeta">DIRECT</span>
           </a>
         </div>
       </div>
@@ -297,11 +310,12 @@
       <div class="mx-auto w-full max-w-xs sm:max-w-sm md:col-span-5 md:max-w-none">
         <div class="border-1bit shadow-1bit-dither rounded-sm bg-[var(--paper)]">
           <div class="flex items-center justify-between gap-2 border-b border-[var(--ink)] px-3 py-2 text-[11px] font-semibold sm:py-1.5">
-            <span class="truncate">LOG 00 · TEGAR.ENV</span>
+            <span class="truncate" data-i18n="portraitHeader">LOG 00 · TEGAR.ENV</span>
             <button
               id="portrait-mode-btn"
               type="button"
               class="btn-1bit shrink-0 rounded-sm px-2.5 py-1 text-[10px] font-bold uppercase sm:px-2 sm:py-0.5"
+              data-i18n-aria="portraitToggleAria"
             >
               VIEW: DITHER
             </button>
@@ -312,12 +326,14 @@
               id="hero-canvas"
               class="pixel-art"
               aria-label="Interactive 1-bit Bayer dithered sphere"
+              data-i18n-aria="heroCanvasAria"
             ></canvas>
 
             <pre
               id="hero-ascii"
               role="img"
               aria-label="ASCII art portrait of Tegar"
+              data-i18n-aria="heroAsciiAria"
               class="hidden h-full w-full select-none items-center justify-center overflow-hidden p-2 text-center text-[9px] leading-[1.15] sm:p-3 sm:text-[11px]"
             >
     .-------------------.
@@ -332,12 +348,12 @@
   | /  |   |  \  ::####:: |
   |/___|___|___\ ::::##:: |
   '-----------------------'
-  TAP / MOVE TO SHIFT
+  <span id="ascii-caption" data-i18n="asciiCaption">TAP / MOVE TO SHIFT</span>
             </pre>
           </div>
 
           <div class="flex items-center justify-between gap-2 border-t border-[var(--ink)] px-3 py-1.5 text-[10px]">
-            <span>GLOBE 4×4 · 1-BIT</span>
+            <span data-i18n="portraitFooter">GLOBE 4×4 · 1-BIT</span>
             <span id="coord-readout" class="truncate">LIGHT: 0.45, -0.35</span>
           </div>
         </div>
@@ -350,15 +366,15 @@
     <section id="anything" class="scroll-mt-20 space-y-6">
       <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p class="text-[11px] font-bold tracking-widest uppercase">SECTION 01</p>
-          <h2 class="text-xl font-bold tracking-tight sm:text-2xl">ANYTHING</h2>
+          <p class="text-[11px] font-bold tracking-widest uppercase" data-i18n="sec01Label">SECTION 01</p>
+          <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="sec01Title">ANYTHING</h2>
         </div>
 
-        <div id="project-filters" class="flex flex-wrap gap-2 text-xs" role="group" aria-label="Filter projects">
-          <button type="button" data-filter="ALL" aria-pressed="true" class="btn-1bit rounded-sm px-3 py-2 font-semibold sm:px-2.5 sm:py-1">ALL</button>
-          <button type="button" data-filter="RANDOM" aria-pressed="false" class="btn-1bit rounded-sm px-3 py-2 font-semibold sm:px-2.5 sm:py-1">RANDOM</button>
-          <button type="button" data-filter="ARCHIVE" aria-pressed="false" class="btn-1bit rounded-sm px-3 py-2 font-semibold sm:px-2.5 sm:py-1">ARCHIVE</button>
-          <button type="button" data-filter="DIARY" aria-pressed="false" class="btn-1bit rounded-sm px-3 py-2 font-semibold sm:px-2.5 sm:py-1">DIARY</button>
+        <div id="project-filters" class="flex flex-wrap gap-2 text-xs" role="group" aria-label="Filter projects" data-i18n-aria="filterGroupAria">
+          <button type="button" data-filter="ALL" data-i18n="filterAll" aria-pressed="true" class="btn-1bit rounded-sm px-3 py-2 font-semibold sm:px-2.5 sm:py-1">ALL</button>
+          <button type="button" data-filter="RANDOM" data-i18n="filterRandom" aria-pressed="false" class="btn-1bit rounded-sm px-3 py-2 font-semibold sm:px-2.5 sm:py-1">RANDOM</button>
+          <button type="button" data-filter="ARCHIVE" data-i18n="filterArchive" aria-pressed="false" class="btn-1bit rounded-sm px-3 py-2 font-semibold sm:px-2.5 sm:py-1">ARCHIVE</button>
+          <button type="button" data-filter="DIARY" data-i18n="filterDiary" aria-pressed="false" class="btn-1bit rounded-sm px-3 py-2 font-semibold sm:px-2.5 sm:py-1">DIARY</button>
         </div>
       </div>
 
@@ -370,41 +386,11 @@
     <!-- 02. NOTES -->
     <section id="notes" class="scroll-mt-20 space-y-6">
       <div>
-        <p class="text-[11px] font-bold tracking-widest uppercase">SECTION 02</p>
-        <h2 class="text-xl font-bold tracking-tight sm:text-2xl">NOTES</h2>
+        <p class="text-[11px] font-bold tracking-widest uppercase" data-i18n="sec02Label">SECTION 02</p>
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="sec02Title">NOTES</h2>
       </div>
 
-      <div class="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2 lg:grid-cols-3">
-        <div class="border-1bit space-y-2.5 rounded-sm bg-[var(--paper)] p-4">
-          <p class="border-b border-[var(--ink)] pb-1.5 font-bold uppercase">Lorem / Ipsum Sit</p>
-          <ul class="list-none space-y-1.5">
-            <li>▸ Lorem Ipsum Dolor Sit Amet</li>
-            <li>▸ Consectetur Adipiscing Elit</li>
-            <li>▸ Sed Do Eiusmod Tempor Labore</li>
-            <li>▸ Ut Enim Ad Minim Veniam Quis</li>
-          </ul>
-        </div>
-
-        <div class="border-1bit space-y-2.5 rounded-sm bg-[var(--paper)] p-4">
-          <p class="border-b border-[var(--ink)] pb-1.5 font-bold uppercase">Dolor &amp; Amet</p>
-          <ul class="list-none space-y-1.5">
-            <li>▸ Quis Nostrud Exercitation</li>
-            <li>▸ Ullamco Laboris Nisi Ut</li>
-            <li>▸ Aliquip Ex Ea Commodo Consequat</li>
-            <li>▸ Duis Aute Irure Dolor In</li>
-          </ul>
-        </div>
-
-        <div class="border-1bit space-y-2.5 rounded-sm bg-[var(--paper)] p-4">
-          <p class="border-b border-[var(--ink)] pb-1.5 font-bold uppercase">Tempor Elit</p>
-          <ul class="list-none space-y-1.5">
-            <li>▸ Reprehenderit In Voluptate</li>
-            <li>▸ Velit Esse Cillum Dolore</li>
-            <li>▸ Eu Fugiat Nulla Pariatur Sint</li>
-            <li>▸ Excepteur Sint Occaecat Culpa</li>
-          </ul>
-        </div>
-      </div>
+      <div id="notes-grid" class="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2 lg:grid-cols-3"></div>
     </section>
 
     <div class="dither-rule my-9 sm:my-12"></div>
@@ -412,8 +398,8 @@
     <!-- 03. MEDIA -->
     <section id="media" class="scroll-mt-20 space-y-6">
       <div>
-        <p class="text-[11px] font-bold tracking-widest uppercase">SECTION 03</p>
-        <h2 class="text-xl font-bold tracking-tight sm:text-2xl">MEDIA</h2>
+        <p class="text-[11px] font-bold tracking-widest uppercase" data-i18n="sec03Label">SECTION 03</p>
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="sec03Title">MEDIA</h2>
       </div>
 
       <div id="media-grid" class="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2 lg:grid-cols-3"></div>
@@ -424,8 +410,8 @@
     <!-- 04. CONTACT -->
     <section id="contact" class="scroll-mt-20 space-y-6">
       <div>
-        <p class="text-[11px] font-bold tracking-widest uppercase">SECTION 04</p>
-        <h2 class="text-xl font-bold tracking-tight sm:text-2xl">CONTACT</h2>
+        <p class="text-[11px] font-bold tracking-widest uppercase" data-i18n="sec04Label">SECTION 04</p>
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="sec04Title">CONTACT</h2>
       </div>
 
       <div class="space-y-3 text-xs sm:space-y-2 sm:text-sm">
@@ -433,9 +419,11 @@
           href="https://instagram.com/tgrxn"
           target="_blank"
           rel="noopener noreferrer"
+          aria-label="Instagram @tgrxn (opens in new tab)"
+          data-i18n-aria="contactInstagramAria"
           class="leader-row px-1 py-2.5 hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:py-1.5"
         >
-          <span class="shrink-0 font-bold">Instagram</span>
+          <span class="shrink-0 font-bold" data-i18n="contactInstagramLabel">Instagram</span>
           <span class="leader-dots"></span>
           <span class="shrink-0">@tgrxn ↗</span>
         </a>
@@ -446,8 +434,8 @@
   <!-- FOOTER -->
   <footer class="relative z-10 mt-10 border-t border-[var(--ink)] bg-[var(--paper)] sm:mt-12">
     <div class="mx-auto flex max-w-4xl flex-col items-center justify-between gap-3 px-4 py-6 text-center text-xs sm:flex-row sm:px-6 sm:text-left">
-      <span>© 2026 TEGAR</span>
-      <a href="#top" class="py-1 font-semibold hover:underline">↑ BACK TO TOP</a>
+      <span data-i18n="footerCopy">© 2026 TEGAR</span>
+      <a href="#top" class="py-1 font-semibold hover:underline" data-i18n="backToTop">↑ BACK TO TOP</a>
     </div>
   </footer>
 
@@ -468,6 +456,7 @@
           type="button"
           class="border-1bit bg-[var(--paper)] px-2.5 py-1 text-xs font-bold leading-none hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:px-2 sm:py-0.5"
           aria-label="Close modal"
+          data-i18n-aria="modalCloseAria"
         >
           ×
         </button>
@@ -492,17 +481,17 @@
 
         <div class="grid grid-cols-1 gap-3 border-y border-[var(--ink)] py-3 text-xs sm:grid-cols-2">
           <div>
-            <p class="font-bold uppercase">TITLE</p>
+            <p class="font-bold uppercase" data-i18n="modalRoleLabel">ROLE</p>
             <p id="modal-role" class="mt-0.5"></p>
           </div>
           <div>
-            <p class="font-bold uppercase">TITLE</p>
+            <p class="font-bold uppercase" data-i18n="modalToolsLabel">TOOLS</p>
             <p id="modal-tools" class="mt-0.5"></p>
           </div>
         </div>
 
         <div class="space-y-1.5">
-          <p class="text-xs font-bold uppercase">TITLE</p>
+          <p class="text-xs font-bold uppercase" data-i18n="modalOutcomesLabel">NOTES</p>
           <ul id="modal-outcomes" class="space-y-1 text-xs"></ul>
         </div>
 
@@ -510,6 +499,7 @@
           <button
             id="modal-close-footer"
             type="button"
+            data-i18n="modalClose"
             class="btn-1bit w-full rounded-sm px-3 py-2.5 text-xs font-bold uppercase sm:w-auto sm:py-1.5"
           >
             CLOSE WINDOW
@@ -519,79 +509,371 @@
     </div>
   </div>
 
+  <!-- FULL SCREEN MEDIA VIEWER MODAL -->
+  <div
+    id="media-modal"
+    class="fixed inset-0 z-50 hidden flex-col bg-[var(--paper)]"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="media-modal-title"
+  >
+    <div class="mac-titlebar flex shrink-0 items-center justify-between gap-2 border-b border-[var(--ink)] px-3 py-2 sm:py-1.5">
+      <button
+        id="media-modal-close-btn"
+        type="button"
+        class="border-1bit shrink-0 bg-[var(--paper)] px-2.5 py-1 text-xs font-bold leading-none hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:px-2 sm:py-0.5"
+        aria-label="Close media viewer"
+        data-i18n-aria="mediaCloseAria"
+      >
+        ×
+      </button>
+      <span
+        id="media-modal-window-label"
+        class="truncate bg-[var(--paper)] px-2 text-[11px] font-bold tracking-wider uppercase"
+      >
+        IMG 01 // FULLSCREEN.VIEW
+      </span>
+      <button
+        id="media-modal-fullscreen-btn"
+        type="button"
+        class="border-1bit shrink-0 bg-[var(--paper)] px-2.5 py-1 text-[10px] font-bold leading-none uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:px-2 sm:py-0.5"
+        aria-label="Toggle native browser fullscreen"
+        data-i18n-aria="mediaFullscreenAria"
+      >
+        [ ] FULL
+      </button>
+    </div>
+
+    <div
+      id="media-modal-stage"
+      class="flex flex-1 items-center justify-center overflow-auto p-4 sm:p-6"
+    ></div>
+
+    <div class="flex shrink-0 flex-col gap-3 border-t border-[var(--ink)] bg-[var(--paper)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      <div class="min-w-0 space-y-0.5">
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase">
+          <span id="media-modal-code"></span>
+          <span aria-hidden="true">·</span>
+          <span id="media-modal-type"></span>
+          <span aria-hidden="true">·</span>
+          <span id="media-modal-year"></span>
+        </div>
+        <h3 id="media-modal-title" class="font-title truncate text-sm font-bold tracking-tight sm:text-base"></h3>
+        <p id="media-modal-desc" class="truncate text-xs opacity-80"></p>
+      </div>
+      <button
+        id="media-modal-close-footer"
+        type="button"
+        data-i18n="mediaClose"
+        class="btn-1bit shrink-0 rounded-sm px-4 py-2 text-xs font-bold uppercase sm:py-1.5"
+      >
+        CLOSE
+      </button>
+    </div>
+  </div>
+
   <script>
     (() => {
       'use strict';
 
-      /* 1. DATA */
+      /* ---------------------------------------------------------------
+         1. AUTO-TRANSLATION ARCHITECTURE
+         To make any future item in PROJECTS, NOTES, or MEDIA_ITEMS
+         automatically translate when toggled between EN and ID, pass
+         either a plain string OR a localized object:
+           { en: 'English text', id: 'Teks Bahasa Indonesia' }
+         The `localize(value, lang)` helper handles both seamlessly.
+      --------------------------------------------------------------- */
+      let currentLang = 'en';
+      let currentFilter = 'ALL';
+      let activeModalProjectId = null;
+      let activeMediaKey = null;
+
+      const localize = (value, lang = currentLang) => {
+        if (value && typeof value === 'object' && !Array.isArray(value)) {
+          return value[lang] ?? value.en ?? value.id ?? '';
+        }
+        return value ?? '';
+      };
+
+      const TRANSLATIONS = {
+        en: {
+          pageTitle: 'TEGAR — 1-Bit Monochrome Index',
+          brand: 'TEGAR / WEBSITE',
+          navPrimaryAria: 'Primary navigation',
+          navMobileAria: 'Mobile navigation',
+          navAnything: '01.Anything',
+          navNotes: '02.Notes',
+          navMedia: '03.Media',
+          navContact: '04.Contact',
+          mobAnything: '01 · Anything',
+          mobNotes: '02 · Notes',
+          mobMedia: '03 · Media',
+          mobContact: '04 · Contact',
+          langToggleAria: 'Switch language to Indonesian',
+          themeToggleAria: 'Toggle Light and Dark Mode',
+          mobileMenuAria: 'Toggle Navigation Menu',
+          heroSubtitle: 'PERSONAL WEBSITE',
+          heroBio: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
+          statusLabel: 'STATUS : ONLINE',
+          locationLabel: 'UTC+7 · INDONESIA',
+          contentsHeading: 'CONTENTS',
+          tocAnything: '01. Anything',
+          tocAnythingMeta: '04 ITEMS',
+          tocNotes: '02. Notes',
+          tocNotesMeta: 'INDEX',
+          tocMedia: '03. Media',
+          tocMediaMeta: '03 TYPES',
+          tocContact: '04. Contact',
+          tocContactMeta: 'DIRECT',
+          portraitHeader: 'LOG 00 · TEGAR.ENV',
+          portraitToggleAria: 'Toggle between dithered sphere and ASCII portrait',
+          heroCanvasAria: 'Interactive 1-bit Bayer dithered sphere',
+          heroAsciiAria: 'ASCII art portrait of Tegar',
+          asciiCaption: 'TAP / MOVE TO SHIFT',
+          portraitFooter: 'GLOBE 4×4 · 1-BIT',
+          viewDither: 'VIEW: DITHER',
+          viewAscii: 'VIEW: ASCII',
+          lightPrefix: 'LIGHT:',
+          sec01Label: 'SECTION 01',
+          sec01Title: 'ANYTHING',
+          filterGroupAria: 'Filter projects',
+          filterAll: 'ALL',
+          filterRandom: 'RANDOM',
+          filterArchive: 'ARCHIVE',
+          filterDiary: 'DIARY',
+          reveal: 'REVEAL →',
+          openDetailsAria: 'Open details for',
+          sec02Label: 'SECTION 02',
+          sec02Title: 'NOTES',
+          sec03Label: 'SECTION 03',
+          sec03Title: 'MEDIA',
+          sec04Label: 'SECTION 04',
+          sec04Title: 'CONTACT',
+          contactInstagramLabel: 'Instagram',
+          contactInstagramAria: 'Instagram @tgrxn (opens in new tab)',
+          footerCopy: '© 2026 TEGAR',
+          backToTop: '↑ BACK TO TOP',
+          themeDark: '◐ DARK',
+          themeLight: '◑ LIGHT',
+          modalFileSuffix: 'REVEALED.TXT',
+          modalRoleLabel: 'ROLE',
+          modalToolsLabel: 'TOOLS',
+          modalOutcomesLabel: 'NOTES',
+          modalClose: 'CLOSE WINDOW',
+          modalCloseAria: 'Close modal',
+          mediaPreviewEmpty: 'PREVIEW EMPTY',
+          mediaOpenFullscreen: 'OPEN FULLSCREEN ↗',
+          mediaOpenAria: 'Open fullscreen preview for',
+          mediaFullscreenSuffix: 'FULLSCREEN.VIEW',
+          mediaFullscreenEnter: '[ ] FULL',
+          mediaFullscreenExit: 'EXIT',
+          mediaFullscreenAria: 'Toggle native browser fullscreen',
+          mediaClose: 'CLOSE',
+          mediaCloseAria: 'Close media viewer',
+          mediaEmptyHint: 'Add a file path or URL to `src` in MEDIA_ITEMS to automatically display this media in full screen.',
+        },
+        id: {
+          pageTitle: 'TEGAR — Indeks Monokrom 1-Bit',
+          brand: 'TEGAR / SITUS WEB',
+          navPrimaryAria: 'Navigasi utama',
+          navMobileAria: 'Navigasi seluler',
+          navAnything: '01.Apapun',
+          navNotes: '02.Catatan',
+          navMedia: '03.Media',
+          navContact: '04.Kontak',
+          mobAnything: '01 · Apapun',
+          mobNotes: '02 · Catatan',
+          mobMedia: '03 · Media',
+          mobContact: '04 · Kontak',
+          langToggleAria: 'Ganti bahasa ke Inggris',
+          themeToggleAria: 'Ganti Mode Terang dan Gelap',
+          mobileMenuAria: 'Buka atau Tutup Menu Navigasi',
+          heroSubtitle: 'SITUS PRIBADI',
+          heroBio: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
+          statusLabel: 'STATUS : DARING',
+          locationLabel: 'WIB (UTC+7) · INDONESIA',
+          contentsHeading: 'DAFTAR ISI',
+          tocAnything: '01. Apapun',
+          tocAnythingMeta: '04 ITEM',
+          tocNotes: '02. Catatan',
+          tocNotesMeta: 'INDEKS',
+          tocMedia: '03. Media',
+          tocMediaMeta: '03 TIPE',
+          tocContact: '04. Kontak',
+          tocContactMeta: 'LANGSUNG',
+          portraitHeader: 'LOG 00 · TEGAR.ENV',
+          portraitToggleAria: 'Ganti antara bola dither dan potret ASCII',
+          heroCanvasAria: 'Bola dither Bayer 1-bit interaktif',
+          heroAsciiAria: 'Potret seni ASCII Tegar',
+          asciiCaption: 'SENTUH / GESER UNTUK UBAH',
+          portraitFooter: 'BOLA 4×4 · 1-BIT',
+          viewDither: 'LIHAT: DITHER',
+          viewAscii: 'LIHAT: ASCII',
+          lightPrefix: 'CAHAYA:',
+          sec01Label: 'BAGIAN 01',
+          sec01Title: 'APAPUN',
+          filterGroupAria: 'Saring proyek',
+          filterAll: 'SEMUA',
+          filterRandom: 'ACAK',
+          filterArchive: 'ARSIP',
+          filterDiary: 'DIARI',
+          reveal: 'BUKA →',
+          openDetailsAria: 'Buka detail untuk',
+          sec02Label: 'BAGIAN 02',
+          sec02Title: 'CATATAN',
+          sec03Label: 'BAGIAN 03',
+          sec03Title: 'MEDIA',
+          sec04Label: 'BAGIAN 04',
+          sec04Title: 'KONTAK',
+          contactInstagramLabel: 'Instagram',
+          contactInstagramAria: 'Instagram @tgrxn (buka di tab baru)',
+          footerCopy: '© 2026 TEGAR',
+          backToTop: '↑ KEMBALI KE ATAS',
+          themeDark: '◐ GELAP',
+          themeLight: '◑ TERANG',
+          modalFileSuffix: 'TERBUKA.TXT',
+          modalRoleLabel: 'PERAN',
+          modalToolsLabel: 'ALAT',
+          modalOutcomesLabel: 'CATATAN',
+          modalClose: 'TUTUP JENDELA',
+          modalCloseAria: 'Tutup jendela modal',
+          mediaPreviewEmpty: 'PRATINJAU KOSONG',
+          mediaOpenFullscreen: 'BUKA LAYAR PENUH ↗',
+          mediaOpenAria: 'Buka pratinjau layar penuh untuk',
+          mediaFullscreenSuffix: 'LAYAR_PENUH.VIEW',
+          mediaFullscreenEnter: '[ ] PENUH',
+          mediaFullscreenExit: 'KELUAR',
+          mediaFullscreenAria: 'Beralih mode layar penuh browser',
+          mediaClose: 'TUTUP',
+          mediaCloseAria: 'Tutup penampil media',
+          mediaEmptyHint: 'Tambahkan path file atau URL pada `src` di MEDIA_ITEMS agar media ini otomatis tampil dalam layar penuh.',
+        },
+      };
+
+      const CATEGORY_LABELS = {
+        en: { RANDOM: 'RANDOM', ARCHIVE: 'ARCHIVE', DIARY: 'DIARY' },
+        id: { RANDOM: 'ACAK', ARCHIVE: 'ARSIP', DIARY: 'DIARI' },
+      };
+
+      const MEDIA_LABELS = {
+        en: { IMG: 'PHOTO', VID: 'VIDEO', AUD: 'AUDIO' },
+        id: { IMG: 'FOTO', VID: 'VIDEO', AUD: 'AUDIO' },
+      };
+
+      const t = (key) => TRANSLATIONS[currentLang]?.[key] ?? TRANSLATIONS.en[key] ?? key;
+
+      /* 2. DATA (Localized `{ en, id }` ready for all future additions) */
       const PROJECTS = [
         {
           id: 'cloud-adoption',
           code: 'LOG 01',
-          title: 'No Title Yet.',
+          title: { en: 'No Title Yet.', id: 'Belum Ada Judul.' },
           category: 'RANDOM',
           year: '2026',
           pattern: 'waves',
-          blurb: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim.',
-          role: 'Lorem Ipsum & Dolor Amet',
-          tools: 'Consectetur, Adipiscing Elit, Eiusmod Tempor',
+          blurb: {
+            en: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim.',
+            id: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim.',
+          },
+          role: { en: 'Lorem Ipsum & Dolor Amet', id: 'Lorem Ipsum & Dolor Amet' },
+          tools: { en: 'Consectetur, Adipiscing Elit, Eiusmod Tempor', id: 'Consectetur, Adipiscing Elit, Eiusmod Tempor' },
           outcomes: [
-            'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.',
-            'Duis aute irure dolor in reprehenderit in voluptate velit esse.',
-            'Excepteur sint occaecat cupidatat non proident sunt in culpa.',
+            { en: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.', id: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.' },
+            { en: 'Duis aute irure dolor in reprehenderit in voluptate velit esse.', id: 'Duis aute irure dolor in reprehenderit in voluptate velit esse.' },
+            { en: 'Excepteur sint occaecat cupidatat non proident sunt in culpa.', id: 'Excepteur sint occaecat cupidatat non proident sunt in culpa.' },
           ],
         },
         {
           id: 'json-prompt-engine',
           code: 'LOG 02',
-          title: 'No Title Yet.',
+          title: { en: 'No Title Yet.', id: 'Belum Ada Judul.' },
           category: 'ARCHIVE',
           year: '2026',
           pattern: 'grid',
-          blurb: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute irure dolor.',
-          role: 'Lorem Ipsum Elit',
-          tools: 'Lorem Ipsum, Sit Amet Elit, Tempor Incididunt',
+          blurb: {
+            en: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute irure dolor.',
+            id: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute irure dolor.',
+          },
+          role: { en: 'Lorem Ipsum Elit', id: 'Lorem Ipsum Elit' },
+          tools: { en: 'Lorem Ipsum, Sit Amet Elit, Tempor Incididunt', id: 'Lorem Ipsum, Sit Amet Elit, Tempor Incididunt' },
           outcomes: [
-            'Ut enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut.',
-            'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.',
-            'Excepteur sint occaecat cupidatat non proident.',
+            { en: 'Ut enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut.', id: 'Ut enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut.' },
+            { en: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.', id: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.' },
+            { en: 'Excepteur sint occaecat cupidatat non proident.', id: 'Excepteur sint occaecat cupidatat non proident.' },
           ],
         },
         {
           id: 'service-ops-dossiers',
           code: 'LOG 03',
-          title: 'No Title Yet.',
+          title: { en: 'No Title Yet.', id: 'Belum Ada Judul.' },
           category: 'RANDOM',
           year: '2026',
           pattern: 'torus',
-          blurb: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat non.',
-          role: 'Consectetur & Adipiscing Elit',
-          tools: 'Sed Eiusmod Tempor, Labore Et Dolore, Magna Aliqua',
+          blurb: {
+            en: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat non.',
+            id: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat non.',
+          },
+          role: { en: 'Consectetur & Adipiscing Elit', id: 'Consectetur & Adipiscing Elit' },
+          tools: { en: 'Sed Eiusmod Tempor, Labore Et Dolore, Magna Aliqua', id: 'Sed Eiusmod Tempor, Labore Et Dolore, Magna Aliqua' },
           outcomes: [
-            'Quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea.',
-            'Reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla.',
-            'Sunt in culpa qui officia deserunt mollit anim id est laborum.',
+            { en: 'Quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea.', id: 'Quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea.' },
+            { en: 'Reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla.', id: 'Reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla.' },
+            { en: 'Sunt in culpa qui officia deserunt mollit anim id est laborum.', id: 'Sunt in culpa qui officia deserunt mollit anim id est laborum.' },
           ],
         },
         {
           id: 'audio-motion-lab',
           code: 'LOG 04',
-          title: 'No Title Yet.',
+          title: { en: 'No Title Yet.', id: 'Belum Ada Judul.' },
           category: 'DIARY',
           year: '2026',
           pattern: 'orbit',
-          blurb: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim.',
-          role: 'Dolor Sit & Amet Consectetur',
-          tools: 'Adipiscing Elit, Eiusmod Tempor, Labore Et',
+          blurb: {
+            en: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim.',
+            id: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim.',
+          },
+          role: { en: 'Dolor Sit & Amet Consectetur', id: 'Dolor Sit & Amet Consectetur' },
+          tools: { en: 'Adipiscing Elit, Eiusmod Tempor, Labore Et', id: 'Adipiscing Elit, Eiusmod Tempor, Labore Et' },
           outcomes: [
-            'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.',
-            'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.',
-            'Excepteur sint occaecat cupidatat non proident sunt in culpa qui.',
+            { en: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.', id: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.' },
+            { en: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.', id: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.' },
+            { en: 'Excepteur sint occaecat cupidatat non proident sunt in culpa qui.', id: 'Excepteur sint occaecat cupidatat non proident sunt in culpa qui.' },
           ],
         },
       ];
 
       const PROJECTS_BY_ID = new Map(PROJECTS.map((p) => [p.id, p]));
+
+      const NOTES = [
+        {
+          title: { en: 'Lorem / Ipsum Sit', id: 'Lorem / Ipsum Sit' },
+          items: [
+            { en: 'Lorem Ipsum Dolor Sit Amet', id: 'Lorem Ipsum Dolor Sit Amet' },
+            { en: 'Consectetur Adipiscing Elit', id: 'Consectetur Adipiscing Elit' },
+            { en: 'Sed Do Eiusmod Tempor Labore', id: 'Sed Do Eiusmod Tempor Labore' },
+            { en: 'Ut Enim Ad Minim Veniam Quis', id: 'Ut Enim Ad Minim Veniam Quis' },
+          ],
+        },
+        {
+          title: { en: 'Dolor & Amet', id: 'Dolor & Amet' },
+          items: [
+            { en: 'Quis Nostrud Exercitation', id: 'Quis Nostrud Exercitation' },
+            { en: 'Ullamco Laboris Nisi Ut', id: 'Ullamco Laboris Nisi Ut' },
+            { en: 'Aliquip Ex Ea Commodo Consequat', id: 'Aliquip Ex Ea Commodo Consequat' },
+            { en: 'Duis Aute Irure Dolor In', id: 'Duis Aute Irure Dolor In' },
+          ],
+        },
+        {
+          title: { en: 'Tempor Elit', id: 'Tempor Elit' },
+          items: [
+            { en: 'Reprehenderit In Voluptate', id: 'Reprehenderit In Voluptate' },
+            { en: 'Velit Esse Cillum Dolore', id: 'Velit Esse Cillum Dolore' },
+            { en: 'Eu Fugiat Nulla Pariatur Sint', id: 'Eu Fugiat Nulla Pariatur Sint' },
+            { en: 'Excepteur Sint Occaecat Culpa', id: 'Excepteur Sint Occaecat Culpa' },
+          ],
+        },
+      ];
 
       /* MEDIA DATA — Each media type is ordered independently starting from 01:
          IMG is for images only (IMG 01, IMG 02, ...),
@@ -600,35 +882,58 @@
       const MEDIA_ITEMS = {
         IMG: [
           {
+            src: '', // Put image file path or URL here (e.g., './assets/photo.jpg')
             year: '2026',
-            label: '[ IMAGE SLOT ]',
-            title: 'Untitled Frame 01',
-            description: 'Replace this box with a photo or 1-bit dithered still.',
+            label: { en: '[ IMAGE SLOT ]', id: '[ SLOT GAMBAR ]' },
+            title: { en: 'Untitled Frame 01', id: 'Bingkai Tanpa Judul 01' },
+            description: {
+              en: 'Replace this box with a photo or 1-bit dithered still.',
+              id: 'Ganti kotak ini dengan foto atau gambar dither 1-bit.',
+            },
+            action: { en: 'OPEN FULLSCREEN', id: 'BUKA LAYAR PENUH' },
           },
         ],
         VID: [
           {
+            src: '', // Put video file path or URL here (e.g., './assets/clip.mp4')
+            poster: '', // Optional poster thumbnail URL for the video
             year: '2026',
-            label: '[ ▶ CLIP SLOT ]',
-            title: 'Untitled Reel 01',
-            description: 'Embed a short loop, screen capture, or video link here.',
+            label: { en: '[ ▶ CLIP SLOT ]', id: '[ ▶ SLOT KLIP ]' },
+            title: { en: 'Untitled Reel 01', id: 'Reel Tanpa Judul 01' },
+            description: {
+              en: 'Embed a short loop, screen capture, or video link here.',
+              id: 'Sematkan loop singkat, rekaman layar, atau tautan video di sini.',
+            },
+            action: { en: 'OPEN FULLSCREEN', id: 'BUKA LAYAR PENUH' },
           },
         ],
         AUD: [
           {
+            src: '', // Put audio file path or URL here (e.g., './assets/track.mp3')
             year: '2026',
-            label: '[ ♪ TRACK SLOT ]',
-            title: 'Untitled Tape 01',
-            description: 'Drop in an audio track, voice note, or playlist embed.',
+            label: { en: '[ ♪ TRACK SLOT ]', id: '[ ♪ SLOT TREK ]' },
+            title: { en: 'Untitled Tape 01', id: 'Kaset Tanpa Judul 01' },
+            description: {
+              en: 'Drop in an audio track, voice note, or playlist embed.',
+              id: 'Masukkan trek audio, catatan suara, atau sematan daftar putar.',
+            },
+            action: { en: 'OPEN FULLSCREEN', id: 'BUKA LAYAR PENUH' },
           },
         ],
       };
 
-      const MEDIA_LABELS = {
-        IMG: 'PHOTO',
-        VID: 'VIDEO',
-        AUD: 'AUDIO',
-      };
+      const MEDIA_LOOKUP = new Map();
+      function rebuildMediaLookup() {
+        MEDIA_LOOKUP.clear();
+        Object.entries(MEDIA_ITEMS).forEach(([type, items]) => {
+          items.forEach((item, index) => {
+            const num = String(index + 1).padStart(2, '0');
+            const key = `${type}-${num}`;
+            MEDIA_LOOKUP.set(key, { key, type, num, code: `${type} ${num}`, item });
+          });
+        });
+      }
+      rebuildMediaLookup();
 
       const BAYER_4X4 = [
         [0, 8, 2, 10],
@@ -647,7 +952,7 @@
         };
       };
 
-      /* 2. HERO BAYER SPHERE */
+      /* 3. HERO BAYER SPHERE */
       const heroCanvas = $('#hero-canvas');
       const heroAscii = $('#hero-ascii');
       const portraitModeBtn = $('#portrait-mode-btn');
@@ -725,7 +1030,7 @@
           lightX = Math.max(-0.9, Math.min(0.9, nx));
           lightY = Math.max(-0.9, Math.min(0.9, ny));
           if (coordReadout) {
-            coordReadout.textContent = `LIGHT: ${lightX.toFixed(2)}, ${lightY.toFixed(2)}`;
+            coordReadout.textContent = `${t('lightPrefix')} ${lightX.toFixed(2)}, ${lightY.toFixed(2)}`;
           }
           scheduleHeroRender();
         };
@@ -741,11 +1046,11 @@
         heroCanvas.classList.toggle('hidden', showingAscii);
         heroAscii.classList.toggle('hidden', !showingAscii);
         heroAscii.classList.toggle('flex', showingAscii);
-        portraitModeBtn.textContent = showingAscii ? 'VIEW: ASCII' : 'VIEW: DITHER';
+        portraitModeBtn.textContent = showingAscii ? t('viewAscii') : t('viewDither');
         if (!showingAscii) renderHeroSphere();
       });
 
-      /* 3. PROCEDURAL PROJECT THUMBNAILS */
+      /* 4. PROCEDURAL PROJECT THUMBNAILS */
       const PATTERNS = {
         waves: (nx, ny) => 0.25 + (Math.sin(nx * 6 + Math.cos(ny * 4)) * 0.5 + 0.5) * 0.65,
         grid: (nx, ny) => Math.min(1, Math.abs(Math.sin(nx * Math.PI * 4)) * Math.abs(Math.sin(ny * Math.PI * 3)) * 1.15),
@@ -788,26 +1093,30 @@
         ctx.putImageData(img, 0, 0);
       }
 
-      /* 4. PROJECTS GRID & FILTERS */
+      /* 5. PROJECTS GRID & FILTERS */
       const projectsGrid = $('#projects-grid');
       const projectFilters = $('#project-filters');
 
       function renderProjects(filter = 'ALL') {
         if (!projectsGrid) return;
+        currentFilter = filter;
         const items = filter === 'ALL' ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
+        const catLabels = CATEGORY_LABELS[currentLang] || CATEGORY_LABELS.en;
 
         projectsGrid.innerHTML = items
-          .map(
-            (proj) => `
+          .map((proj) => {
+            const title = localize(proj.title);
+            const blurb = localize(proj.blurb);
+            return `
               <article
                 data-project-id="${proj.id}"
                 tabindex="0"
                 role="button"
-                aria-label="Open details for ${proj.title}"
+                aria-label="${t('openDetailsAria')} ${title}"
                 class="border-1bit shadow-1bit-dither group flex cursor-pointer flex-col rounded-sm bg-[var(--paper)] transition-transform hover:-translate-y-0.5"
               >
                 <div class="flex items-center justify-between border-b border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold">
-                  <span>${proj.code} · ${proj.category}</span>
+                  <span>${proj.code} · ${catLabels[proj.category] || proj.category}</span>
                   <span>${proj.year}</span>
                 </div>
                 <div class="aspect-[5/3] w-full overflow-hidden border-b border-[var(--ink)] bg-[var(--paper)]">
@@ -815,14 +1124,14 @@
                 </div>
                 <div class="flex flex-1 flex-col justify-between space-y-3 p-4">
                   <div class="space-y-1.5">
-                    <h3 class="font-title text-sm font-bold tracking-tight group-hover:underline sm:text-base">${proj.title}</h3>
-                    <p class="text-xs leading-relaxed">${proj.blurb}</p>
+                    <h3 class="font-title text-sm font-bold tracking-tight group-hover:underline sm:text-base">${title}</h3>
+                    <p class="text-xs leading-relaxed">${blurb}</p>
                   </div>
-                  <div class="pt-1 text-[11px] font-bold uppercase">REVEAL →</div>
+                  <div class="pt-1 text-[11px] font-bold uppercase">${t('reveal')}</div>
                 </div>
               </article>
-            `
-          )
+            `;
+          })
           .join('');
 
         projectsGrid.querySelectorAll('.project-canvas').forEach((canvas) => {
@@ -852,30 +1161,112 @@
         openProjectModal(card.dataset.projectId, card);
       });
 
-      /* 4B. MEDIA GRID (INDEPENDENT IMG / VID / AUD NUMBERING) */
+      /* 6. NOTES GRID (LOCALIZED) */
+      const notesGrid = $('#notes-grid');
+
+      function renderNotes() {
+        if (!notesGrid) return;
+        notesGrid.innerHTML = NOTES.map(
+          (note) => `
+            <div class="border-1bit space-y-2.5 rounded-sm bg-[var(--paper)] p-4">
+              <p class="border-b border-[var(--ink)] pb-1.5 font-bold uppercase">${localize(note.title)}</p>
+              <ul class="list-none space-y-1.5">
+                ${note.items.map((item) => `<li>▸ ${localize(item)}</li>`).join('')}
+              </ul>
+            </div>
+          `
+        ).join('');
+      }
+
+      /* 7. MEDIA GRID (INDEPENDENT IMG / VID / AUD NUMBERING) */
       const mediaGrid = $('#media-grid');
+
+      function renderAudioBars() {
+        const heights = [30, 55, 80, 45, 95, 60, 75, 40, 85, 50, 65, 35];
+        return `
+          <div class="flex items-end justify-center gap-1" aria-hidden="true">
+            ${heights
+              .map(
+                (h) => `<span class="w-1.5 bg-[var(--ink)]" style="height:${Math.round(h * 0.42)}px"></span>`
+              )
+              .join('')}
+          </div>
+        `;
+      }
+
+      function renderMediaCardPreview(type, item) {
+        const hasSrc = typeof item.src === 'string' && item.src.trim() !== '';
+        const title = localize(item.title);
+
+        if (hasSrc) {
+          if (type === 'IMG') {
+            return `
+              <div class="aspect-[16/10] w-full overflow-hidden border-b border-[var(--ink)] bg-[var(--paper)]">
+                <img src="${item.src}" alt="${title}" loading="lazy" class="h-full w-full object-cover" />
+              </div>
+            `;
+          }
+          if (type === 'VID') {
+            const posterAttr = item.poster ? ` poster="${item.poster}"` : '';
+            return `
+              <div class="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--ink)] bg-[var(--paper)]">
+                <video src="${item.src}"${posterAttr} muted playsinline preload="metadata" class="h-full w-full object-cover"></video>
+                <span class="border-1bit absolute right-2 bottom-2 bg-[var(--paper)] px-2 py-0.5 text-[10px] font-bold">▶</span>
+              </div>
+            `;
+          }
+          if (type === 'AUD') {
+            return `
+              <div class="relative flex aspect-[16/10] w-full flex-col items-center justify-center gap-3 overflow-hidden border-b border-[var(--ink)] bg-[var(--paper)] p-4">
+                ${renderAudioBars()}
+                <span class="border-1bit bg-[var(--paper)] px-2 py-0.5 text-[10px] font-bold uppercase">♪ AUDIO</span>
+              </div>
+            `;
+          }
+        }
+
+        return `
+          <div class="dither-50 flex aspect-[16/10] w-full flex-col items-center justify-center gap-1.5 border-b border-[var(--ink)] p-4">
+            <span class="border-1bit bg-[var(--paper)] px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase">
+              [ ${type} ]
+            </span>
+            <span class="border-1bit bg-[var(--paper)] px-2 py-0.5 text-[9px] font-semibold tracking-wider uppercase">
+              ${t('mediaPreviewEmpty')}
+            </span>
+          </div>
+        `;
+      }
 
       function renderMedia() {
         if (!mediaGrid) return;
+        rebuildMediaLookup();
+        const mediaLabels = MEDIA_LABELS[currentLang] || MEDIA_LABELS.en;
 
         const cards = Object.entries(MEDIA_ITEMS).flatMap(([type, items]) =>
           items.map((item, index) => {
             const num = String(index + 1).padStart(2, '0');
-            const category = MEDIA_LABELS[type] || type;
+            const key = `${type}-${num}`;
+            const category = mediaLabels[type] || type;
+            const title = localize(item.title);
             return `
-              <article class="border-1bit shadow-1bit-dither flex flex-col rounded-sm bg-[var(--paper)]">
+              <article
+                data-media-key="${key}"
+                tabindex="0"
+                role="button"
+                aria-label="${t('mediaOpenAria')} ${title}"
+                class="border-1bit shadow-1bit-dither group flex cursor-pointer flex-col rounded-sm bg-[var(--paper)] transition-transform hover:-translate-y-0.5"
+              >
                 <div class="flex items-center justify-between border-b border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold">
                   <span>${type} ${num} · ${category}</span>
                   <span>${item.year}</span>
                 </div>
-                <div class="dither-50 flex aspect-[4/3] w-full items-center justify-center border-b border-[var(--ink)] p-4">
-                  <span class="border-1bit bg-[var(--paper)] px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase">
-                    ${item.label}
-                  </span>
-                </div>
-                <div class="space-y-1 p-3.5">
-                  <h3 class="font-title text-sm font-bold tracking-tight">${item.title}</h3>
-                  <p class="text-[11px] leading-relaxed">${item.description}</p>
+                ${renderMediaCardPreview(type, item)}
+                <div class="flex flex-1 flex-col justify-between space-y-2 p-3.5">
+                  <div class="space-y-1">
+                    <h3 class="font-title text-sm font-bold tracking-tight group-hover:underline">${title}</h3>
+                    <p class="text-[11px] leading-relaxed">${localize(item.description)}</p>
+                  </div>
+                  <div class="pt-1 text-[10px] font-bold uppercase">${t('mediaOpenFullscreen')}</div>
                 </div>
               </article>
             `;
@@ -885,64 +1276,236 @@
         mediaGrid.innerHTML = cards.join('');
       }
 
-      /* 5. MODAL WITH FOCUS RESTORATION */
+      mediaGrid?.addEventListener('click', (e) => {
+        const card = e.target.closest('[data-media-key]');
+        if (card) openMediaModal(card.dataset.mediaKey, card);
+      });
+
+      mediaGrid?.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const card = e.target.closest('[data-media-key]');
+        if (!card) return;
+        e.preventDefault();
+        openMediaModal(card.dataset.mediaKey, card);
+      });
+
+      /* 8. MODAL WITH FOCUS RESTORATION & LIVE LANGUAGE SYNC */
       const modal = $('#project-modal');
       const modalCloseBtn = $('#modal-close-btn');
       let lastFocusedEl = null;
 
-      function openProjectModal(projectId, triggerEl) {
-        const proj = PROJECTS_BY_ID.get(projectId);
-        if (!modal || !proj) return;
+      /* 8B. FULL SCREEN MEDIA VIEWER MODAL */
+      const mediaModal = $('#media-modal');
+      const mediaModalCloseBtn = $('#media-modal-close-btn');
+      const mediaModalFsBtn = $('#media-modal-fullscreen-btn');
+      const mediaModalStage = $('#media-modal-stage');
+      let lastMediaFocusedEl = null;
 
-        lastFocusedEl = triggerEl || document.activeElement;
+      function syncFullscreenBtn() {
+        if (!mediaModalFsBtn) return;
+        const isNativeFs = Boolean(document.fullscreenElement);
+        mediaModalFsBtn.textContent = isNativeFs ? t('mediaFullscreenExit') : t('mediaFullscreenEnter');
+      }
 
-        $('#modal-window-label').textContent = `${proj.code} // REVEALED.TXT`;
-        $('#modal-category').textContent = proj.category;
-        $('#modal-year').textContent = proj.year;
-        $('#modal-title').textContent = proj.title;
-        $('#modal-summary').textContent = proj.blurb;
-        $('#modal-role').textContent = proj.role;
-        $('#modal-tools').textContent = proj.tools;
+      function populateMediaModal(entry) {
+        const { type, code, item } = entry;
+        const mediaLabels = MEDIA_LABELS[currentLang] || MEDIA_LABELS.en;
+        const category = mediaLabels[type] || type;
+        const title = localize(item.title);
+        const desc = localize(item.description);
+        const hasSrc = typeof item.src === 'string' && item.src.trim() !== '';
 
-        const outcomesEl = $('#modal-outcomes');
-        outcomesEl.replaceChildren(
-          ...proj.outcomes.map((item) => {
-            const li = document.createElement('li');
-            li.textContent = `▸ ${item}`;
-            return li;
-          })
-        );
+        $('#media-modal-window-label').textContent = `${code} // ${t('mediaFullscreenSuffix')}`;
+        $('#media-modal-code').textContent = code;
+        $('#media-modal-type').textContent = category;
+        $('#media-modal-year').textContent = item.year;
+        $('#media-modal-title').textContent = title;
+        $('#media-modal-desc').textContent = desc;
+        syncFullscreenBtn();
 
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        if (!mediaModalStage) return;
+
+        if (hasSrc) {
+          if (type === 'IMG') {
+            mediaModalStage.innerHTML = `<img src="${item.src}" alt="${title}" class="border-1bit max-h-full max-w-full object-contain" />`;
+          } else if (type === 'VID') {
+            const posterAttr = item.poster ? ` poster="${item.poster}"` : '';
+            mediaModalStage.innerHTML = `<video src="${item.src}"${posterAttr} controls autoplay playsinline class="border-1bit max-h-full max-w-full bg-black"></video>`;
+          } else if (type === 'AUD') {
+            mediaModalStage.innerHTML = `
+              <div class="border-1bit shadow-1bit w-full max-w-lg rounded-sm bg-[var(--paper)] p-6 text-center">
+                <div class="mb-4 flex justify-center">${renderAudioBars()}</div>
+                <p class="text-[11px] font-bold tracking-widest uppercase">${code} · ${category}</p>
+                <h4 class="font-title mt-1 text-lg font-bold tracking-tight">${title}</h4>
+                <p class="mt-1.5 text-xs leading-relaxed opacity-80">${desc}</p>
+                <audio src="${item.src}" controls autoplay class="mt-5 w-full"></audio>
+              </div>
+            `;
+          }
+        } else {
+          mediaModalStage.innerHTML = `
+            <div class="border-1bit shadow-1bit dither-50 flex w-full max-w-md flex-col items-center justify-center rounded-sm p-8 text-center">
+              <div class="border-1bit space-y-3 bg-[var(--paper)] p-6">
+                <p class="text-xs font-bold tracking-widest uppercase">${code} · [ ${type} ]</p>
+                <p class="text-[11px] font-bold uppercase">${t('mediaPreviewEmpty')}</p>
+                <p class="text-xs leading-relaxed">${t('mediaEmptyHint')}</p>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      function stopActiveMediaPlayback() {
+        if (!mediaModalStage) return;
+        mediaModalStage.querySelectorAll('video, audio').forEach((el) => {
+          try {
+            el.pause();
+            el.currentTime = 0;
+          } catch (err) {
+            // Ignore media reset errors
+          }
+        });
+        mediaModalStage.innerHTML = '';
+      }
+
+      function openMediaModal(mediaKey, triggerEl) {
+        const entry = MEDIA_LOOKUP.get(mediaKey);
+        if (!mediaModal || !entry) return;
+
+        activeMediaKey = mediaKey;
+        lastMediaFocusedEl = triggerEl || document.activeElement;
+        populateMediaModal(entry);
+
+        mediaModal.classList.remove('hidden');
+        mediaModal.classList.add('flex');
         document.body.style.overflow = 'hidden';
-        modalCloseBtn?.focus();
+        mediaModalCloseBtn?.focus();
       }
 
-      function closeProjectModal() {
-        if (!modal || modal.classList.contains('hidden')) return;
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+      function closeMediaModal() {
+        if (!mediaModal || mediaModal.classList.contains('hidden')) return;
+        stopActiveMediaPlayback();
+        if (document.fullscreenElement) {
+          document.exitFullscreen?.().catch(() => {});
+        }
+        activeMediaKey = null;
+        mediaModal.classList.add('hidden');
+        mediaModal.classList.remove('flex');
         document.body.style.overflow = '';
-        lastFocusedEl?.focus();
-        lastFocusedEl = null;
+        lastMediaFocusedEl?.focus();
+        lastMediaFocusedEl = null;
       }
 
-      ['#modal-backdrop', '#modal-close-btn', '#modal-close-footer'].forEach((sel) => {
-        $(sel)?.addEventListener('click', closeProjectModal);
+      mediaModalFsBtn?.addEventListener('click', () => {
+        try {
+          if (!document.fullscreenElement) {
+            mediaModal?.requestFullscreen?.().catch(() => {});
+          } else {
+            document.exitFullscreen?.().catch(() => {});
+          }
+        } catch (err) {
+          // Graceful fallback in restricted iframes
+        }
+      });
+
+      document.addEventListener('fullscreenchange', syncFullscreenBtn);
+
+      ['#media-modal-close-btn', '#media-modal-close-footer'].forEach((sel) => {
+        $(sel)?.addEventListener('click', closeMediaModal);
       });
 
       document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeProjectModal();
+        if (e.key === 'Escape') {
+          if (mediaModal && !mediaModal.classList.contains('hidden')) {
+            closeMediaModal();
+          } else {
+            closeProjectModal();
+          }
+        }
       });
 
-      /* 6. THEME TOGGLE */
+      /* 9. LANGUAGE & THEME TOGGLES */
+      const langToggleBtn = $('#lang-toggle');
       const themeToggleBtn = $('#theme-toggle');
+
+      function applyLanguage() {
+        document.documentElement.lang = currentLang;
+        document.title = t('pageTitle');
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.dataset.i18n;
+          if (TRANSLATIONS[currentLang]?.[key] !== undefined) {
+            el.textContent = TRANSLATIONS[currentLang][key];
+          }
+        });
+
+        document.querySelectorAll('[data-i18n-aria]').forEach((el) => {
+          const key = el.dataset.i18nAria;
+          if (TRANSLATIONS[currentLang]?.[key] !== undefined) {
+            el.setAttribute('aria-label', TRANSLATIONS[currentLang][key]);
+          }
+        });
+
+        if (langToggleBtn) {
+          langToggleBtn.textContent = currentLang === 'en' ? 'ID' : 'EN';
+        }
+        if (portraitModeBtn) {
+          portraitModeBtn.textContent = showingAscii ? t('viewAscii') : t('viewDither');
+        }
+        if (coordReadout) {
+          coordReadout.textContent = `${t('lightPrefix')} ${lightX.toFixed(2)}, ${lightY.toFixed(2)}`;
+        }
+        if (themeToggleBtn) {
+          const isDark = document.documentElement.dataset.theme === 'dark';
+          themeToggleBtn.textContent = isDark ? t('themeLight') : t('themeDark');
+        }
+
+        renderProjects(currentFilter);
+        renderNotes();
+        renderMedia();
+
+        if (activeModalProjectId && modal && !modal.classList.contains('hidden')) {
+          const proj = PROJECTS_BY_ID.get(activeModalProjectId);
+          if (proj) populateModalContent(proj);
+        }
+
+        if (activeMediaKey && mediaModal && !mediaModal.classList.contains('hidden')) {
+          const entry = MEDIA_LOOKUP.get(activeMediaKey);
+          if (entry) populateMediaModal(entry);
+        }
+      }
+
+      function initLanguage() {
+        let detected = 'en';
+        try {
+          const saved = localStorage.getItem('tegar-1bit-lang');
+          if (saved === 'en' || saved === 'id') {
+            detected = saved;
+          } else if (typeof navigator !== 'undefined' && (navigator.language || '').toLowerCase().startsWith('id')) {
+            detected = 'id';
+          }
+        } catch (err) {
+          if (typeof navigator !== 'undefined' && (navigator.language || '').toLowerCase().startsWith('id')) {
+            detected = 'id';
+          }
+        }
+        currentLang = detected;
+      }
+
+      langToggleBtn?.addEventListener('click', () => {
+        currentLang = currentLang === 'en' ? 'id' : 'en';
+        try {
+          localStorage.setItem('tegar-1bit-lang', currentLang);
+        } catch (err) {
+          // Ignore storage restrictions
+        }
+        applyLanguage();
+      });
 
       function syncThemeUI() {
         const isDark = document.documentElement.dataset.theme === 'dark';
         if (themeToggleBtn) {
-          themeToggleBtn.textContent = isDark ? '◑ LIGHT' : '◐ DARK';
+          themeToggleBtn.textContent = isDark ? t('themeLight') : t('themeDark');
         }
         renderHeroSphere();
         document.querySelectorAll('.project-canvas').forEach((canvas) => {
@@ -976,7 +1539,7 @@
         syncThemeUI();
       });
 
-      /* 7. MOBILE NAV */
+      /* 10. MOBILE NAV */
       const mobileMenuBtn = $('#mobile-menu-btn');
       const mobileNav = $('#mobile-nav');
 
@@ -994,11 +1557,11 @@
         if (e.target.closest('.mobile-nav-link')) setMobileNav(false);
       });
 
-      /* 8. INIT */
+      /* 11. INIT */
       function init() {
+        initLanguage();
         initTheme();
-        renderProjects('ALL');
-        renderMedia();
+        applyLanguage();
         syncThemeUI();
       }
 

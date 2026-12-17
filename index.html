@@ -21,10 +21,10 @@
     };
   </script>
 
-  <!-- Space Mono & JetBrains Mono (Google Fonts) -->
+  <!-- Space Mono, JetBrains Mono & Roboto Mono (Google Fonts) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Roboto+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
 
   <style>
     :root,
@@ -53,6 +53,10 @@
 
     h1, h2, h3, .font-title {
       font-family: 'Space Mono', monospace;
+    }
+
+    .font-contact-handle {
+      font-family: 'Roboto Mono', monospace;
     }
 
     body {
@@ -186,6 +190,32 @@
       display: block;
       width: 100%;
       height: 100%;
+    }
+
+    /* Smooth Dark/Light Mode Circular Wipe Transition */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+
+    ::view-transition-old(root) {
+      z-index: 1;
+    }
+
+    ::view-transition-new(root) {
+      z-index: 9999;
+    }
+
+    html.theme-transitioning body,
+    html.theme-transitioning header,
+    html.theme-transitioning footer,
+    html.theme-transitioning main,
+    html.theme-transitioning .border-1bit,
+    html.theme-transitioning .btn-1bit {
+      transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
 
     /* Pages Mode Layout Rules */
@@ -486,7 +516,7 @@
         >
           <span class="shrink-0 font-bold" data-i18n="contactInstagramLabel">Instagram</span>
           <span class="leader-dots"></span>
-          <span class="shrink-0">@tgrxn ↗</span>
+          <span class="font-contact-handle shrink-0">@tgrxn ↗</span>
         </a>
       </div>
     </section>
@@ -777,26 +807,26 @@
         },
         id: {
           pageTitle: 'TEGAR — Indeks Monokrom 1-Bit',
-          brand: 'TEGAR / SITUS WEB',
+          brand: 'TEGAR / WEBSITE',
           navPrimaryAria: 'Navigasi utama',
           navMobileAria: 'Navigasi seluler',
-          navAnything: '01.Apapun',
+          navAnything: '01.Lainnya',
           navNotes: '02.Catatan',
           navMedia: '03.Media',
           navContact: '04.Kontak',
-          mobAnything: '01 · Apapun',
+          mobAnything: '01 · Lainnya',
           mobNotes: '02 · Catatan',
           mobMedia: '03 · Media',
           mobContact: '04 · Kontak',
-          langToggleAria: 'Ganti bahasa ke Inggris',
-          themeToggleAria: 'Ganti Mode Terang dan Gelap',
-          mobileMenuAria: 'Buka atau Tutup Menu Navigasi',
-          heroSubtitle: 'SITUS PRIBADI',
+          langToggleAria: 'Ubah bahasa ke Inggris',
+          themeToggleAria: 'Ubah Mode Terang dan Gelap',
+          mobileMenuAria: 'Buka/Tutup Menu Navigasi',
+          heroSubtitle: 'WEBSITE PRIBADI',
           heroBio: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-          statusLabel: 'STATUS : DARING',
-          locationLabel: 'WIB (UTC+7) · INDONESIA',
+          statusLabel: 'STATUS : ONLINE',
+          locationLabel: 'UTC+7 · INDONESIA',
           contentsHeading: 'DAFTAR ISI',
-          tocAnything: '01. Apapun',
+          tocAnything: '01. Lainnya',
           tocAnythingMeta: '04 ITEM',
           tocNotes: '02. Catatan',
           tocNotesMeta: 'INDEKS',
@@ -805,22 +835,22 @@
           tocContact: '04. Kontak',
           tocContactMeta: 'LANGSUNG',
           portraitHeader: 'LOG 00 · TEGAR.ENV',
-          portraitToggleAria: 'Ganti antara bola dither dan potret ASCII',
+          portraitToggleAria: 'Ubah antara bola dither dan potret ASCII',
           heroCanvasAria: 'Bola dither Bayer 1-bit interaktif',
           heroAsciiAria: 'Potret seni ASCII Tegar',
-          asciiCaption: 'SENTUH / GESER UNTUK UBAH',
+          asciiCaption: 'KETUK / GESER UNTUK UBAH',
           portraitFooter: 'BOLA 4×4 · 1-BIT',
-          viewDither: 'LIHAT: DITHER',
-          viewAscii: 'LIHAT: ASCII',
+          viewDither: 'TAMPIL: DITHER',
+          viewAscii: 'TAMPIL: ASCII',
           lightPrefix: 'CAHAYA:',
           sec01Label: 'BAGIAN 01',
-          sec01Title: 'APAPUN',
-          filterGroupAria: 'Saring proyek',
+          sec01Title: 'LAINNYA',
+          filterGroupAria: 'Filter proyek',
           filterAll: 'SEMUA',
           filterRandom: 'ACAK',
           filterArchive: 'ARSIP',
           filterDiary: 'DIARI',
-          reveal: 'BUKA →',
+          reveal: 'LIHAT →',
           openDetailsAria: 'Buka detail untuk',
           sec02Label: 'BAGIAN 02',
           sec02Title: 'CATATAN',
@@ -839,23 +869,23 @@
           modalToolsLabel: 'Belum Ada Judul.',
           modalOutcomesLabel: 'Belum Ada Judul.',
           modalClose: 'TUTUP JENDELA',
-          modalCloseAria: 'Tutup jendela modal',
+          modalCloseAria: 'Tutup modal',
           mediaPreviewEmpty: 'PRATINJAU KOSONG',
           mediaOpenFullscreen: 'BUKA LAYAR PENUH ↗',
           mediaOpenAria: 'Buka pratinjau layar penuh untuk',
           mediaFullscreenSuffix: 'LAYAR_PENUH.VIEW',
           mediaFullscreenEnter: '[ ] PENUH',
           mediaFullscreenExit: 'KELUAR',
-          mediaFullscreenAria: 'Beralih mode layar penuh browser',
+          mediaFullscreenAria: 'Ubah mode layar penuh browser',
           mediaClose: 'TUTUP',
           mediaCloseAria: 'Tutup penampil media',
-          mediaEmptyHint: 'Tambahkan path file atau URL pada `src` di MEDIA_ITEMS agar media ini otomatis tampil dalam layar penuh.',
+          mediaEmptyHint: 'Tambahkan path file atau URL ke `src` pada MEDIA_ITEMS untuk menampilkan media ini secara otomatis dalam layar penuh.',
           pagesNavAria: 'Navigasi halaman',
           pageHome: 'BERANDA',
-          viewModeLabel: 'TAMPILAN WEB',
-          viewModeAria: 'Ganti mode tampilan antara Endless dan Pages',
-          viewEndless: 'ENDLESS',
-          viewPages: 'PAGES',
+          viewModeLabel: 'TAMPILAN TATA LETAK',
+          viewModeAria: 'Ubah mode tampilan antara Gulir Penuh dan Halaman',
+          viewEndless: 'GULIR PENUH',
+          viewPages: 'HALAMAN',
         },
       };
 
@@ -1637,12 +1667,14 @@
           const saved = localStorage.getItem('tegar-1bit-lang');
           if (saved === 'en' || saved === 'id') {
             detected = saved;
-          } else if (typeof navigator !== 'undefined' && (navigator.language || '').toLowerCase().startsWith('id')) {
-            detected = 'id';
+          } else if (typeof navigator !== 'undefined') {
+            const navLang = (navigator.language || '').toLowerCase();
+            if (navLang.startsWith('id')) detected = 'id';
           }
         } catch (err) {
-          if (typeof navigator !== 'undefined' && (navigator.language || '').toLowerCase().startsWith('id')) {
-            detected = 'id';
+          if (typeof navigator !== 'undefined') {
+            const navLang = (navigator.language || '').toLowerCase();
+            if (navLang.startsWith('id')) detected = 'id';
           }
         }
         currentLang = detected;
@@ -1684,15 +1716,52 @@
         document.documentElement.dataset.theme = theme;
       }
 
-      themeToggleBtn?.addEventListener('click', () => {
+      themeToggleBtn?.addEventListener('click', (e) => {
         const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-        document.documentElement.dataset.theme = next;
-        try {
-          localStorage.setItem('tegar-1bit-theme', next);
-        } catch (err) {
-          // Ignore storage restrictions
+        const applyNextTheme = () => {
+          document.documentElement.dataset.theme = next;
+          try {
+            localStorage.setItem('tegar-1bit-theme', next);
+          } catch (err) {
+            // Ignore storage restrictions
+          }
+          syncThemeUI();
+        };
+
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!document.startViewTransition || prefersReducedMotion) {
+          document.documentElement.classList.add('theme-transitioning');
+          applyNextTheme();
+          setTimeout(() => {
+            document.documentElement.classList.remove('theme-transitioning');
+          }, 500);
+          return;
         }
-        syncThemeUI();
+
+        const rect = themeToggleBtn.getBoundingClientRect();
+        const x = e.clientX || rect.left + rect.width / 2;
+        const y = e.clientY || rect.top + rect.height / 2;
+        const endRadius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y)
+        );
+
+        const transition = document.startViewTransition(applyNextTheme);
+        transition.ready.then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${endRadius}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 550,
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              pseudoElement: '::view-transition-new(root)',
+            }
+          );
+        });
       });
 
       /* 10. MOBILE NAV */

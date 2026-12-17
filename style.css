@@ -399,3 +399,131 @@ html.theme-transitioning .starfield-bg {
     display: none !important;
   }
 }
+
+/* Smooth Modal Open / Close — Section 01 (#project-modal) */
+#project-modal {
+  pointer-events: none;
+}
+
+#project-modal #modal-backdrop {
+  opacity: 0;
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+#project-modal > .shadow-1bit {
+  opacity: 0;
+  transform: translateY(14px) scale(0.97);
+  transition:
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+#project-modal.is-open {
+  pointer-events: auto;
+}
+
+#project-modal.is-open #modal-backdrop {
+  opacity: 0.6;
+}
+
+#project-modal.is-open > .shadow-1bit {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+#project-modal.is-closing {
+  pointer-events: none;
+}
+
+#project-modal.is-closing #modal-backdrop {
+  opacity: 0;
+  transition-duration: 0.18s;
+}
+
+#project-modal.is-closing > .shadow-1bit {
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+  transition-duration: 0.18s;
+}
+
+/* Smooth Fullscreen Viewer Open / Close — Section 03 (#media-modal) */
+#media-modal {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
+}
+
+#media-modal #media-modal-stage {
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  transition:
+    opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+#media-modal.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#media-modal.is-open #media-modal-stage {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+#media-modal.is-closing {
+  opacity: 0;
+  pointer-events: none;
+  transition-duration: 0.18s;
+}
+
+#media-modal.is-closing #media-modal-stage {
+  opacity: 0;
+  transform: translateY(6px) scale(0.985);
+  transition-duration: 0.18s;
+}
+
+/* Animasi halus saat kartu Section 01 muncul kembali setelah difilter */
+@keyframes cardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#projects-grid > article.is-entering {
+  animation: cardFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#projects-grid > article,
+#media-grid > article {
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#projects-grid > article:active,
+#media-grid > article:active {
+  transform: translateY(0) scale(0.99);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #project-modal,
+  #project-modal #modal-backdrop,
+  #project-modal > .shadow-1bit,
+  #media-modal,
+  #media-modal #media-modal-stage,
+  #projects-grid > article,
+  #media-grid > article {
+    transition: none !important;
+    animation: none !important;
+  }
+}

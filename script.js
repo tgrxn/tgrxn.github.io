@@ -1030,12 +1030,21 @@
     };
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!document.startViewTransition || prefersReducedMotion) {
+
+    // Respect reduced-motion: switch immediately without animation
+    if (prefersReducedMotion) {
+      applyNextTheme();
+      return;
+    }
+
+    // Fallback for browsers without View Transitions
+    if (!document.startViewTransition) {
       document.documentElement.classList.add('theme-transitioning');
+      void document.documentElement.offsetWidth; // ensure transition rule is active before flipping theme
       applyNextTheme();
       setTimeout(() => {
         document.documentElement.classList.remove('theme-transitioning');
-      }, 500);
+      }, 480);
       return;
     }
 

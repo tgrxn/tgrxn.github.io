@@ -481,17 +481,17 @@
 
         <div class="grid grid-cols-1 gap-3 border-y border-[var(--ink)] py-3 text-xs sm:grid-cols-2">
           <div>
-            <p class="font-bold uppercase" data-i18n="modalRoleLabel">ROLE</p>
+            <p class="font-bold uppercase" data-i18n="modalRoleLabel">No Title Yet.</p>
             <p id="modal-role" class="mt-0.5"></p>
           </div>
           <div>
-            <p class="font-bold uppercase" data-i18n="modalToolsLabel">TOOLS</p>
+            <p class="font-bold uppercase" data-i18n="modalToolsLabel">No Title Yet.</p>
             <p id="modal-tools" class="mt-0.5"></p>
           </div>
         </div>
 
         <div class="space-y-1.5">
-          <p class="text-xs font-bold uppercase" data-i18n="modalOutcomesLabel">NOTES</p>
+          <p class="text-xs font-bold uppercase" data-i18n="modalOutcomesLabel">No Title Yet.</p>
           <ul id="modal-outcomes" class="space-y-1 text-xs"></ul>
         </div>
 
@@ -657,9 +657,9 @@
           themeDark: '◐ DARK',
           themeLight: '◑ LIGHT',
           modalFileSuffix: 'REVEALED.TXT',
-          modalRoleLabel: 'ROLE',
-          modalToolsLabel: 'TOOLS',
-          modalOutcomesLabel: 'NOTES',
+          modalRoleLabel: 'No Title Yet.',
+          modalToolsLabel: 'No Title Yet.',
+          modalOutcomesLabel: 'No Title Yet.',
           modalClose: 'CLOSE WINDOW',
           modalCloseAria: 'Close modal',
           mediaPreviewEmpty: 'PREVIEW EMPTY',
@@ -733,9 +733,9 @@
           themeDark: '◐ GELAP',
           themeLight: '◑ TERANG',
           modalFileSuffix: 'TERBUKA.TXT',
-          modalRoleLabel: 'PERAN',
-          modalToolsLabel: 'ALAT',
-          modalOutcomesLabel: 'CATATAN',
+          modalRoleLabel: 'Belum Ada Judul.',
+          modalToolsLabel: 'Belum Ada Judul.',
+          modalOutcomesLabel: 'Belum Ada Judul.',
           modalClose: 'TUTUP JENDELA',
           modalCloseAria: 'Tutup jendela modal',
           mediaPreviewEmpty: 'PRATINJAU KOSONG',
@@ -1293,6 +1293,54 @@
       const modal = $('#project-modal');
       const modalCloseBtn = $('#modal-close-btn');
       let lastFocusedEl = null;
+
+      function populateModalContent(proj) {
+        const catLabels = CATEGORY_LABELS[currentLang] || CATEGORY_LABELS.en;
+        $('#modal-window-label').textContent = `${proj.code} // ${t('modalFileSuffix')}`;
+        $('#modal-category').textContent = catLabels[proj.category] || proj.category;
+        $('#modal-year').textContent = proj.year;
+        $('#modal-title').textContent = localize(proj.title);
+        $('#modal-summary').textContent = localize(proj.blurb);
+        $('#modal-role').textContent = localize(proj.role);
+        $('#modal-tools').textContent = localize(proj.tools);
+
+        const outcomesEl = $('#modal-outcomes');
+        outcomesEl.replaceChildren(
+          ...proj.outcomes.map((item) => {
+            const li = document.createElement('li');
+            li.textContent = `▸ ${localize(item)}`;
+            return li;
+          })
+        );
+      }
+
+      function openProjectModal(projectId, triggerEl) {
+        const proj = PROJECTS_BY_ID.get(projectId);
+        if (!modal || !proj) return;
+
+        activeModalProjectId = projectId;
+        lastFocusedEl = triggerEl || document.activeElement;
+        populateModalContent(proj);
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+        modalCloseBtn?.focus();
+      }
+
+      function closeProjectModal() {
+        if (!modal || modal.classList.contains('hidden')) return;
+        activeModalProjectId = null;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+        lastFocusedEl?.focus();
+        lastFocusedEl = null;
+      }
+
+      ['#modal-backdrop', '#modal-close-btn', '#modal-close-footer'].forEach((sel) => {
+        $(sel)?.addEventListener('click', closeProjectModal);
+      });
 
       /* 8B. FULL SCREEN MEDIA VIEWER MODAL */
       const mediaModal = $('#media-modal');

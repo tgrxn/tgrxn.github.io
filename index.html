@@ -252,6 +252,45 @@
       background-color: var(--ink);
       color: var(--paper);
     }
+
+    /* Smooth Mobile Hamburger Menu Animation */
+    #mobile-nav {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      border-top-width: 0;
+      pointer-events: none;
+      transition:
+        grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.2s ease,
+        border-top-width 0.2s ease;
+    }
+
+    #mobile-nav.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      border-top-width: 1px;
+      pointer-events: auto;
+    }
+
+    #mobile-nav > .mobile-nav-inner {
+      overflow: hidden;
+    }
+
+    #mobile-nav .mobile-nav-link {
+      transform: translateY(-6px);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #mobile-nav.is-open .mobile-nav-link {
+      transform: translateY(0);
+    }
+
+    @media (min-width: 768px) {
+      #mobile-nav {
+        display: none !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -312,13 +351,15 @@
       id="mobile-nav"
       aria-label="Mobile"
       data-i18n-aria="navMobileAria"
-      class="hidden border-t border-[var(--ink)] bg-[var(--paper)] px-4 py-2 text-xs uppercase md:hidden"
+      class="border-t border-[var(--ink)] bg-[var(--paper)] px-4 text-xs uppercase md:hidden"
     >
-      <div class="flex flex-col divide-y divide-dotted divide-[var(--ink)]">
-        <a href="#anything" class="mobile-nav-link py-3 font-medium hover:underline" data-i18n="mobAnything">01 · Anything</a>
-        <a href="#notes" class="mobile-nav-link py-3 font-medium hover:underline" data-i18n="mobNotes">02 · Notes</a>
-        <a href="#media" class="mobile-nav-link py-3 font-medium hover:underline" data-i18n="mobMedia">03 · Media</a>
-        <a href="#contact" class="mobile-nav-link py-3 font-medium hover:underline" data-i18n="mobContact">04 · Contact</a>
+      <div class="mobile-nav-inner">
+        <div class="flex flex-col divide-y divide-dotted divide-[var(--ink)] py-2">
+          <a href="#anything" class="mobile-nav-link py-3 font-medium hover:underline" data-i18n="mobAnything">01 · Anything</a>
+          <a href="#notes" class="mobile-nav-link py-3 font-medium hover:underline" data-i18n="mobNotes">02 · Notes</a>
+          <a href="#media" class="mobile-nav-link py-3 font-medium hover:underline" data-i18n="mobMedia">03 · Media</a>
+          <a href="#contact" class="mobile-nav-link py-3 font-medium hover:underline" data-i18n="mobContact">04 · Contact</a>
+        </div>
       </div>
     </nav>
   </header>
@@ -1769,13 +1810,13 @@
       const mobileNav = $('#mobile-nav');
 
       const setMobileNav = (open) => {
-        mobileNav?.classList.toggle('hidden', !open);
+        mobileNav?.classList.toggle('is-open', open);
         mobileMenuBtn?.setAttribute('aria-expanded', String(open));
         if (mobileMenuBtn) mobileMenuBtn.textContent = open ? '×' : '≡';
       };
 
       mobileMenuBtn?.addEventListener('click', () => {
-        setMobileNav(mobileNav.classList.contains('hidden'));
+        setMobileNav(!mobileNav?.classList.contains('is-open'));
       });
 
       mobileNav?.addEventListener('click', (e) => {

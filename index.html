@@ -285,6 +285,8 @@
     }
 
     .pages-tab {
+      background-color: var(--paper);
+      color: var(--ink);
       transition: background-color 0.08s linear, color 0.08s linear;
     }
 
@@ -412,7 +414,7 @@
     data-i18n-aria="pagesNavAria"
     class="relative z-30 mx-auto max-w-4xl px-4 pt-5 sm:px-6 sm:pt-6"
   >
-    <div class="border-1bit shadow-1bit-dither grid grid-cols-2 divide-x divide-y divide-[var(--ink)] bg-[var(--paper)] text-[11px] font-semibold uppercase sm:grid-cols-5 sm:divide-y-0">
+    <div class="shadow-1bit-dither grid grid-cols-2 gap-px bg-[var(--ink)] p-px text-[11px] font-semibold uppercase sm:grid-cols-5">
       <button type="button" data-page-target="home" aria-current="page" class="pages-tab px-2 py-2.5 text-center" data-i18n="pageHome">
         HOME
       </button>

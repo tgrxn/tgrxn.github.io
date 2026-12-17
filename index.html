@@ -14,19 +14,17 @@
           fontFamily: {
             sans: ['"JetBrains Mono"', 'monospace'],
             mono: ['"JetBrains Mono"', 'monospace'],
+            title: ['"Space Mono"', 'monospace'],
           },
         },
       },
     };
   </script>
 
-  <!-- JetBrains Mono -->
+  <!-- Space Mono & JetBrains Mono (Google Fonts) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
-    rel="stylesheet"
-  />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
 
   <style>
     :root,
@@ -51,6 +49,10 @@
       font-family: 'JetBrains Mono', monospace;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-title {
+      font-family: 'Space Mono', monospace;
     }
 
     body {
@@ -163,7 +165,7 @@
   <!-- HEADER -->
   <header class="sticky top-0 z-40 border-b border-[var(--ink)] bg-[var(--paper)]">
     <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
-      <a href="#top" class="text-xs font-bold tracking-widest uppercase hover:underline sm:text-sm">
+      <a href="#top" class="font-title text-xs font-bold tracking-widest uppercase hover:underline sm:text-sm">
         TEGAR / WEBSITE
       </a>
 
@@ -282,7 +284,7 @@
     .-------------------.
    /  .-"""-.            \
   |  /  ___  \   TEGAR    |
-  | |  /   \  |  SOLO, ID |
+  | |  /   \  |           |
   | | | o o | |  -------- |
   | |  \ - /  |  01-BIT   |
   |  \  '='  /   SYSTEM   |
@@ -725,7 +727,7 @@
                 </div>
                 <div class="flex flex-1 flex-col justify-between space-y-3 p-4">
                   <div class="space-y-1.5">
-                    <h3 class="text-sm font-bold tracking-tight group-hover:underline sm:text-base">${proj.title}</h3>
+                    <h3 class="font-title text-sm font-bold tracking-tight group-hover:underline sm:text-base">${proj.title}</h3>
                     <p class="text-xs leading-relaxed">${proj.blurb}</p>
                   </div>
                   <div class="pt-1 text-[11px] font-bold uppercase">REVEAL →</div>

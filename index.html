@@ -229,6 +229,7 @@
 
     [data-view-mode="pages"] #pages-nav-bar {
       display: block;
+      animation: pagesBarSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     [data-view-mode="pages"] .page-section {
@@ -237,10 +238,172 @@
 
     [data-view-mode="pages"] .page-section.is-active-page {
       display: block;
+      animation: pageEnterSmooth 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     [data-view-mode="pages"] #home.page-section.is-active-page {
       display: grid;
+      animation: pageEnterSmooth 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    [data-view-mode="pages"] .page-section.is-leaving-page {
+      display: block;
+      animation: pageExitSmooth 0.16s cubic-bezier(0.4, 0, 1, 1) both;
+    }
+
+    [data-view-mode="pages"] #home.page-section.is-leaving-page {
+      display: grid;
+      animation: pageExitSmooth 0.16s cubic-bezier(0.4, 0, 1, 1) both;
+    }
+
+    @keyframes pageEnterSmooth {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pageExitSmooth {
+      from {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+    }
+
+    @keyframes viewFadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes modalWindowIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes modalWindowOut {
+      from {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      to {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+      }
+    }
+
+    @keyframes modalBackdropIn {
+      from { opacity: 0; }
+      to { opacity: 0.6; }
+    }
+
+    @keyframes modalBackdropOut {
+      from { opacity: 0.6; }
+      to { opacity: 0; }
+    }
+
+    #project-modal.is-open #modal-backdrop {
+      animation: modalBackdropIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    #project-modal.is-open .modal-dialog-panel {
+      animation: modalWindowIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    #project-modal.is-closing #modal-backdrop {
+      animation: modalBackdropOut 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+    }
+
+    #project-modal.is-closing .modal-dialog-panel {
+      animation: modalWindowOut 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+    }
+
+    #media-modal.is-open {
+      animation: modalWindowIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    #media-modal.is-closing {
+      animation: modalWindowOut 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+    }
+
+    .card-enter {
+      animation: viewFadeSlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes pagesBarSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .view-mode-animating main {
+      animation: viewFadeSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      [data-view-mode="pages"] #pages-nav-bar,
+      [data-view-mode="pages"] .page-section.is-active-page,
+      [data-view-mode="pages"] .page-section.is-leaving-page,
+      [data-view-mode="endless"] .page-section,
+      [data-view-mode="endless"] .page-section.endless-pulse,
+      #project-modal.is-open #modal-backdrop,
+      #project-modal.is-open .modal-dialog-panel,
+      #project-modal.is-closing #modal-backdrop,
+      #project-modal.is-closing .modal-dialog-panel,
+      #media-modal.is-open,
+      #media-modal.is-closing,
+      .card-enter,
+      .view-mode-animating main {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+
+    /* Smooth Section Reveal & Transition in Endless Mode */
+    [data-view-mode="endless"] .page-section {
+      transition:
+        opacity 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    [data-view-mode="endless"] .page-section.endless-hidden {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+
+    [data-view-mode="endless"] .page-section.endless-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    [data-view-mode="endless"] .page-section.endless-pulse {
+      animation: viewFadeSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
     #pages-nav-bar {
@@ -375,17 +538,17 @@
     data-i18n-aria="pagesNavAria"
     class="relative z-30 mx-auto max-w-4xl px-4 pt-5 sm:px-6 sm:pt-6"
   >
-    <div class="border-1bit shadow-1bit-dither grid grid-cols-2 divide-x divide-y divide-[var(--ink)] bg-[var(--paper)] text-[11px] font-semibold uppercase sm:grid-cols-5 sm:divide-y-0">
-      <button type="button" data-page-target="home" aria-current="page" class="pages-tab px-2 py-2.5 text-center" data-i18n="pageHome">
+    <div class="border-1bit shadow-1bit-dither grid grid-cols-2 bg-[var(--paper)] text-[11px] font-semibold uppercase sm:grid-cols-5">
+      <button type="button" data-page-target="home" aria-current="page" class="pages-tab border-r border-b border-[var(--ink)] px-2 py-2.5 text-center sm:border-b-0" data-i18n="pageHome">
         HOME
       </button>
-      <button type="button" data-page-target="anything" class="pages-tab px-2 py-2.5 text-center" data-i18n="navAnything">
+      <button type="button" data-page-target="anything" class="pages-tab border-b border-[var(--ink)] px-2 py-2.5 text-center sm:border-r sm:border-b-0" data-i18n="navAnything">
         01.Anything
       </button>
-      <button type="button" data-page-target="notes" class="pages-tab px-2 py-2.5 text-center" data-i18n="navNotes">
+      <button type="button" data-page-target="notes" class="pages-tab border-r border-b border-[var(--ink)] px-2 py-2.5 text-center sm:border-b-0" data-i18n="navNotes">
         02.Notes
       </button>
-      <button type="button" data-page-target="media" class="pages-tab px-2 py-2.5 text-center" data-i18n="navMedia">
+      <button type="button" data-page-target="media" class="pages-tab border-b border-[var(--ink)] px-2 py-2.5 text-center sm:border-r sm:border-b-0" data-i18n="navMedia">
         03.Media
       </button>
       <button type="button" data-page-target="contact" class="pages-tab col-span-2 px-2 py-2.5 text-center sm:col-span-1" data-i18n="navContact">
@@ -618,7 +781,7 @@
   >
     <div id="modal-backdrop" class="dither-50 absolute inset-0 opacity-60"></div>
 
-    <div class="border-1bit shadow-1bit relative z-10 w-full max-w-xl rounded-sm bg-[var(--paper)]">
+    <div class="modal-dialog-panel border-1bit shadow-1bit relative z-10 w-full max-w-xl rounded-sm bg-[var(--paper)]">
       <div class="mac-titlebar flex items-center justify-between border-b border-[var(--ink)] px-3 py-2 sm:py-1.5">
         <button
           id="modal-close-btn"
@@ -1287,7 +1450,7 @@
         const catLabels = CATEGORY_LABELS[currentLang] || CATEGORY_LABELS.en;
 
         projectsGrid.innerHTML = items
-          .map((proj) => {
+          .map((proj, index) => {
             const title = localize(proj.title);
             const blurb = localize(proj.blurb);
             return `
@@ -1296,7 +1459,8 @@
                 tabindex="0"
                 role="button"
                 aria-label="${t('openDetailsAria')} ${title}"
-                class="border-1bit shadow-1bit-dither group flex cursor-pointer flex-col rounded-sm bg-[var(--paper)] transition-transform hover:-translate-y-0.5"
+                style="animation-delay:${index * 45}ms"
+                class="card-enter border-1bit shadow-1bit-dither group flex cursor-pointer flex-col rounded-sm bg-[var(--paper)] transition-transform hover:-translate-y-0.5"
               >
                 <div class="flex items-center justify-between border-b border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold">
                   <span>${proj.code} · ${catLabels[proj.category] || proj.category}</span>
@@ -1437,7 +1601,8 @@
                 tabindex="0"
                 role="button"
                 aria-label="${t('mediaOpenAria')} ${title}"
-                class="border-1bit shadow-1bit-dither group flex cursor-pointer flex-col rounded-sm bg-[var(--paper)] transition-transform hover:-translate-y-0.5"
+                style="animation-delay:${index * 45}ms"
+                class="card-enter border-1bit shadow-1bit-dither group flex cursor-pointer flex-col rounded-sm bg-[var(--paper)] transition-transform hover:-translate-y-0.5"
               >
                 <div class="flex items-center justify-between border-b border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold">
                   <span>${type} ${num} · ${category}</span>
@@ -1505,10 +1670,32 @@
         lastFocusedEl = triggerEl || document.activeElement;
         populateModalContent(proj);
 
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        modal.classList.remove('hidden', 'is-closing');
+        modal.classList.add('flex', 'is-open');
         document.body.style.overflow = 'hidden';
         modalCloseBtn?.focus();
+      }
+
+      function closeProjectModal() {
+        if (!modal || modal.classList.contains('hidden') || modal.classList.contains('is-closing')) return;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const finalize = () => {
+          activeModalProjectId = null;
+          modal.classList.add('hidden');
+          modal.classList.remove('flex', 'is-open', 'is-closing');
+          document.body.style.overflow = '';
+          lastFocusedEl?.focus();
+          lastFocusedEl = null;
+        };
+
+        if (reduced) {
+          finalize();
+          return;
+        }
+
+        modal.classList.remove('is-open');
+        modal.classList.add('is-closing');
+        setTimeout(finalize, 200);
       }
 
       function closeProjectModal() {
@@ -1607,10 +1794,36 @@
         lastMediaFocusedEl = triggerEl || document.activeElement;
         populateMediaModal(entry);
 
-        mediaModal.classList.remove('hidden');
-        mediaModal.classList.add('flex');
+        mediaModal.classList.remove('hidden', 'is-closing');
+        mediaModal.classList.add('flex', 'is-open');
         document.body.style.overflow = 'hidden';
         mediaModalCloseBtn?.focus();
+      }
+
+      function closeMediaModal() {
+        if (!mediaModal || mediaModal.classList.contains('hidden') || mediaModal.classList.contains('is-closing')) return;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const finalize = () => {
+          stopActiveMediaPlayback();
+          if (document.fullscreenElement) {
+            document.exitFullscreen?.().catch(() => {});
+          }
+          activeMediaKey = null;
+          mediaModal.classList.add('hidden');
+          mediaModal.classList.remove('flex', 'is-open', 'is-closing');
+          document.body.style.overflow = '';
+          lastMediaFocusedEl?.focus();
+          lastMediaFocusedEl = null;
+        };
+
+        if (reduced) {
+          finalize();
+          return;
+        }
+
+        mediaModal.classList.remove('is-open');
+        mediaModal.classList.add('is-closing');
+        setTimeout(finalize, 200);
       }
 
       function closeMediaModal() {
@@ -1831,32 +2044,73 @@
       const pagesNavBar = $('#pages-nav-bar');
       const modeEndlessBtn = $('#mode-endless-btn');
       const modePagesBtn = $('#mode-pages-btn');
+      let pageSwitchTimer = null;
 
-      function setActivePage(pageName, shouldScrollTop = true) {
-        currentPage = pageName;
-        document.querySelectorAll('.page-section').forEach((sec) => {
-          sec.classList.toggle('is-active-page', sec.dataset.page === pageName);
-        });
-        document.querySelectorAll('.pages-tab').forEach((tab) => {
-          if (tab.dataset.pageTarget === pageName) {
+      function setActivePage(pageName, shouldScrollTop = true, animate = false) {
+        const nextPage = pageName || 'home';
+        const prevPage = currentPage;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (pageSwitchTimer) {
+          clearTimeout(pageSwitchTimer);
+          pageSwitchTimer = null;
+        }
+
+        const activateNow = () => {
+          currentPage = nextPage;
+          document.querySelectorAll('.page-section').forEach((sec) => {
+            sec.classList.remove('is-leaving-page');
+            const isMatch = sec.dataset.page === currentPage;
+            sec.classList.toggle('is-active-page', isMatch);
+          });
+          if (shouldScrollTop) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        };
+
+        pagesNavBar?.querySelectorAll('.pages-tab[data-page-target]').forEach((tab) => {
+          if (tab.dataset.pageTarget === nextPage) {
             tab.setAttribute('aria-current', 'page');
           } else {
             tab.removeAttribute('aria-current');
           }
         });
-        if (shouldScrollTop && currentViewMode === 'pages') {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (animate && !reduced && nextPage !== prevPage && currentViewMode === 'pages') {
+          const prevEl = document.querySelector(`.page-section[data-page="${prevPage}"]`);
+          if (prevEl) {
+            prevEl.classList.remove('is-active-page');
+            prevEl.classList.add('is-leaving-page');
+            pageSwitchTimer = setTimeout(activateNow, 160);
+            return;
+          }
         }
+
+        activateNow();
       }
 
-      function applyViewMode(mode) {
+      function applyViewMode(mode, withTransition = false) {
         currentViewMode = mode === 'pages' ? 'pages' : 'endless';
-        document.documentElement.dataset.viewMode = currentViewMode;
-        modeEndlessBtn?.setAttribute('aria-pressed', String(currentViewMode === 'endless'));
-        modePagesBtn?.setAttribute('aria-pressed', String(currentViewMode === 'pages'));
-        if (currentViewMode === 'pages') {
-          setMobileNav(false);
-          setActivePage(currentPage, false);
+        const doApply = () => {
+          document.documentElement.dataset.viewMode = currentViewMode;
+          modeEndlessBtn?.setAttribute('aria-pressed', String(currentViewMode === 'endless'));
+          modePagesBtn?.setAttribute('aria-pressed', String(currentViewMode === 'pages'));
+          if (currentViewMode === 'pages') {
+            setMobileNav(false);
+            setActivePage(currentPage, false);
+          }
+        };
+
+        if (withTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.remove('view-mode-animating');
+          void document.documentElement.offsetWidth; // trigger reflow
+          document.documentElement.classList.add('view-mode-animating');
+          doApply();
+          setTimeout(() => {
+            document.documentElement.classList.remove('view-mode-animating');
+          }, 380);
+        } else {
+          doApply();
         }
       }
 
@@ -1868,19 +2122,21 @@
         } catch (err) {
           // Ignore storage restrictions
         }
-        applyViewMode(saved);
+        applyViewMode(saved, false);
       }
 
       modeEndlessBtn?.addEventListener('click', () => {
-        applyViewMode('endless');
+        if (currentViewMode === 'endless') return;
+        applyViewMode('endless', true);
         try {
           localStorage.setItem('tegar-1bit-view-mode', 'endless');
         } catch (err) {}
       });
 
       modePagesBtn?.addEventListener('click', () => {
+        if (currentViewMode === 'pages') return;
         currentPage = 'home';
-        applyViewMode('pages');
+        applyViewMode('pages', true);
         window.scrollTo({ top: 0, behavior: 'smooth' });
         try {
           localStorage.setItem('tegar-1bit-view-mode', 'pages');
@@ -1889,14 +2145,75 @@
 
       pagesNavBar?.addEventListener('click', (e) => {
         const tab = e.target.closest('.pages-tab[data-page-target]');
-        if (tab) setActivePage(tab.dataset.pageTarget, true);
+        if (tab) setActivePage(tab.dataset.pageTarget, true, true);
       });
+
+      /* 10C. ENDLESS MODE SMOOTH SECTION TRANSITIONS */
+      const prefersReducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let endlessObserver = null;
+
+      function triggerEndlessPulse(sectionEl) {
+        if (!sectionEl || currentViewMode !== 'endless' || prefersReducedMotionQuery.matches) return;
+        sectionEl.classList.remove('endless-hidden', 'endless-pulse');
+        sectionEl.classList.add('endless-visible');
+        void sectionEl.offsetWidth; // trigger reflow
+        sectionEl.classList.add('endless-pulse');
+      }
+
+      function initEndlessTransitions() {
+        const sections = document.querySelectorAll('.page-section');
+        if (!sections.length || prefersReducedMotionQuery.matches) return;
+
+        if ('IntersectionObserver' in window) {
+          endlessObserver = new IntersectionObserver(
+            (entries) => {
+              if (currentViewMode !== 'endless') return;
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.remove('endless-hidden');
+                  entry.target.classList.add('endless-visible');
+                }
+              });
+            },
+            { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
+          );
+
+          sections.forEach((sec, idx) => {
+            if (idx === 0) {
+              sec.classList.add('endless-visible');
+            } else {
+              const rect = sec.getBoundingClientRect();
+              if (rect.top < window.innerHeight * 0.9) {
+                sec.classList.add('endless-visible');
+              } else {
+                sec.classList.add('endless-hidden');
+              }
+            }
+            endlessObserver.observe(sec);
+          });
+        }
+
+        // Smooth pulse when jumping between sections via nav / TOC / back-to-top links
+        document.querySelectorAll('a[href^="#"]').forEach((link) => {
+          link.addEventListener('click', () => {
+            if (currentViewMode !== 'endless') return;
+            const href = link.getAttribute('href');
+            if (!href || href === '#') return;
+            const targetId = href === '#top' ? 'home' : href.slice(1);
+            const targetEl = document.getElementById(targetId);
+            if (targetEl?.classList.contains('page-section')) {
+              setTimeout(() => triggerEndlessPulse(targetEl), 120);
+            }
+          });
+        });
+      }
 
       /* 11. INIT */
       function init() {
         initLanguage();
         initTheme();
         initViewMode();
+        initEndlessTransitions();
         applyLanguage();
         syncThemeUI();
       }

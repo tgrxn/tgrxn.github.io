@@ -42,7 +42,7 @@
       mobileMenuAria: 'Toggle Navigation Menu',
       heroSubtitle: 'PERSONAL WEBSITE',
       heroBio: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
-      statusLabel: 'STATUS : ONLINE',
+      statusLabel: 'STATUS : DARING',
       locationLabel: 'UTC+7 · INDONESIA',
       contentsHeading: 'CONTENTS',
       tocAnything: '01. Anything',
@@ -57,6 +57,7 @@
       portraitToggleAria: 'Toggle between dithered sphere and ASCII portrait',
       heroCanvasAria: 'Interactive 1-bit Bayer dithered sphere',
       heroAsciiAria: 'ASCII art portrait of Tegar',
+      asciiSystem: 'SYSTEM',
       asciiCaption: 'TAP / MOVE TO SHIFT',
       portraitFooter: 'GLOBE 4×4 · 1-BIT',
       viewDither: 'VIEW: DITHER',
@@ -108,7 +109,7 @@
     },
     id: {
       pageTitle: 'TEGAR — Indeks Monokrom 1-Bit',
-      brand: 'TEGAR / WEBSITE',
+      brand: 'TEGAR / SITUS WEB',
       navPrimaryAria: 'Navigasi utama',
       navMobileAria: 'Navigasi seluler',
       navAnything: '01.Lainnya',
@@ -122,7 +123,7 @@
       langToggleAria: 'Ubah bahasa ke Inggris',
       themeToggleAria: 'Ubah Mode Terang dan Gelap',
       mobileMenuAria: 'Buka/Tutup Menu Navigasi',
-      heroSubtitle: 'WEBSITE PRIBADI',
+      heroSubtitle: 'SITUS WEB PRIBADI',
       heroBio: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
       statusLabel: 'STATUS : ONLINE',
       locationLabel: 'UTC+7 (WIB) · INDONESIA',
@@ -139,6 +140,7 @@
       portraitToggleAria: 'Ubah antara bola dither dan potret ASCII',
       heroCanvasAria: 'Bola dither Bayer 1-bit interaktif',
       heroAsciiAria: 'Potret seni ASCII Tegar',
+      asciiSystem: 'SISTEM',
       asciiCaption: 'KETUK / GESER UNTUK UBAH',
       portraitFooter: 'BOLA 4×4 · 1-BIT',
       viewDither: 'TAMPIL: DITHER',
@@ -667,7 +669,7 @@
     return `
       <div class="dither-50 flex aspect-[16/10] w-full flex-col items-center justify-center gap-1.5 border-b border-[var(--ink)] p-4">
         <span class="border-1bit bg-[var(--paper)] px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase">
-          [ ${type} ]
+          ${localize(item.label) || `[ ${type} ]`}
         </span>
         <span class="border-1bit bg-[var(--paper)] px-2 py-0.5 text-[9px] font-semibold tracking-wider uppercase">
           ${t('mediaPreviewEmpty')}
@@ -705,7 +707,7 @@
                 <h3 class="font-title text-sm font-bold tracking-tight group-hover:underline">${title}</h3>
                 <p class="text-[11px] leading-relaxed">${localize(item.description)}</p>
               </div>
-              <div class="pt-1 text-[10px] font-bold uppercase">${t('mediaOpenFullscreen')}</div>
+              <div class="pt-1 text-[10px] font-bold uppercase">${item.action ? `${localize(item.action)} ↗` : t('mediaOpenFullscreen')}</div>
             </div>
           </article>
         `;
@@ -955,6 +957,8 @@
       const proj = PROJECTS_BY_ID.get(activeModalProjectId);
       if (proj) populateModalContent(proj);
     }
+
+    syncFullscreenBtn();
 
     if (activeMediaKey && mediaModal && !mediaModal.classList.contains('hidden')) {
       const entry = MEDIA_LOOKUP.get(activeMediaKey);

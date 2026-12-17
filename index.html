@@ -172,7 +172,8 @@
       <nav aria-label="Primary" class="hidden items-center gap-5 text-xs uppercase md:flex">
         <a href="#anything" class="hover:underline">01.Anything</a>
         <a href="#notes" class="hover:underline">02.Notes</a>
-        <a href="#contact" class="hover:underline">03.Contact</a>
+        <a href="#media" class="hover:underline">03.Media</a>
+        <a href="#contact" class="hover:underline">04.Contact</a>
       </nav>
 
       <div class="flex items-center gap-2">
@@ -206,7 +207,8 @@
       <div class="flex flex-col divide-y divide-dotted divide-[var(--ink)]">
         <a href="#anything" class="mobile-nav-link py-3 font-medium hover:underline">01 · Anything</a>
         <a href="#notes" class="mobile-nav-link py-3 font-medium hover:underline">02 · Notes</a>
-        <a href="#contact" class="mobile-nav-link py-3 font-medium hover:underline">03 · Contact</a>
+        <a href="#media" class="mobile-nav-link py-3 font-medium hover:underline">03 · Media</a>
+        <a href="#contact" class="mobile-nav-link py-3 font-medium hover:underline">04 · Contact</a>
       </div>
     </nav>
   </header>
@@ -246,8 +248,13 @@
             <span class="leader-dots"></span>
             <span class="shrink-0">INDEX</span>
           </a>
+          <a href="#media" class="leader-row px-1 py-2 hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:py-0.5">
+            <span class="truncate">03. Media</span>
+            <span class="leader-dots"></span>
+            <span class="shrink-0">GALLERY</span>
+          </a>
           <a href="#contact" class="leader-row px-1 py-2 hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:py-0.5">
-            <span class="truncate">03. Contact</span>
+            <span class="truncate">04. Contact</span>
             <span class="leader-dots"></span>
             <span class="shrink-0">DIRECT</span>
           </a>
@@ -370,10 +377,73 @@
 
     <div class="dither-rule my-9 sm:my-12"></div>
 
-    <!-- 03. CONTACT -->
-    <section id="contact" class="scroll-mt-20 space-y-6">
+    <!-- 03. MEDIA -->
+    <section id="media" class="scroll-mt-20 space-y-6">
       <div>
         <p class="text-[11px] font-bold tracking-widest uppercase">SECTION 03</p>
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl">MEDIA</h2>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2 lg:grid-cols-3">
+        <!-- Photo placeholder -->
+        <article class="border-1bit flex flex-col rounded-sm bg-[var(--paper)]">
+          <div class="flex items-center justify-between border-b border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold">
+            <span>MED 01 · PHOTO</span>
+            <span>2026</span>
+          </div>
+          <div class="dither-50 flex aspect-[4/3] w-full items-center justify-center border-b border-[var(--ink)] p-4">
+            <span class="border-1bit bg-[var(--paper)] px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase">
+              [ IMAGE SLOT ]
+            </span>
+          </div>
+          <div class="space-y-1 p-3.5">
+            <h3 class="font-title text-sm font-bold tracking-tight">Untitled Frame 01</h3>
+            <p class="text-[11px] leading-relaxed">Replace this box with a photo or 1-bit dithered still.</p>
+          </div>
+        </article>
+
+        <!-- Video placeholder -->
+        <article class="border-1bit flex flex-col rounded-sm bg-[var(--paper)]">
+          <div class="flex items-center justify-between border-b border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold">
+            <span>MED 02 · VIDEO</span>
+            <span>2026</span>
+          </div>
+          <div class="dither-50 flex aspect-[4/3] w-full items-center justify-center border-b border-[var(--ink)] p-4">
+            <span class="border-1bit bg-[var(--paper)] px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase">
+              [ ▶ CLIP SLOT ]
+            </span>
+          </div>
+          <div class="space-y-1 p-3.5">
+            <h3 class="font-title text-sm font-bold tracking-tight">Untitled Reel 02</h3>
+            <p class="text-[11px] leading-relaxed">Embed a short loop, screen capture, or video link here.</p>
+          </div>
+        </article>
+
+        <!-- Audio placeholder -->
+        <article class="border-1bit flex flex-col rounded-sm bg-[var(--paper)]">
+          <div class="flex items-center justify-between border-b border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold">
+            <span>MED 03 · AUDIO</span>
+            <span>2026</span>
+          </div>
+          <div class="dither-50 flex aspect-[4/3] w-full items-center justify-center border-b border-[var(--ink)] p-4">
+            <span class="border-1bit bg-[var(--paper)] px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase">
+              [ ♪ TRACK SLOT ]
+            </span>
+          </div>
+          <div class="space-y-1 p-3.5">
+            <h3 class="font-title text-sm font-bold tracking-tight">Untitled Tape 03</h3>
+            <p class="text-[11px] leading-relaxed">Drop in an audio track, voice note, or playlist embed.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <div class="dither-rule my-9 sm:my-12"></div>
+
+    <!-- 04. CONTACT -->
+    <section id="contact" class="scroll-mt-20 space-y-6">
+      <div>
+        <p class="text-[11px] font-bold tracking-widest uppercase">SECTION 04</p>
         <h2 class="text-xl font-bold tracking-tight sm:text-2xl">CONTACT</h2>
       </div>
 

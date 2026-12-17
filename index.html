@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TEGAR — 1-Bit Monochrome Index</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"JetBrains Mono"', 'monospace'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root,
+    [data-theme="light"] {
+      --paper: #ffffff;
+      --ink: #000000;
+    }
+
+    [data-theme="dark"] {
+      --paper: #000000;
+      --ink: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: 'JetBrains Mono', monospace;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: var(--paper);
+      color: var(--ink);
+      overflow-x: hidden;
+      transition: background-color 0.15s steps(2), color 0.15s steps(2);
+    }
+
+    ::selection {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    /* 1-Bit Patterns */
+    .dither-50 {
+      background-image:
+        linear-gradient(45deg, var(--ink) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--ink) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--ink) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--ink) 75%);
+      background-size: 4px 4px;
+      background-position: 0 0, 0 2px, 2px -2px, -2px 0;
+    }
+
+    .dither-rule {
+      height: 6px;
+      width: 100%;
+      background-image: radial-gradient(var(--ink) 1px, transparent 0);
+      background-size: 4px 4px;
+    }
+
+    /* 1-Bit Borders, Shadows & Controls */
+    .border-1bit {
+      border: 1px solid var(--ink);
+    }
+
+    .shadow-1bit {
+      box-shadow: 4px 4px 0 0 var(--ink);
+    }
+
+    .shadow-1bit-dither {
+      position: relative;
+    }
+
+    .shadow-1bit-dither::after {
+      content: "";
+      position: absolute;
+      inset: 6px -6px -6px 6px;
+      z-index: -1;
+      background-image: radial-gradient(var(--ink) 1px, transparent 0);
+      background-size: 4px 4px;
+      pointer-events: none;
+    }
+
+    .btn-1bit {
+      border: 1px solid var(--ink);
+      background-color: var(--paper);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background-color 0.08s linear, color 0.08s linear, transform 0.08s linear;
+    }
+
+    .btn-1bit:hover,
+    .btn-1bit[aria-pressed="true"] {
+      background-color: var(--ink);
+      color: var(--paper);
+    }
+
+    .btn-1bit:active {
+      transform: translate(1px, 1px);
+    }
+
+    /* Editorial Dotted Leaders */
+    .leader-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .leader-dots {
+      flex: 1 1 auto;
+      border-bottom: 1px dotted var(--ink);
+      min-width: 0.75rem;
+      transform: translateY(-3px);
+    }
+
+    /* Classic Mac Titlebar */
+    .mac-titlebar {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        var(--ink) 0px,
+        var(--ink) 1px,
+        var(--paper) 1px,
+        var(--paper) 3px
+      );
+    }
+
+    canvas.pixel-art {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 border-b border-[var(--ink)] bg-[var(--paper)]">
+    <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
+      <a href="#top" class="text-xs font-bold tracking-widest uppercase hover:underline sm:text-sm">
+        TEGAR / WEBSITE
+      </a>
+
+      <nav aria-label="Primary" class="hidden items-center gap-5 text-xs uppercase md:flex">
+        <a href="#anything" class="hover:underline">01.Anything</a>
+        <a href="#notes" class="hover:underline">02.Notes</a>
+        <a href="#contact" class="hover:underline">03.Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="theme-toggle"
+          type="button"
+          class="btn-1bit rounded-sm px-3 py-2 text-xs font-semibold tracking-wider uppercase sm:px-2.5 sm:py-1.5"
+          aria-label="Toggle Light and Dark Mode"
+        >
+          ◐ DARK
+        </button>
+
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="btn-1bit rounded-sm px-3 py-2 text-xs font-semibold md:hidden"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+          aria-label="Toggle Navigation Menu"
+        >
+          ≡
+        </button>
+      </div>
+    </div>
+
+    <nav
+      id="mobile-nav"
+      aria-label="Mobile"
+      class="hidden border-t border-[var(--ink)] bg-[var(--paper)] px-4 py-2 text-xs uppercase md:hidden"
+    >
+      <div class="flex flex-col divide-y divide-dotted divide-[var(--ink)]">
+        <a href="#anything" class="mobile-nav-link py-3 font-medium hover:underline">01 · Anything</a>
+        <a href="#notes" class="mobile-nav-link py-3 font-medium hover:underline">02 · Notes</a>
+        <a href="#contact" class="mobile-nav-link py-3 font-medium hover:underline">03 · Contact</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN -->
+  <main id="top" class="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-14">
+
+    <!-- HERO -->
+    <section class="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start">
+      <div class="space-y-5 sm:space-y-6 md:col-span-7">
+        <div class="space-y-2">
+          <p class="text-[11px] tracking-widest uppercase sm:text-xs">
+            PERSONAL WEBSITE
+          </p>
+          <h1 class="text-3xl font-bold tracking-tight sm:text-5xl">TEGAR</h1>
+          <p class="text-xs leading-relaxed sm:text-sm">
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+          </p>
+        </div>
+
+        <div class="border-1bit rounded-sm p-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold">STATUS : ONLINE</span>
+            <span>UTC+7 · INDONESIA</span>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 pt-1 text-xs sm:space-y-2 sm:text-sm">
+          <p class="text-[11px] font-bold tracking-widest uppercase">CONTENTS</p>
+          <a href="#anything" class="leader-row px-1 py-2 hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:py-0.5">
+            <span class="truncate">01. Anything</span>
+            <span class="leader-dots"></span>
+            <span class="shrink-0">04 ITEMS</span>
+          </a>
+          <a href="#notes" class="leader-row px-1 py-2 hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:py-0.5">
+            <span class="truncate">02. Notes</span>
+            <span class="leader-dots"></span>
+            <span class="shrink-0">INDEX</span>
+          </a>
+          <a href="#contact" class="leader-row px-1 py-2 hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:py-0.5">
+            <span class="truncate">03. Contact</span>
+            <span class="leader-dots"></span>
+            <span class="shrink-0">DIRECT</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE 1-BIT PORTRAIT -->
+      <div class="mx-auto w-full max-w-xs sm:max-w-sm md:col-span-5 md:max-w-none">
+        <div class="border-1bit shadow-1bit-dither rounded-sm bg-[var(--paper)]">
+          <div class="flex items-center justify-between gap-2 border-b border-[var(--ink)] px-3 py-2 text-[11px] font-semibold sm:py-1.5">
+            <span class="truncate">LOG 00 · TEGAR.ENV</span>
+            <button
+              id="portrait-mode-btn"
+              type="button"
+              class="btn-1bit shrink-0 rounded-sm px-2.5 py-1 text-[10px] font-bold uppercase sm:px-2 sm:py-0.5"
+            >
+              VIEW: DITHER
+            </button>
+          </div>
+
+          <div id="portrait-stage" class="relative aspect-square w-full overflow-hidden bg-[var(--paper)]">
+            <canvas
+              id="hero-canvas"
+              class="pixel-art"
+              aria-label="Interactive 1-bit Bayer dithered sphere"
+            ></canvas>
+
+            <pre
+              id="hero-ascii"
+              role="img"
+              aria-label="ASCII art portrait of Tegar"
+              class="hidden h-full w-full select-none items-center justify-center overflow-hidden p-2 text-center text-[9px] leading-[1.15] sm:p-3 sm:text-[11px]"
+            >
+    .-------------------.
+   /  .-"""-.            \
+  |  /  ___  \   TEGAR    |
+  | |  /   \  |  SOLO, ID |
+  | | | o o | |  -------- |
+  | |  \ - /  |  01-BIT   |
+  |  \  '='  /   SYSTEM   |
+  |   '-----'             |
+  |  /       \   :::::::: |
+  | /  |   |  \  ::####:: |
+  |/___|___|___\ ::::##:: |
+  '-----------------------'
+  TAP / MOVE TO SHIFT
+            </pre>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 border-t border-[var(--ink)] px-3 py-1.5 text-[10px]">
+            <span>GLOBE 4×4 · 1-BIT</span>
+            <span id="coord-readout" class="truncate">LIGHT: 0.45, -0.35</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="dither-rule my-9 sm:my-12"></div>
+
+    <!-- 01. ANYTHING -->
+    <section id="anything" class="scroll-mt-20 space-y-6">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p class="text-[11px] font-bold tracking-widest uppercase">SECTION 01</p>
+          <h2 class="text-xl font-bold tracking-tight sm:text-2xl">ANYTHING</h2>
+        </div>
+
+        <div id="project-filters" class="flex flex-wrap gap-2 text-xs" role="group" aria-label="Filter projects">
+          <button type="button" data-filter="ALL" aria-pressed="true" class="btn-1bit rounded-sm px-3 py-2 font-semibold sm:px-2.5 sm:py-1">ALL</button>
+          <button type="button" data-filter="RANDOM" aria-pressed="false" class="btn-1bit rounded-sm px-3 py-2 font-semibold sm:px-2.5 sm:py-1">RANDOM</button>
+          <button type="button" data-filter="ARCHIVE" aria-pressed="false" class="btn-1bit rounded-sm px-3 py-2 font-semibold sm:px-2.5 sm:py-1">ARCHIVE</button>
+          <button type="button" data-filter="DIARY" aria-pressed="false" class="btn-1bit rounded-sm px-3 py-2 font-semibold sm:px-2.5 sm:py-1">DIARY</button>
+        </div>
+      </div>
+
+      <div id="projects-grid" class="grid grid-cols-1 gap-6 sm:grid-cols-2"></div>
+    </section>
+
+    <div class="dither-rule my-9 sm:my-12"></div>
+
+    <!-- 02. NOTES -->
+    <section id="notes" class="scroll-mt-20 space-y-6">
+      <div>
+        <p class="text-[11px] font-bold tracking-widest uppercase">SECTION 02</p>
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl">NOTES</h2>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2 lg:grid-cols-3">
+        <div class="border-1bit space-y-2.5 rounded-sm p-4">
+          <p class="border-b border-[var(--ink)] pb-1.5 font-bold uppercase">Lorem / Ipsum Sit</p>
+          <ul class="list-none space-y-1.5">
+            <li>▸ Lorem Ipsum Dolor Sit Amet</li>
+            <li>▸ Consectetur Adipiscing Elit</li>
+            <li>▸ Sed Do Eiusmod Tempor Labore</li>
+            <li>▸ Ut Enim Ad Minim Veniam Quis</li>
+          </ul>
+        </div>
+
+        <div class="border-1bit space-y-2.5 rounded-sm p-4">
+          <p class="border-b border-[var(--ink)] pb-1.5 font-bold uppercase">Dolor &amp; Amet</p>
+          <ul class="list-none space-y-1.5">
+            <li>▸ Quis Nostrud Exercitation</li>
+            <li>▸ Ullamco Laboris Nisi Ut</li>
+            <li>▸ Aliquip Ex Ea Commodo Consequat</li>
+            <li>▸ Duis Aute Irure Dolor In</li>
+          </ul>
+        </div>
+
+        <div class="border-1bit space-y-2.5 rounded-sm p-4">
+          <p class="border-b border-[var(--ink)] pb-1.5 font-bold uppercase">Tempor Elit</p>
+          <ul class="list-none space-y-1.5">
+            <li>▸ Reprehenderit In Voluptate</li>
+            <li>▸ Velit Esse Cillum Dolore</li>
+            <li>▸ Eu Fugiat Nulla Pariatur Sint</li>
+            <li>▸ Excepteur Sint Occaecat Culpa</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="dither-rule my-9 sm:my-12"></div>
+
+    <!-- 03. CONTACT -->
+    <section id="contact" class="scroll-mt-20 space-y-6">
+      <div>
+        <p class="text-[11px] font-bold tracking-widest uppercase">SECTION 03</p>
+        <h2 class="text-xl font-bold tracking-tight sm:text-2xl">CONTACT</h2>
+      </div>
+
+      <div class="space-y-3 text-xs sm:space-y-2 sm:text-sm">
+        <a
+          href="https://instagram.com/tgrxn"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="leader-row px-1 py-2.5 hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:py-1.5"
+        >
+          <span class="shrink-0 font-bold">Instagram</span>
+          <span class="leader-dots"></span>
+          <span class="shrink-0">@tgrxn ↗</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="mt-10 border-t border-[var(--ink)] sm:mt-12">
+    <div class="mx-auto flex max-w-4xl flex-col items-center justify-between gap-3 px-4 py-6 text-center text-xs sm:flex-row sm:px-6 sm:text-left">
+      <span>© 2027 TEGAR</span>
+      <a href="#top" class="py-1 font-semibold hover:underline">↑ BACK TO TOP</a>
+    </div>
+  </footer>
+
+  <!-- PROJECT MODAL -->
+  <div
+    id="project-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div id="modal-backdrop" class="dither-50 absolute inset-0 opacity-60"></div>
+
+    <div class="border-1bit shadow-1bit relative z-10 w-full max-w-xl rounded-sm bg-[var(--paper)]">
+      <div class="mac-titlebar flex items-center justify-between border-b border-[var(--ink)] px-3 py-2 sm:py-1.5">
+        <button
+          id="modal-close-btn"
+          type="button"
+          class="border-1bit bg-[var(--paper)] px-2.5 py-1 text-xs font-bold leading-none hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:px-2 sm:py-0.5"
+          aria-label="Close modal"
+        >
+          ×
+        </button>
+        <span
+          id="modal-window-label"
+          class="truncate bg-[var(--paper)] px-2 text-[11px] font-bold tracking-wider uppercase"
+        >
+          REVEALED.TXT
+        </span>
+        <span class="w-5 shrink-0"></span>
+      </div>
+
+      <div class="max-h-[78dvh] space-y-4 overflow-y-auto p-4 text-xs sm:max-h-[80vh] sm:p-5 sm:text-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ink)] pb-2">
+          <span id="modal-category" class="font-bold uppercase"></span>
+          <span id="modal-year"></span>
+        </div>
+
+        <h3 id="modal-title" class="text-xl font-bold tracking-tight"></h3>
+
+        <p id="modal-summary" class="leading-relaxed"></p>
+
+        <div class="grid grid-cols-1 gap-3 border-y border-[var(--ink)] py-3 text-xs sm:grid-cols-2">
+          <div>
+            <p class="font-bold uppercase">TITLE</p>
+            <p id="modal-role" class="mt-0.5"></p>
+          </div>
+          <div>
+            <p class="font-bold uppercase">TITLE</p>
+            <p id="modal-tools" class="mt-0.5"></p>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <p class="text-xs font-bold uppercase">TITLE</p>
+          <ul id="modal-outcomes" class="space-y-1 text-xs"></ul>
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button
+            id="modal-close-footer"
+            type="button"
+            class="btn-1bit w-full rounded-sm px-3 py-2.5 text-xs font-bold uppercase sm:w-auto sm:py-1.5"
+          >
+            CLOSE WINDOW
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* 1. DATA */
+      const PROJECTS = [
+        {
+          id: 'cloud-adoption',
+          code: 'LOG 01',
+          title: 'No Title Yet.',
+          category: 'RANDOM',
+          year: '2027',
+          pattern: 'waves',
+          blurb: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim.',
+          role: 'Lorem Ipsum & Dolor Amet',
+          tools: 'Consectetur, Adipiscing Elit, Eiusmod Tempor',
+          outcomes: [
+            'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.',
+            'Duis aute irure dolor in reprehenderit in voluptate velit esse.',
+            'Excepteur sint occaecat cupidatat non proident sunt in culpa.',
+          ],
+        },
+        {
+          id: 'json-prompt-engine',
+          code: 'LOG 02',
+          title: 'No Title Yet.',
+          category: 'ARCHIVE',
+          year: '2027',
+          pattern: 'grid',
+          blurb: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat duis aute irure dolor.',
+          role: 'Lorem Ipsum Elit',
+          tools: 'Lorem Ipsum, Sit Amet Elit, Tempor Incididunt',
+          outcomes: [
+            'Ut enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut.',
+            'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.',
+            'Excepteur sint occaecat cupidatat non proident.',
+          ],
+        },
+        {
+          id: 'service-ops-dossiers',
+          code: 'LOG 03',
+          title: 'No Title Yet.',
+          category: 'RANDOM',
+          year: '2027',
+          pattern: 'torus',
+          blurb: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur excepteur sint occaecat non.',
+          role: 'Consectetur & Adipiscing Elit',
+          tools: 'Sed Eiusmod Tempor, Labore Et Dolore, Magna Aliqua',
+          outcomes: [
+            'Quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea.',
+            'Reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla.',
+            'Sunt in culpa qui officia deserunt mollit anim id est laborum.',
+          ],
+        },
+        {
+          id: 'audio-motion-lab',
+          code: 'LOG 04',
+          title: 'No Title Yet.',
+          category: 'DIARY',
+          year: '2027',
+          pattern: 'orbit',
+          blurb: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua ut enim.',
+          role: 'Dolor Sit & Amet Consectetur',
+          tools: 'Adipiscing Elit, Eiusmod Tempor, Labore Et',
+          outcomes: [
+            'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.',
+            'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum.',
+            'Excepteur sint occaecat cupidatat non proident sunt in culpa qui.',
+          ],
+        },
+      ];
+
+      const PROJECTS_BY_ID = new Map(PROJECTS.map((p) => [p.id, p]));
+
+      const BAYER_4X4 = [
+        [0, 8, 2, 10],
+        [12, 4, 14, 6],
+        [3, 11, 1, 9],
+        [15, 7, 13, 5],
+      ];
+
+      const $ = (sel) => document.querySelector(sel);
+
+      const getThemeRGB = () => {
+        const isDark = document.documentElement.dataset.theme === 'dark';
+        return {
+          ink: isDark ? [255, 255, 255] : [0, 0, 0],
+          paper: isDark ? [0, 0, 0] : [255, 255, 255],
+        };
+      };
+
+      /* 2. HERO BAYER SPHERE */
+      const heroCanvas = $('#hero-canvas');
+      const heroAscii = $('#hero-ascii');
+      const portraitModeBtn = $('#portrait-mode-btn');
+      const portraitStage = $('#portrait-stage');
+      const coordReadout = $('#coord-readout');
+
+      let lightX = 0.45;
+      let lightY = -0.35;
+      let showingAscii = false;
+      let sphereRafId = null;
+
+      function renderHeroSphere() {
+        sphereRafId = null;
+        if (!heroCanvas || showingAscii) return;
+
+        const size = 128;
+        if (heroCanvas.width !== size || heroCanvas.height !== size) {
+          heroCanvas.width = size;
+          heroCanvas.height = size;
+        }
+
+        const ctx = heroCanvas.getContext('2d');
+        const img = ctx.createImageData(size, size);
+        const { data } = img;
+        const { ink, paper } = getThemeRGB();
+
+        const half = size / 2;
+        const radius = size * 0.36;
+        const lz = 0.78;
+        const lLen = Math.hypot(lightX, lightY, lz) || 1;
+        const lx = lightX / lLen;
+        const ly = lightY / lLen;
+        const lzn = lz / lLen;
+
+        for (let y = 0; y < size; y++) {
+          const dy = (y - half) / radius;
+          const bayerRow = BAYER_4X4[y & 3];
+
+          for (let x = 0; x < size; x++) {
+            const dx = (x - half) / radius;
+            const distSq = dx * dx + dy * dy;
+            let shade = 1.0;
+
+            if (distSq <= 1.0) {
+              const dz = Math.sqrt(1.0 - distSq);
+              const diffuse = Math.max(0, dx * lx + dy * ly + dz * lzn);
+              const rim = Math.pow(1 - dz, 2.5) * 0.2;
+              shade = Math.min(1, Math.max(0, diffuse * 0.92 + rim));
+            } else if (Math.abs(Math.sqrt(distSq) - 1.18) < 0.025) {
+              shade = 0.15;
+            }
+
+            const threshold = (bayerRow[x & 3] + 0.5) / 16;
+            const col = shade < threshold ? ink : paper;
+            const idx = (y * size + x) * 4;
+
+            data[idx] = col[0];
+            data[idx + 1] = col[1];
+            data[idx + 2] = col[2];
+            data[idx + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      const scheduleHeroRender = () => {
+        if (!sphereRafId) sphereRafId = requestAnimationFrame(renderHeroSphere);
+      };
+
+      if (portraitStage) {
+        const updateLight = (e) => {
+          const rect = portraitStage.getBoundingClientRect();
+          const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+          lightX = Math.max(-0.9, Math.min(0.9, nx));
+          lightY = Math.max(-0.9, Math.min(0.9, ny));
+          if (coordReadout) {
+            coordReadout.textContent = `LIGHT: ${lightX.toFixed(2)}, ${lightY.toFixed(2)}`;
+          }
+          scheduleHeroRender();
+        };
+
+        portraitStage.addEventListener('pointermove', (e) => {
+          if (e.pointerType === 'mouse' || e.buttons > 0) updateLight(e);
+        });
+        portraitStage.addEventListener('pointerdown', updateLight);
+      }
+
+      portraitModeBtn?.addEventListener('click', () => {
+        showingAscii = !showingAscii;
+        heroCanvas.classList.toggle('hidden', showingAscii);
+        heroAscii.classList.toggle('hidden', !showingAscii);
+        heroAscii.classList.toggle('flex', showingAscii);
+        portraitModeBtn.textContent = showingAscii ? 'VIEW: ASCII' : 'VIEW: DITHER';
+        if (!showingAscii) renderHeroSphere();
+      });
+
+      /* 3. PROCEDURAL PROJECT THUMBNAILS */
+      const PATTERNS = {
+        waves: (nx, ny) => 0.25 + (Math.sin(nx * 6 + Math.cos(ny * 4)) * 0.5 + 0.5) * 0.65,
+        grid: (nx, ny) => Math.min(1, Math.abs(Math.sin(nx * Math.PI * 4)) * Math.abs(Math.sin(ny * Math.PI * 3)) * 1.15),
+        torus: (nx, ny) => Math.min(1, Math.max(0.08, Math.abs(Math.hypot(nx * 1.3, ny) - 0.52) * 2.2)),
+        orbit: (nx, ny) => {
+          const angle = Math.atan2(ny, nx);
+          const dist = Math.hypot(nx * 1.4, ny);
+          return 0.2 + (Math.sin(dist * 14 - angle * 2) * 0.5 + 0.5) * 0.72;
+        },
+      };
+
+      function renderProjectArt(canvas, patternName) {
+        const w = 160;
+        const h = 96;
+        canvas.width = w;
+        canvas.height = h;
+
+        const ctx = canvas.getContext('2d');
+        const img = ctx.createImageData(w, h);
+        const { data } = img;
+        const { ink, paper } = getThemeRGB();
+        const patternFn = PATTERNS[patternName] || PATTERNS.orbit;
+
+        for (let y = 0; y < h; y++) {
+          const ny = (y / h) * 2 - 1;
+          const bayerRow = BAYER_4X4[y & 3];
+
+          for (let x = 0; x < w; x++) {
+            const nx = (x / w) * 2 - 1;
+            const shade = patternFn(nx, ny);
+            const col = shade < (bayerRow[x & 3] + 0.5) / 16 ? ink : paper;
+            const idx = (y * w + x) * 4;
+
+            data[idx] = col[0];
+            data[idx + 1] = col[1];
+            data[idx + 2] = col[2];
+            data[idx + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      /* 4. PROJECTS GRID & FILTERS */
+      const projectsGrid = $('#projects-grid');
+      const projectFilters = $('#project-filters');
+
+      function renderProjects(filter = 'ALL') {
+        if (!projectsGrid) return;
+        const items = filter === 'ALL' ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
+
+        projectsGrid.innerHTML = items
+          .map(
+            (proj) => `
+              <article
+                data-project-id="${proj.id}"
+                tabindex="0"
+                role="button"
+                aria-label="Open details for ${proj.title}"
+                class="border-1bit shadow-1bit-dither group flex cursor-pointer flex-col rounded-sm bg-[var(--paper)] transition-transform hover:-translate-y-0.5"
+              >
+                <div class="flex items-center justify-between border-b border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold">
+                  <span>${proj.code} · ${proj.category}</span>
+                  <span>${proj.year}</span>
+                </div>
+                <div class="aspect-[5/3] w-full overflow-hidden border-b border-[var(--ink)] bg-[var(--paper)]">
+                  <canvas class="pixel-art project-canvas" data-pattern="${proj.pattern}" aria-hidden="true"></canvas>
+                </div>
+                <div class="flex flex-1 flex-col justify-between space-y-3 p-4">
+                  <div class="space-y-1.5">
+                    <h3 class="text-sm font-bold tracking-tight group-hover:underline sm:text-base">${proj.title}</h3>
+                    <p class="text-xs leading-relaxed">${proj.blurb}</p>
+                  </div>
+                  <div class="pt-1 text-[11px] font-bold uppercase">REVEAL →</div>
+                </div>
+              </article>
+            `
+          )
+          .join('');
+
+        projectsGrid.querySelectorAll('.project-canvas').forEach((canvas) => {
+          renderProjectArt(canvas, canvas.dataset.pattern);
+        });
+      }
+
+      projectFilters?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-filter]');
+        if (!btn) return;
+        projectFilters.querySelectorAll('button').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        renderProjects(btn.dataset.filter);
+      });
+
+      projectsGrid?.addEventListener('click', (e) => {
+        const card = e.target.closest('[data-project-id]');
+        if (card) openProjectModal(card.dataset.projectId, card);
+      });
+
+      projectsGrid?.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const card = e.target.closest('[data-project-id]');
+        if (!card) return;
+        e.preventDefault();
+        openProjectModal(card.dataset.projectId, card);
+      });
+
+      /* 5. MODAL WITH FOCUS RESTORATION */
+      const modal = $('#project-modal');
+      const modalCloseBtn = $('#modal-close-btn');
+      let lastFocusedEl = null;
+
+      function openProjectModal(projectId, triggerEl) {
+        const proj = PROJECTS_BY_ID.get(projectId);
+        if (!modal || !proj) return;
+
+        lastFocusedEl = triggerEl || document.activeElement;
+
+        $('#modal-window-label').textContent = `${proj.code} // REVEALED.TXT`;
+        $('#modal-category').textContent = proj.category;
+        $('#modal-year').textContent = proj.year;
+        $('#modal-title').textContent = proj.title;
+        $('#modal-summary').textContent = proj.blurb;
+        $('#modal-role').textContent = proj.role;
+        $('#modal-tools').textContent = proj.tools;
+
+        const outcomesEl = $('#modal-outcomes');
+        outcomesEl.replaceChildren(
+          ...proj.outcomes.map((item) => {
+            const li = document.createElement('li');
+            li.textContent = `▸ ${item}`;
+            return li;
+          })
+        );
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+        modalCloseBtn?.focus();
+      }
+
+      function closeProjectModal() {
+        if (!modal || modal.classList.contains('hidden')) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+        lastFocusedEl?.focus();
+        lastFocusedEl = null;
+      }
+
+      ['#modal-backdrop', '#modal-close-btn', '#modal-close-footer'].forEach((sel) => {
+        $(sel)?.addEventListener('click', closeProjectModal);
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeProjectModal();
+      });
+
+      /* 6. THEME TOGGLE */
+      const themeToggleBtn = $('#theme-toggle');
+
+      function syncThemeUI() {
+        const isDark = document.documentElement.dataset.theme === 'dark';
+        if (themeToggleBtn) {
+          themeToggleBtn.textContent = isDark ? '◑ LIGHT' : '◐ DARK';
+        }
+        renderHeroSphere();
+        document.querySelectorAll('.project-canvas').forEach((canvas) => {
+          renderProjectArt(canvas, canvas.dataset.pattern);
+        });
+      }
+
+      function initTheme() {
+        let theme = 'light';
+        try {
+          const saved = localStorage.getItem('tegar-1bit-theme');
+          if (saved === 'dark' || saved === 'light') {
+            theme = saved;
+          } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            theme = 'dark';
+          }
+        } catch (err) {
+          // Ignore storage restrictions
+        }
+        document.documentElement.dataset.theme = theme;
+      }
+
+      themeToggleBtn?.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try {
+          localStorage.setItem('tegar-1bit-theme', next);
+        } catch (err) {
+          // Ignore storage restrictions
+        }
+        syncThemeUI();
+      });
+
+      /* 7. MOBILE NAV */
+      const mobileMenuBtn = $('#mobile-menu-btn');
+      const mobileNav = $('#mobile-nav');
+
+      const setMobileNav = (open) => {
+        mobileNav?.classList.toggle('hidden', !open);
+        mobileMenuBtn?.setAttribute('aria-expanded', String(open));
+        if (mobileMenuBtn) mobileMenuBtn.textContent = open ? '×' : '≡';
+      };
+
+      mobileMenuBtn?.addEventListener('click', () => {
+        setMobileNav(mobileNav.classList.contains('hidden'));
+      });
+
+      mobileNav?.addEventListener('click', (e) => {
+        if (e.target.closest('.mobile-nav-link')) setMobileNav(false);
+      });
+
+      /* 8. INIT */
+      function init() {
+        initTheme();
+        renderProjects('ALL');
+        syncThemeUI();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>

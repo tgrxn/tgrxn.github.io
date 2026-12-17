@@ -53,7 +53,7 @@
           id="lang-toggle"
           type="button"
           class="btn-1bit rounded-sm px-3 py-2 text-xs font-semibold tracking-wider uppercase sm:px-2.5 sm:py-1.5"
-          aria-label="Toggle language (EN / ID)"
+          aria-label="ID — Switch language to Indonesian"
           data-i18n-aria="langToggleAria"
         >
           ID
@@ -63,8 +63,6 @@
           id="theme-toggle"
           type="button"
           class="btn-1bit rounded-sm px-3 py-2 text-xs font-semibold tracking-wider uppercase sm:px-2.5 sm:py-1.5"
-          aria-label="Toggle Light and Dark Mode"
-          data-i18n-aria="themeToggleAria"
         >
           ◓ DARK
         </button>
@@ -183,7 +181,6 @@
               id="portrait-mode-btn"
               type="button"
               class="btn-1bit shrink-0 rounded-sm px-2.5 py-1 text-[10px] font-bold uppercase sm:px-2 sm:py-0.5"
-              data-i18n-aria="portraitToggleAria"
             >
               VIEW: DITHER
             </button>
@@ -192,6 +189,7 @@
           <div id="portrait-stage" class="relative aspect-square w-full overflow-hidden bg-[var(--paper)]">
             <canvas
               id="hero-canvas"
+              role="img"
               class="pixel-art"
               aria-label="Interactive 1-bit Bayer dithered sphere"
               data-i18n-aria="heroCanvasAria"
@@ -438,7 +436,7 @@
         id="media-modal-fullscreen-btn"
         type="button"
         class="border-1bit shrink-0 bg-[var(--paper)] px-2.5 py-1 text-[10px] font-bold leading-none uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:px-2 sm:py-0.5"
-        aria-label="Toggle native browser fullscreen"
+        aria-label="[ ] FULL — Toggle native browser fullscreen"
         data-i18n-aria="mediaFullscreenAria"
         data-i18n="mediaFullscreenEnter"
       >

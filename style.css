@@ -115,22 +115,86 @@ body {
   pointer-events: none;
 }
 
+/* Smooth Animations for All Buttons */
 .btn-1bit {
   border: 1px solid var(--ink);
   background-color: var(--paper);
   color: var(--ink);
   cursor: pointer;
-  transition: background-color 0.08s linear, color 0.08s linear, transform 0.08s linear;
+  box-shadow: 0 0 0 0 var(--ink);
+  will-change: transform;
+  transition:
+    background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.btn-1bit:hover,
+.btn-1bit:hover {
+  background-color: var(--ink);
+  color: var(--paper);
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 0 var(--ink);
+}
+
 .btn-1bit[aria-pressed="true"] {
   background-color: var(--ink);
   color: var(--paper);
+  transform: translate(0, 0);
+  box-shadow: 0 0 0 0 var(--ink);
 }
 
-.btn-1bit:active {
-  transform: translate(1px, 1px);
+.btn-1bit[aria-pressed="true"]:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 0 var(--ink);
+}
+
+.btn-1bit:active,
+.btn-1bit[aria-pressed="true"]:active {
+  transform: translate(1px, 1px) scale(0.97);
+  box-shadow: 0 0 0 0 var(--ink);
+  transition-duration: 0.08s;
+}
+
+/* Modal Titlebar Buttons (Close & Fullscreen) */
+#modal-close-btn,
+#media-modal-close-btn,
+#media-modal-fullscreen-btn {
+  cursor: pointer;
+  will-change: transform;
+  box-shadow: 0 0 0 0 var(--ink);
+  transition:
+    background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#modal-close-btn:hover,
+#media-modal-close-btn:hover,
+#media-modal-fullscreen-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 0 var(--ink);
+}
+
+#modal-close-btn:active,
+#media-modal-close-btn:active,
+#media-modal-fullscreen-btn:active {
+  transform: translate(1px, 1px) scale(0.95);
+  box-shadow: 0 0 0 0 var(--ink);
+  transition-duration: 0.08s;
+}
+
+/* Accessible Focus Ring for All Buttons */
+.btn-1bit:focus-visible,
+.pages-tab:focus-visible,
+#modal-close-btn:focus-visible,
+#media-modal-close-btn:focus-visible,
+#media-modal-fullscreen-btn:focus-visible {
+  outline: 2px dotted var(--ink);
+  outline-offset: 2px;
 }
 
 /* Editorial Dotted Leaders */
@@ -259,6 +323,16 @@ html.theme-transitioning .starfield-bg {
   .view-mode-animating main {
     animation: none !important;
   }
+
+  .btn-1bit,
+  .pages-tab,
+  #modal-close-btn,
+  #media-modal-close-btn,
+  #media-modal-fullscreen-btn {
+    transition: none !important;
+    transform: none !important;
+    box-shadow: none !important;
+  }
 }
 
 #pages-nav-bar {
@@ -268,13 +342,23 @@ html.theme-transitioning .starfield-bg {
 .pages-tab {
   background-color: var(--paper);
   color: var(--ink);
-  transition: background-color 0.08s linear, color 0.08s linear;
+  cursor: pointer;
+  will-change: transform;
+  transition:
+    background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .pages-tab[aria-current="page"],
 .pages-tab:hover {
   background-color: var(--ink);
   color: var(--paper);
+}
+
+.pages-tab:active {
+  transform: scale(0.96);
+  transition-duration: 0.08s;
 }
 
 /* Smooth Mobile Hamburger Menu Animation */

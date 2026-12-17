@@ -416,58 +416,7 @@
         <h2 class="text-xl font-bold tracking-tight sm:text-2xl">MEDIA</h2>
       </div>
 
-      <div class="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2 lg:grid-cols-3">
-        <!-- Photo placeholder -->
-        <article class="border-1bit flex flex-col rounded-sm bg-[var(--paper)]">
-          <div class="flex items-center justify-between border-b border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold">
-            <span>MED 01 · PHOTO</span>
-            <span>2026</span>
-          </div>
-          <div class="dither-50 flex aspect-[4/3] w-full items-center justify-center border-b border-[var(--ink)] p-4">
-            <span class="border-1bit bg-[var(--paper)] px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase">
-              [ IMAGE SLOT ]
-            </span>
-          </div>
-          <div class="space-y-1 p-3.5">
-            <h3 class="font-title text-sm font-bold tracking-tight">Untitled Frame 01</h3>
-            <p class="text-[11px] leading-relaxed">Replace this box with a photo or 1-bit dithered still.</p>
-          </div>
-        </article>
-
-        <!-- Video placeholder -->
-        <article class="border-1bit flex flex-col rounded-sm bg-[var(--paper)]">
-          <div class="flex items-center justify-between border-b border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold">
-            <span>MED 02 · VIDEO</span>
-            <span>2026</span>
-          </div>
-          <div class="dither-50 flex aspect-[4/3] w-full items-center justify-center border-b border-[var(--ink)] p-4">
-            <span class="border-1bit bg-[var(--paper)] px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase">
-              [ ▶ CLIP SLOT ]
-            </span>
-          </div>
-          <div class="space-y-1 p-3.5">
-            <h3 class="font-title text-sm font-bold tracking-tight">Untitled Reel 02</h3>
-            <p class="text-[11px] leading-relaxed">Embed a short loop, screen capture, or video link here.</p>
-          </div>
-        </article>
-
-        <!-- Audio placeholder -->
-        <article class="border-1bit flex flex-col rounded-sm bg-[var(--paper)]">
-          <div class="flex items-center justify-between border-b border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold">
-            <span>MED 03 · AUDIO</span>
-            <span>2026</span>
-          </div>
-          <div class="dither-50 flex aspect-[4/3] w-full items-center justify-center border-b border-[var(--ink)] p-4">
-            <span class="border-1bit bg-[var(--paper)] px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase">
-              [ ♪ TRACK SLOT ]
-            </span>
-          </div>
-          <div class="space-y-1 p-3.5">
-            <h3 class="font-title text-sm font-bold tracking-tight">Untitled Tape 03</h3>
-            <p class="text-[11px] leading-relaxed">Drop in an audio track, voice note, or playlist embed.</p>
-          </div>
-        </article>
-      </div>
+      <div id="media-grid" class="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2 lg:grid-cols-3"></div>
     </section>
 
     <div class="dither-rule my-9 sm:my-12"></div>
@@ -643,6 +592,43 @@
       ];
 
       const PROJECTS_BY_ID = new Map(PROJECTS.map((p) => [p.id, p]));
+
+      /* MEDIA DATA — Each media type is ordered independently starting from 01:
+         IMG is for images only (IMG 01, IMG 02, ...),
+         VID is for videos only (VID 01, VID 02, ...),
+         AUD is for audio only  (AUD 01, AUD 02, ...). */
+      const MEDIA_ITEMS = {
+        IMG: [
+          {
+            year: '2026',
+            label: '[ IMAGE SLOT ]',
+            title: 'Untitled Frame 01',
+            description: 'Replace this box with a photo or 1-bit dithered still.',
+          },
+        ],
+        VID: [
+          {
+            year: '2026',
+            label: '[ ▶ CLIP SLOT ]',
+            title: 'Untitled Reel 01',
+            description: 'Embed a short loop, screen capture, or video link here.',
+          },
+        ],
+        AUD: [
+          {
+            year: '2026',
+            label: '[ ♪ TRACK SLOT ]',
+            title: 'Untitled Tape 01',
+            description: 'Drop in an audio track, voice note, or playlist embed.',
+          },
+        ],
+      };
+
+      const MEDIA_LABELS = {
+        IMG: 'PHOTO',
+        VID: 'VIDEO',
+        AUD: 'AUDIO',
+      };
 
       const BAYER_4X4 = [
         [0, 8, 2, 10],
@@ -866,6 +852,39 @@
         openProjectModal(card.dataset.projectId, card);
       });
 
+      /* 4B. MEDIA GRID (INDEPENDENT IMG / VID / AUD NUMBERING) */
+      const mediaGrid = $('#media-grid');
+
+      function renderMedia() {
+        if (!mediaGrid) return;
+
+        const cards = Object.entries(MEDIA_ITEMS).flatMap(([type, items]) =>
+          items.map((item, index) => {
+            const num = String(index + 1).padStart(2, '0');
+            const category = MEDIA_LABELS[type] || type;
+            return `
+              <article class="border-1bit shadow-1bit-dither flex flex-col rounded-sm bg-[var(--paper)]">
+                <div class="flex items-center justify-between border-b border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold">
+                  <span>${type} ${num} · ${category}</span>
+                  <span>${item.year}</span>
+                </div>
+                <div class="dither-50 flex aspect-[4/3] w-full items-center justify-center border-b border-[var(--ink)] p-4">
+                  <span class="border-1bit bg-[var(--paper)] px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase">
+                    ${item.label}
+                  </span>
+                </div>
+                <div class="space-y-1 p-3.5">
+                  <h3 class="font-title text-sm font-bold tracking-tight">${item.title}</h3>
+                  <p class="text-[11px] leading-relaxed">${item.description}</p>
+                </div>
+              </article>
+            `;
+          })
+        );
+
+        mediaGrid.innerHTML = cards.join('');
+      }
+
       /* 5. MODAL WITH FOCUS RESTORATION */
       const modal = $('#project-modal');
       const modalCloseBtn = $('#modal-close-btn');
@@ -979,6 +998,7 @@
       function init() {
         initTheme();
         renderProjects('ALL');
+        renderMedia();
         syncThemeUI();
       }
 

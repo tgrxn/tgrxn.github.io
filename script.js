@@ -545,16 +545,18 @@
     const catLabels = CATEGORY_LABELS[currentLang] || CATEGORY_LABELS.en;
 
     projectsGrid.innerHTML = items
-      .map((proj) => {
+      .map((proj, index) => {
         const title = localize(proj.title);
         const blurb = localize(proj.blurb);
+        const delay = Math.min(index * 45, 180);
         return `
           <article
             data-project-id="${proj.id}"
             tabindex="0"
             role="button"
+            style="animation-delay: ${delay}ms"
             aria-label="${t('openDetailsAria')} ${title}"
-            class="border-1bit shadow-1bit-dither group flex cursor-pointer flex-col rounded-sm bg-[var(--paper)] transition-transform hover:-translate-y-0.5"
+            class="is-entering border-1bit shadow-1bit-dither group flex cursor-pointer flex-col rounded-sm bg-[var(--paper)] hover:-translate-y-0.5"
           >
             <div class="flex items-center justify-between border-b border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold">
               <span>${proj.code} · ${catLabels[proj.category] || proj.category}</span>
@@ -577,6 +579,14 @@
 
     projectsGrid.querySelectorAll('.project-canvas').forEach((canvas) => {
       renderProjectArt(canvas, canvas.dataset.pattern);
+    });
+
+    projectsGrid.querySelectorAll('article.is-entering').forEach((card) => {
+      card.addEventListener(
+        'animationend',
+        () => card.classList.remove('is-entering'),
+        { once: true }
+      );
     });
   }
 
@@ -730,10 +740,14 @@
     openMediaModal(card.dataset.mediaKey, card);
   });
 
-  /* 8. MODAL WITH FOCUS RESTORATION & LIVE LANGUAGE SYNC */
+  /* 8. MODAL WITH FOCUS RESTORATION, SMOOTH ANIMATION & LIVE LANGUAGE SYNC */
   const modal = $('#project-modal');
   const modalCloseBtn = $('#modal-close-btn');
   let lastFocusedEl = null;
+  let projectModalCloseTimer = null;
+
+  const isReducedMotion = () =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function populateModalContent(proj) {
     const catLabels = CATEGORY_LABELS[currentLang] || CATEGORY_LABELS.en;
@@ -759,24 +773,50 @@
     const proj = PROJECTS_BY_ID.get(projectId);
     if (!modal || !proj) return;
 
+    if (projectModalCloseTimer) {
+      clearTimeout(projectModalCloseTimer);
+      projectModalCloseTimer = null;
+    }
+
     activeModalProjectId = projectId;
     lastFocusedEl = triggerEl || document.activeElement;
     populateModalContent(proj);
 
-    modal.classList.remove('hidden');
+    modal.classList.remove('hidden', 'is-closing');
     modal.classList.add('flex');
     document.body.style.overflow = 'hidden';
-    modalCloseBtn?.focus();
+
+    // Paksa reflow agar transisi CSS selalu berjalan mulus dari frame awal
+    void modal.offsetWidth;
+    modal.classList.add('is-open');
+    modalCloseBtn?.focus({ preventScroll: true });
   }
 
   function closeProjectModal() {
-    if (!modal || modal.classList.contains('hidden')) return;
+    if (!modal || modal.classList.contains('hidden') || modal.classList.contains('is-closing')) {
+      return;
+    }
+
     activeModalProjectId = null;
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-    document.body.style.overflow = '';
-    lastFocusedEl?.focus();
-    lastFocusedEl = null;
+    modal.classList.remove('is-open');
+    modal.classList.add('is-closing');
+
+    const finishClose = () => {
+      projectModalCloseTimer = null;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex', 'is-closing');
+      if (!mediaModal || mediaModal.classList.contains('hidden')) {
+        document.body.style.overflow = '';
+      }
+      lastFocusedEl?.focus({ preventScroll: true });
+      lastFocusedEl = null;
+    };
+
+    if (isReducedMotion()) {
+      finishClose();
+    } else {
+      projectModalCloseTimer = setTimeout(finishClose, 200);
+    }
   }
 
   ['#modal-backdrop', '#modal-close-btn', '#modal-close-footer'].forEach((sel) => {
@@ -789,6 +829,7 @@
   const mediaModalFsBtn = $('#media-modal-fullscreen-btn');
   const mediaModalStage = $('#media-modal-stage');
   let lastMediaFocusedEl = null;
+  let mediaModalCloseTimer = null;
 
   function syncFullscreenBtn() {
     if (!mediaModalFsBtn) return;
@@ -844,7 +885,7 @@
     }
   }
 
-  function stopActiveMediaPlayback() {
+  function pauseActiveMediaPlayback() {
     if (!mediaModalStage) return;
     mediaModalStage.querySelectorAll('video, audio').forEach((el) => {
       try {
@@ -854,35 +895,62 @@
         // Ignore media reset errors
       }
     });
-    mediaModalStage.innerHTML = '';
   }
 
   function openMediaModal(mediaKey, triggerEl) {
     const entry = MEDIA_LOOKUP.get(mediaKey);
     if (!mediaModal || !entry) return;
 
+    if (mediaModalCloseTimer) {
+      clearTimeout(mediaModalCloseTimer);
+      mediaModalCloseTimer = null;
+    }
+
     activeMediaKey = mediaKey;
     lastMediaFocusedEl = triggerEl || document.activeElement;
     populateMediaModal(entry);
 
-    mediaModal.classList.remove('hidden');
+    mediaModal.classList.remove('hidden', 'is-closing');
     mediaModal.classList.add('flex');
     document.body.style.overflow = 'hidden';
-    mediaModalCloseBtn?.focus();
+
+    void mediaModal.offsetWidth;
+    mediaModal.classList.add('is-open');
+    mediaModalCloseBtn?.focus({ preventScroll: true });
   }
 
   function closeMediaModal() {
-    if (!mediaModal || mediaModal.classList.contains('hidden')) return;
-    stopActiveMediaPlayback();
+    if (!mediaModal || mediaModal.classList.contains('hidden') || mediaModal.classList.contains('is-closing')) {
+      return;
+    }
+
+    // Hentikan suara langsung saat menutup, tapi biarkan konten tetap terlihat selama fade-out
+    pauseActiveMediaPlayback();
     if (document.fullscreenElement) {
       document.exitFullscreen?.().catch(() => {});
     }
+
     activeMediaKey = null;
-    mediaModal.classList.add('hidden');
-    mediaModal.classList.remove('flex');
-    document.body.style.overflow = '';
-    lastMediaFocusedEl?.focus();
-    lastMediaFocusedEl = null;
+    mediaModal.classList.remove('is-open');
+    mediaModal.classList.add('is-closing');
+
+    const finishClose = () => {
+      mediaModalCloseTimer = null;
+      if (mediaModalStage) mediaModalStage.innerHTML = '';
+      mediaModal.classList.add('hidden');
+      mediaModal.classList.remove('flex', 'is-closing');
+      if (!modal || modal.classList.contains('hidden')) {
+        document.body.style.overflow = '';
+      }
+      lastMediaFocusedEl?.focus({ preventScroll: true });
+      lastMediaFocusedEl = null;
+    };
+
+    if (isReducedMotion()) {
+      finishClose();
+    } else {
+      mediaModalCloseTimer = setTimeout(finishClose, 200);
+    }
   }
 
   mediaModalFsBtn?.addEventListener('click', () => {

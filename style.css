@@ -1,0 +1,311 @@
+:root,
+[data-theme="light"] {
+  --paper: #ffffff;
+  --ink: #000000;
+}
+
+[data-theme="dark"] {
+  --paper: #000000;
+  --ink: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: 'JetBrains Mono', monospace;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+.font-title {
+  font-family: 'Space Mono', monospace;
+}
+
+.font-contact-handle {
+  font-family: 'Roboto Mono', monospace;
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  overflow-x: hidden;
+  transition: background-color 0.15s steps(2), color 0.15s steps(2);
+}
+
+/* Night Mode 1-Bit Starfield Background */
+.starfield-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s steps(2);
+  background-image:
+    radial-gradient(1px 1px at 24px 36px, rgba(255, 255, 255, 0.72), transparent),
+    radial-gradient(1px 1px at 142px 94px, rgba(255, 255, 255, 0.45), transparent),
+    radial-gradient(2px 2px at 218px 48px, rgba(255, 255, 255, 0.58), transparent),
+    radial-gradient(1px 1px at 76px 168px, rgba(255, 255, 255, 0.65), transparent),
+    radial-gradient(1px 1px at 272px 186px, rgba(255, 255, 255, 0.4), transparent),
+    radial-gradient(2px 2px at 112px 248px, rgba(255, 255, 255, 0.5), transparent),
+    radial-gradient(1px 1px at 188px 214px, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(1px 1px at 42px 288px, rgba(255, 255, 255, 0.48), transparent),
+    radial-gradient(1px 1px at 254px 298px, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(1px 1px at 164px 142px, rgba(255, 255, 255, 0.35), transparent),
+    radial-gradient(1px 1px at 296px 118px, rgba(255, 255, 255, 0.55), transparent),
+    radial-gradient(2px 2px at 18px 112px, rgba(255, 255, 255, 0.42), transparent);
+  background-repeat: repeat;
+  background-size: 320px 320px;
+}
+
+[data-theme="dark"] .starfield-bg {
+  opacity: 1;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* 1-Bit Patterns */
+.dither-50 {
+  background-image:
+    linear-gradient(45deg, var(--ink) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--ink) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--ink) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--ink) 75%);
+  background-size: 4px 4px;
+  background-position: 0 0, 0 2px, 2px -2px, -2px 0;
+}
+
+.dither-rule {
+  height: 6px;
+  width: 100%;
+  background-image: radial-gradient(var(--ink) 1px, transparent 0);
+  background-size: 4px 4px;
+}
+
+/* 1-Bit Borders, Shadows & Controls */
+.border-1bit {
+  border: 1px solid var(--ink);
+}
+
+.shadow-1bit {
+  box-shadow: 4px 4px 0 0 var(--ink);
+}
+
+.shadow-1bit-dither {
+  position: relative;
+}
+
+.shadow-1bit-dither::after {
+  content: "";
+  position: absolute;
+  inset: 6px -6px -6px 6px;
+  z-index: -1;
+  background-image: radial-gradient(var(--ink) 1px, transparent 0);
+  background-size: 4px 4px;
+  pointer-events: none;
+}
+
+.btn-1bit {
+  border: 1px solid var(--ink);
+  background-color: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.08s linear, color 0.08s linear, transform 0.08s linear;
+}
+
+.btn-1bit:hover,
+.btn-1bit[aria-pressed="true"] {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+.btn-1bit:active {
+  transform: translate(1px, 1px);
+}
+
+/* Editorial Dotted Leaders */
+.leader-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.leader-dots {
+  flex: 1 1 auto;
+  border-bottom: 1px dotted var(--ink);
+  min-width: 0.75rem;
+  transform: translateY(-3px);
+}
+
+/* Classic Mac Titlebar */
+.mac-titlebar {
+  background-image: repeating-linear-gradient(to bottom,
+      var(--ink) 0px,
+      var(--ink) 1px,
+      var(--paper) 1px,
+      var(--paper) 3px);
+}
+
+canvas.pixel-art {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Smooth Dark/Light Mode Circular Wipe Transition */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+html.theme-transitioning body,
+html.theme-transitioning header,
+html.theme-transitioning footer,
+html.theme-transitioning main,
+html.theme-transitioning .border-1bit,
+html.theme-transitioning .btn-1bit {
+  transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+/* Pages Mode Layout Rules */
+[data-view-mode="pages"] .desktop-nav-only,
+[data-view-mode="pages"] #mobile-menu-btn,
+[data-view-mode="pages"] #mobile-nav,
+[data-view-mode="pages"] #hero-contents,
+[data-view-mode="pages"] .dither-rule {
+  display: none !important;
+}
+
+[data-view-mode="pages"] #pages-nav-bar {
+  display: block;
+  animation: pagesBarSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[data-view-mode="pages"] .page-section {
+  display: none;
+}
+
+[data-view-mode="pages"] .page-section.is-active-page {
+  display: block;
+  animation: viewFadeSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[data-view-mode="pages"] #home.page-section.is-active-page {
+  display: grid;
+  animation: viewFadeSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes viewFadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pagesBarSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.view-mode-animating main {
+  animation: viewFadeSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  [data-view-mode="pages"] #pages-nav-bar,
+  [data-view-mode="pages"] .page-section.is-active-page,
+  .view-mode-animating main {
+    animation: none !important;
+  }
+}
+
+#pages-nav-bar {
+  display: none;
+}
+
+.pages-tab {
+  background-color: var(--paper);
+  color: var(--ink);
+  transition: background-color 0.08s linear, color 0.08s linear;
+}
+
+.pages-tab[aria-current="page"],
+.pages-tab:hover {
+  background-color: var(--ink);
+  color: var(--paper);
+}
+
+/* Smooth Mobile Hamburger Menu Animation */
+#mobile-nav {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  border-top-width: 0;
+  pointer-events: none;
+  transition:
+    grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    border-top-width 0.2s ease;
+}
+
+#mobile-nav.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  border-top-width: 1px;
+  pointer-events: auto;
+}
+
+#mobile-nav>.mobile-nav-inner {
+  overflow: hidden;
+}
+
+#mobile-nav .mobile-nav-link {
+  transform: translateY(-6px);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#mobile-nav.is-open .mobile-nav-link {
+  transform: translateY(0);
+}
+
+@media (min-width: 768px) {
+  #mobile-nav {
+    display: none !important;
+  }
+}

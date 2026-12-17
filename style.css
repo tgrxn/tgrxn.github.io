@@ -179,15 +179,21 @@ canvas.pixel-art {
   z-index: 9999;
 }
 
+html.theme-transitioning,
 html.theme-transitioning body,
 html.theme-transitioning header,
 html.theme-transitioning footer,
 html.theme-transitioning main,
 html.theme-transitioning .border-1bit,
-html.theme-transitioning .btn-1bit {
-  transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
+html.theme-transitioning .btn-1bit,
+html.theme-transitioning .pages-tab,
+html.theme-transitioning .starfield-bg {
+  transition:
+    background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 /* Pages Mode Layout Rules */

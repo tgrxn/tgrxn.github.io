@@ -187,6 +187,41 @@
       width: 100%;
       height: 100%;
     }
+
+    /* Pages Mode Layout Rules */
+    [data-view-mode="pages"] .desktop-nav-only,
+    [data-view-mode="pages"] #mobile-menu-btn,
+    [data-view-mode="pages"] #mobile-nav,
+    [data-view-mode="pages"] #hero-contents,
+    [data-view-mode="pages"] .dither-rule {
+      display: none !important;
+    }
+
+    [data-view-mode="pages"] #pages-nav-bar {
+      display: block;
+    }
+
+    [data-view-mode="pages"] .page-section {
+      display: none;
+    }
+
+    [data-view-mode="pages"] .page-section.is-active-page {
+      display: block;
+    }
+
+    #pages-nav-bar {
+      display: none;
+    }
+
+    .pages-tab {
+      transition: background-color 0.08s linear, color 0.08s linear;
+    }
+
+    .pages-tab[aria-current="page"],
+    .pages-tab:hover {
+      background-color: var(--ink);
+      color: var(--paper);
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -201,7 +236,7 @@
         TEGAR / WEBSITE
       </a>
 
-      <nav aria-label="Primary" data-i18n-aria="navPrimaryAria" class="hidden items-center gap-5 text-xs uppercase md:flex">
+      <nav aria-label="Primary" data-i18n-aria="navPrimaryAria" class="desktop-nav-only hidden items-center gap-5 text-xs uppercase md:flex">
         <a href="#anything" class="hover:underline" data-i18n="navAnything">01.Anything</a>
         <a href="#notes" class="hover:underline" data-i18n="navNotes">02.Notes</a>
         <a href="#media" class="hover:underline" data-i18n="navMedia">03.Media</a>
@@ -258,11 +293,37 @@
     </nav>
   </header>
 
+  <!-- PAGES MODE FLOATING TABLE NAVIGATION BAR (Same on Desktop & Mobile) -->
+  <nav
+    id="pages-nav-bar"
+    aria-label="Pages navigation"
+    data-i18n-aria="pagesNavAria"
+    class="relative z-30 mx-auto max-w-4xl px-4 pt-5 sm:px-6 sm:pt-6"
+  >
+    <div class="border-1bit shadow-1bit-dither grid grid-cols-2 divide-x divide-y divide-[var(--ink)] bg-[var(--paper)] text-[11px] font-semibold uppercase sm:grid-cols-5 sm:divide-y-0">
+      <button type="button" data-page-target="home" aria-current="page" class="pages-tab px-2 py-2.5 text-center" data-i18n="pageHome">
+        HOME
+      </button>
+      <button type="button" data-page-target="anything" class="pages-tab px-2 py-2.5 text-center" data-i18n="navAnything">
+        01.Anything
+      </button>
+      <button type="button" data-page-target="notes" class="pages-tab px-2 py-2.5 text-center" data-i18n="navNotes">
+        02.Notes
+      </button>
+      <button type="button" data-page-target="media" class="pages-tab px-2 py-2.5 text-center" data-i18n="navMedia">
+        03.Media
+      </button>
+      <button type="button" data-page-target="contact" class="pages-tab col-span-2 px-2 py-2.5 text-center sm:col-span-1" data-i18n="navContact">
+        04.Contact
+      </button>
+    </div>
+  </nav>
+
   <!-- MAIN -->
   <main id="top" class="relative z-10 mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-14">
 
     <!-- HERO -->
-    <section class="grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start">
+    <section id="home" data-page="home" class="page-section is-active-page grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start">
       <div class="space-y-5 sm:space-y-6 md:col-span-7">
         <div class="space-y-2">
           <p class="text-[11px] tracking-widest uppercase sm:text-xs" data-i18n="heroSubtitle">
@@ -281,7 +342,7 @@
           </div>
         </div>
 
-        <div class="space-y-1.5 pt-1 text-xs sm:space-y-2 sm:text-sm">
+        <div id="hero-contents" class="space-y-1.5 pt-1 text-xs sm:space-y-2 sm:text-sm">
           <p class="text-[11px] font-bold tracking-widest uppercase" data-i18n="contentsHeading">CONTENTS</p>
           <a href="#anything" class="leader-row px-1 py-2 hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:py-0.5">
             <span class="truncate" data-i18n="tocAnything">01. Anything</span>
@@ -363,7 +424,7 @@
     <div class="dither-rule my-9 sm:my-12"></div>
 
     <!-- 01. ANYTHING -->
-    <section id="anything" class="scroll-mt-20 space-y-6">
+    <section id="anything" data-page="anything" class="page-section scroll-mt-20 space-y-6">
       <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <p class="text-[11px] font-bold tracking-widest uppercase" data-i18n="sec01Label">SECTION 01</p>
@@ -384,7 +445,7 @@
     <div class="dither-rule my-9 sm:my-12"></div>
 
     <!-- 02. NOTES -->
-    <section id="notes" class="scroll-mt-20 space-y-6">
+    <section id="notes" data-page="notes" class="page-section scroll-mt-20 space-y-6">
       <div>
         <p class="text-[11px] font-bold tracking-widest uppercase" data-i18n="sec02Label">SECTION 02</p>
         <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="sec02Title">NOTES</h2>
@@ -396,7 +457,7 @@
     <div class="dither-rule my-9 sm:my-12"></div>
 
     <!-- 03. MEDIA -->
-    <section id="media" class="scroll-mt-20 space-y-6">
+    <section id="media" data-page="media" class="page-section scroll-mt-20 space-y-6">
       <div>
         <p class="text-[11px] font-bold tracking-widest uppercase" data-i18n="sec03Label">SECTION 03</p>
         <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="sec03Title">MEDIA</h2>
@@ -408,7 +469,7 @@
     <div class="dither-rule my-9 sm:my-12"></div>
 
     <!-- 04. CONTACT -->
-    <section id="contact" class="scroll-mt-20 space-y-6">
+    <section id="contact" data-page="contact" class="page-section scroll-mt-20 space-y-6">
       <div>
         <p class="text-[11px] font-bold tracking-widest uppercase" data-i18n="sec04Label">SECTION 04</p>
         <h2 class="text-xl font-bold tracking-tight sm:text-2xl" data-i18n="sec04Title">CONTACT</h2>
@@ -429,6 +490,39 @@
         </a>
       </div>
     </section>
+
+    <!-- VIEW MODE TOGGLE (WIDE BUTTON BELOW CONTACT) -->
+    <div class="mt-10 sm:mt-12">
+      <div class="border-1bit shadow-1bit-dither rounded-sm bg-[var(--paper)] p-3 sm:p-4">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-[11px] font-bold tracking-widest uppercase" data-i18n="viewModeLabel">
+            LAYOUT VIEW
+          </p>
+          <div class="grid w-full grid-cols-2 gap-2 text-xs sm:w-auto sm:min-w-[260px]" role="group" aria-label="Switch layout mode" data-i18n-aria="viewModeAria">
+            <button
+              type="button"
+              id="mode-endless-btn"
+              data-view-btn="endless"
+              aria-pressed="true"
+              class="btn-1bit w-full rounded-sm px-4 py-2.5 text-xs font-bold tracking-wider uppercase sm:py-2"
+              data-i18n="viewEndless"
+            >
+              ENDLESS
+            </button>
+            <button
+              type="button"
+              id="mode-pages-btn"
+              data-view-btn="pages"
+              aria-pressed="false"
+              class="btn-1bit w-full rounded-sm px-4 py-2.5 text-xs font-bold tracking-wider uppercase sm:py-2"
+              data-i18n="viewPages"
+            >
+              PAGES
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </main>
 
   <!-- FOOTER -->
@@ -588,6 +682,8 @@
       let currentFilter = 'ALL';
       let activeModalProjectId = null;
       let activeMediaKey = null;
+      let currentViewMode = 'endless';
+      let currentPage = 'home';
 
       const localize = (value, lang = currentLang) => {
         if (value && typeof value === 'object' && !Array.isArray(value)) {
@@ -672,6 +768,12 @@
           mediaClose: 'CLOSE',
           mediaCloseAria: 'Close media viewer',
           mediaEmptyHint: 'Add a file path or URL to `src` in MEDIA_ITEMS to automatically display this media in full screen.',
+          pagesNavAria: 'Pages navigation',
+          pageHome: 'HOME',
+          viewModeLabel: 'LAYOUT VIEW',
+          viewModeAria: 'Switch layout mode between Endless and Pages',
+          viewEndless: 'ENDLESS',
+          viewPages: 'PAGES',
         },
         id: {
           pageTitle: 'TEGAR — Indeks Monokrom 1-Bit',
@@ -748,6 +850,12 @@
           mediaClose: 'TUTUP',
           mediaCloseAria: 'Tutup penampil media',
           mediaEmptyHint: 'Tambahkan path file atau URL pada `src` di MEDIA_ITEMS agar media ini otomatis tampil dalam layar penuh.',
+          pagesNavAria: 'Navigasi halaman',
+          pageHome: 'BERANDA',
+          viewModeLabel: 'TAMPILAN WEB',
+          viewModeAria: 'Ganti mode tampilan antara Endless dan Pages',
+          viewEndless: 'ENDLESS',
+          viewPages: 'PAGES',
         },
       };
 
@@ -1605,10 +1713,76 @@
         if (e.target.closest('.mobile-nav-link')) setMobileNav(false);
       });
 
+      /* 10B. VIEW MODE (ENDLESS / PAGES) */
+      const pagesNavBar = $('#pages-nav-bar');
+      const modeEndlessBtn = $('#mode-endless-btn');
+      const modePagesBtn = $('#mode-pages-btn');
+
+      function setActivePage(pageName, shouldScrollTop = true) {
+        currentPage = pageName;
+        document.querySelectorAll('.page-section').forEach((sec) => {
+          sec.classList.toggle('is-active-page', sec.dataset.page === pageName);
+        });
+        document.querySelectorAll('.pages-tab').forEach((tab) => {
+          if (tab.dataset.pageTarget === pageName) {
+            tab.setAttribute('aria-current', 'page');
+          } else {
+            tab.removeAttribute('aria-current');
+          }
+        });
+        if (shouldScrollTop && currentViewMode === 'pages') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      function applyViewMode(mode) {
+        currentViewMode = mode === 'pages' ? 'pages' : 'endless';
+        document.documentElement.dataset.viewMode = currentViewMode;
+        modeEndlessBtn?.setAttribute('aria-pressed', String(currentViewMode === 'endless'));
+        modePagesBtn?.setAttribute('aria-pressed', String(currentViewMode === 'pages'));
+        if (currentViewMode === 'pages') {
+          setMobileNav(false);
+          setActivePage(currentPage, false);
+        }
+      }
+
+      function initViewMode() {
+        let saved = 'endless';
+        try {
+          const val = localStorage.getItem('tegar-1bit-view-mode');
+          if (val === 'pages' || val === 'endless') saved = val;
+        } catch (err) {
+          // Ignore storage restrictions
+        }
+        applyViewMode(saved);
+      }
+
+      modeEndlessBtn?.addEventListener('click', () => {
+        applyViewMode('endless');
+        try {
+          localStorage.setItem('tegar-1bit-view-mode', 'endless');
+        } catch (err) {}
+      });
+
+      modePagesBtn?.addEventListener('click', () => {
+        currentPage = 'home';
+        applyViewMode('pages');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        try {
+          localStorage.setItem('tegar-1bit-view-mode', 'pages');
+        } catch (err) {}
+      });
+
+      pagesNavBar?.addEventListener('click', (e) => {
+        const tab = e.target.closest('.pages-tab[data-page-target]');
+        if (tab) setActivePage(tab.dataset.pageTarget, true);
+      });
+
       /* 11. INIT */
       function init() {
         initLanguage();
         initTheme();
+        initViewMode();
         applyLanguage();
         syncThemeUI();
       }

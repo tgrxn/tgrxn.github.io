@@ -487,7 +487,8 @@ canvas.pixel-art {
 
 #theme-toggle.is-pixel-switching,
 #palette-mono-btn.is-pixel-switching,
-#palette-color-btn.is-pixel-switching {
+#palette-color-btn.is-pixel-switching,
+#palette-random-btn.is-pixel-switching {
   animation: pixelTogglePulse 0.28s steps(3, end) both;
 }
 
@@ -596,7 +597,8 @@ html.theme-transitioning .shadow-1bit-dither::after {
   .view-mode-animating main,
   #theme-toggle.is-pixel-switching,
   #palette-mono-btn.is-pixel-switching,
-  #palette-color-btn.is-pixel-switching {
+  #palette-color-btn.is-pixel-switching,
+  #palette-random-btn.is-pixel-switching {
     animation: none !important;
   }
 

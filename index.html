@@ -31,12 +31,40 @@
     rel="stylesheet" />
 
   <link rel="stylesheet" href="./style.css" />
+  <script>
+    (function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      try {
+        var key = 'tegar-1bit-visited';
+        var isFirst = !localStorage.getItem(key);
+        document.documentElement.dataset.introMode = isFirst ? 'first' : 'refresh';
+        if (isFirst) localStorage.setItem(key, '1');
+      } catch (e) {
+        document.documentElement.dataset.introMode = 'refresh';
+      }
+    })();
+  </script>
 </head>
 
 <body class="min-h-screen antialiased">
 
   <!-- NIGHT MODE STARFIELD LAYER -->
   <div id="starfield-bg" class="starfield-bg" aria-hidden="true"></div>
+
+  <!-- 1-BIT PIXEL ENTRY OVERLAY (FIRST VISIT vs. REFRESH) -->
+  <div id="pixel-intro-overlay" aria-hidden="true">
+    <div id="pixel-intro-boot" class="border-1bit shadow-1bit rounded-sm bg-[var(--paper)] p-4 sm:p-5">
+      <div class="mb-2 flex items-center justify-between gap-4 border-b border-[var(--ink)] pb-1.5 text-[10px] font-bold tracking-widest uppercase">
+        <span>TEGAR.ENV</span>
+        <span id="pixel-intro-pct">0%</span>
+      </div>
+      <p class="font-title text-sm font-bold tracking-widest uppercase">INIT // 1-BIT</p>
+      <div class="border-1bit mt-3 h-3 w-full bg-[var(--paper)] p-0.5">
+        <div id="pixel-intro-bar" class="h-full w-0 bg-[var(--ink)]"></div>
+      </div>
+      <p class="mt-2 text-[10px] tracking-wider uppercase opacity-80">MOUNTING 4×4 DITHER…</p>
+    </div>
+  </div>
 
   <!-- HEADER -->
   <header class="sticky top-0 z-40 border-b border-[var(--ink)] bg-[var(--paper)]">

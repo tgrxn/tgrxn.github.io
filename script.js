@@ -113,6 +113,11 @@
       paletteMono: 'MONO',
       paletteColor: 'COLOR',
       paletteRandom: 'RANDOM',
+      cityHeader: 'SYS 00 · FLIGHT.LOOP',
+      cityStatus: 'AUTO · IDLE',
+      cityCanvasAria: 'Idle 1-bit animated city skyline with a plane flying past',
+      cityFooter: 'CITY PARALLAX · 1-BIT',
+      citySpeed: 'CRUISE: CONST',
     },
     id: {
       pageTitle: 'TEGAR',
@@ -207,6 +212,11 @@
       paletteMono: 'MONO',
       paletteColor: 'WARNA',
       paletteRandom: 'ACAK',
+      cityHeader: 'SYS 00 · PENERBANGAN.LOOP',
+      cityStatus: 'AUTO · DIAM',
+      cityCanvasAria: 'Animasi 1-bit kota bergerak dengan pesawat melintas',
+      cityFooter: 'KOTA PARALAKS · 1-BIT',
+      citySpeed: 'KECEPATAN: KONSTAN',
     },
   };
 
@@ -1716,6 +1726,188 @@
     if (!showingAscii) renderHeroSphere();
   });
 
+  /* 3B. IDLE 1-BIT CITY & PLANE ANIMATION */
+  const cityCanvas = $('#city-canvas');
+  let cityColors = {
+    sky: '#ffffff',
+    far: '#cccccc',
+    near: '#000000',
+    window: '#ffffff',
+    plane: '#000000',
+    accent: '#000000',
+    skyDetail: '#000000',
+  };
+  let cityRafId = null;
+  let cityLastTime = 0;
+  let cityOffsetFar = 0;
+  let cityOffsetNear = 0;
+  let cityOffsetSky = 0;
+
+  function readCityThemeColors() {
+    const styles = getComputedStyle(document.documentElement);
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    const recess = styles.getPropertyValue('--recess').trim() || (isDark ? '#000000' : '#ffffff');
+    const dither = styles.getPropertyValue('--dither-color').trim() || (isDark ? '#ffffff' : '#000000');
+    const accent = styles.getPropertyValue('--accent').trim() || dither;
+    const muted = styles.getPropertyValue('--muted').trim() || dither;
+
+    cityColors = {
+      sky: recess,
+      far: mixHex(recess, dither, isDark ? 0.32 : 0.25),
+      near: dither,
+      window: recess,
+      plane: dither,
+      accent,
+      skyDetail: mixHex(recess, muted, isDark ? 0.65 : 0.4),
+    };
+  }
+
+  const FAR_BUILDINGS = [
+    { w: 18, h: 24 }, { w: 12, h: 34 }, { w: 20, h: 20 }, { w: 14, h: 40 },
+    { w: 16, h: 28 }, { w: 22, h: 32 }, { w: 10, h: 18 }, { w: 18, h: 36 },
+    { w: 14, h: 26 }, { w: 24, h: 30 }, { w: 12, h: 22 }, { w: 20, h: 38 },
+  ];
+
+  const NEAR_BUILDINGS = [
+    { w: 22, h: 18, win: true }, { w: 16, h: 28, win: true }, { w: 12, h: 14, win: false },
+    { w: 26, h: 24, win: true }, { w: 18, h: 34, win: true }, { w: 14, h: 16, win: false },
+    { w: 20, h: 22, win: true }, { w: 24, h: 30, win: true }, { w: 16, h: 18, win: true },
+    { w: 22, h: 26, win: true }, { w: 14, h: 12, win: false }, { w: 18, h: 20, win: true },
+  ];
+
+  const FAR_LOOP_W = FAR_BUILDINGS.reduce((sum, b) => sum + b.w, 0);
+  const NEAR_LOOP_W = NEAR_BUILDINGS.reduce((sum, b) => sum + b.w, 0);
+
+  function drawPixelPlane(ctx, x, y, timeMs) {
+    const px = Math.round(x);
+    const py = Math.round(y);
+    const { plane, accent, skyDetail } = cityColors;
+
+    // Contrail (scrolling dashes behind tail)
+    ctx.fillStyle = skyDetail;
+    const trailShift = Math.floor(timeMs / 90) % 6;
+    for (let i = 0; i < 6; i++) {
+      ctx.fillRect(px - 6 - i * 6 - trailShift, py + 4, 3, 1);
+    }
+
+    // Fuselage & nose
+    ctx.fillStyle = plane;
+    ctx.fillRect(px, py + 3, 18, 3);
+    ctx.fillRect(px + 18, py + 4, 3, 2);
+    ctx.fillRect(px + 14, py + 2, 3, 1);
+
+    // Tail fin
+    ctx.fillRect(px, py, 2, 3);
+    ctx.fillRect(px + 2, py + 1, 2, 2);
+
+    // Wing
+    ctx.fillRect(px + 7, py + 6, 6, 1);
+    ctx.fillRect(px + 6, py + 7, 5, 1);
+
+    // Cockpit & blinking tail beacon
+    ctx.fillStyle = accent;
+    ctx.fillRect(px + 15, py + 3, 2, 1);
+    if (Math.floor(timeMs / 500) % 2 === 0) {
+      ctx.fillRect(px + 1, py, 1, 1);
+    }
+  }
+
+  function drawCityFrame(timeMs = 0) {
+    if (!cityCanvas) return;
+    const w = 240;
+    const h = 80;
+    if (cityCanvas.width !== w || cityCanvas.height !== h) {
+      cityCanvas.width = w;
+      cityCanvas.height = h;
+    }
+
+    const ctx = cityCanvas.getContext('2d');
+    const isDark = document.documentElement.dataset.theme === 'dark';
+
+    // Sky
+    ctx.fillStyle = cityColors.sky;
+    ctx.fillRect(0, 0, w, h);
+
+    // Drifting stars (dark) or pixel clouds (light)
+    ctx.fillStyle = cityColors.skyDetail;
+    const skyScroll = Math.floor(cityOffsetSky) % w;
+    for (let i = 0; i < 8; i++) {
+      const sx = ((i * 34 + 10 - skyScroll) % w + w) % w;
+      const sy = 6 + ((i * 11) % 24);
+      if (isDark) {
+        ctx.fillRect(sx, sy, 1, 1);
+      } else if (i % 2 === 0) {
+        ctx.fillRect(sx, sy, 10, 2);
+        ctx.fillRect(sx + 2, sy - 2, 6, 2);
+      }
+    }
+
+    // Far skyline (slower parallax)
+    ctx.fillStyle = cityColors.far;
+    let fx = -(Math.floor(cityOffsetFar) % FAR_LOOP_W);
+    while (fx < w) {
+      for (const b of FAR_BUILDINGS) {
+        if (fx + b.w > 0 && fx < w) {
+          ctx.fillRect(fx, h - b.h - 2, b.w - 1, b.h + 2);
+        }
+        fx += b.w;
+      }
+    }
+
+    // Near skyline (faster parallax)
+    let nx = -(Math.floor(cityOffsetNear) % NEAR_LOOP_W);
+    while (nx < w) {
+      for (const b of NEAR_BUILDINGS) {
+        if (nx + b.w > 0 && nx < w) {
+          ctx.fillStyle = cityColors.near;
+          ctx.fillRect(nx, h - b.h, b.w - 1, b.h);
+
+          if (b.win) {
+            for (let wy = h - b.h + 4; wy < h - 5; wy += 5) {
+              for (let wx = nx + 3; wx < nx + b.w - 4; wx += 4) {
+                const isLit = ((wx * 7 + wy * 13) & 3) === 0;
+                ctx.fillStyle = isLit ? cityColors.accent : cityColors.window;
+                ctx.fillRect(wx, wy, 2, 2);
+              }
+            }
+          }
+        }
+        nx += b.w;
+      }
+    }
+
+    // Ground line
+    ctx.fillStyle = cityColors.near;
+    ctx.fillRect(0, h - 2, w, 2);
+
+    // Plane cruising straight at constant altitude
+    drawPixelPlane(ctx, 138, 17, timeMs);
+  }
+
+  function animateCity(now) {
+    if (!cityLastTime) cityLastTime = now;
+    const dt = Math.min((now - cityLastTime) / 1000, 0.05);
+    cityLastTime = now;
+
+    cityOffsetSky += 6 * dt;
+    cityOffsetFar += 14 * dt;
+    cityOffsetNear += 34 * dt;
+
+    drawCityFrame(now);
+    cityRafId = requestAnimationFrame(animateCity);
+  }
+
+  function initCityAnimation() {
+    if (!cityCanvas) return;
+    readCityThemeColors();
+    drawCityFrame(0);
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (cityRafId) cancelAnimationFrame(cityRafId);
+    cityLastTime = 0;
+    cityRafId = requestAnimationFrame(animateCity);
+  }
+
   /* 4. PROCEDURAL PROJECT THUMBNAILS */
   const PATTERNS = {
     waves: (nx, ny) => 0.25 + (Math.sin(nx * 6 + Math.cos(ny * 4)) * 0.5 + 0.5) * 0.65,
@@ -2297,6 +2489,8 @@
     updateThemeToggleButton();
     updatePaletteButtons();
     renderHeroSphere();
+    readCityThemeColors();
+    drawCityFrame(performance.now());
     document.querySelectorAll('.project-canvas').forEach((canvas) => {
       renderProjectArt(canvas, canvas.dataset.pattern);
     });
@@ -2875,6 +3069,7 @@
     initViewMode();
     applyLanguage();
     syncThemeUI();
+    initCityAnimation();
     initIntroAnimation();
     measureLayoutThresholds();
     handleScrollState(false);

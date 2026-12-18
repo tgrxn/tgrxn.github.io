@@ -10,6 +10,7 @@
   let activeMediaKey = null;
   let currentViewMode = 'endless';
   let currentPage = 'home';
+  let currentPalette = 'mono';
 
   const localize = (value, lang = currentLang) => {
     if (value && typeof value === 'object' && !Array.isArray(value)) {
@@ -107,6 +108,10 @@
       viewModeAria: 'Switch layout mode between Endless and Pages',
       viewEndless: 'ENDLESS',
       viewPages: 'PAGES',
+      paletteLabel: 'THEME',
+      paletteAria: 'Switch color theme between Mono and Color',
+      paletteMono: 'MONO',
+      paletteColor: 'COLOR',
     },
     id: {
       pageTitle: 'TEGAR',
@@ -196,6 +201,10 @@
       viewModeAria: 'Ubah mode tampilan antara Gulir Penuh dan Halaman',
       viewEndless: 'GULIR PENUH',
       viewPages: 'HALAMAN',
+      paletteLabel: 'TEMA',
+      paletteAria: 'Ubah tema warna antara Mono dan Warna',
+      paletteMono: 'MONO',
+      paletteColor: 'WARNA',
     },
   };
 
@@ -390,6 +399,14 @@
 
   const getThemeRGB = () => {
     const isDark = document.documentElement.dataset.theme === 'dark';
+    const isColor = document.documentElement.dataset.palette === 'color';
+
+    if (isColor) {
+      return isDark
+        ? { ink: [155, 77, 132], paper: [8, 7, 8] }        // Orchid Plum #9B4D84 on Velvet Inset #080708
+        : { ink: [90, 35, 72], paper: [230, 216, 190] };   // Wine Violet #5A2348 on Ivory Dark #E6D8BE
+    }
+
     return {
       ink: isDark ? [255, 255, 255] : [0, 0, 0],
       paper: isDark ? [0, 0, 0] : [255, 255, 255],
@@ -556,13 +573,13 @@
           <article
             data-project-id="${proj.id}"
             style="animation-delay: ${delay}ms"
-            class="is-entering border-1bit shadow-1bit-dither group flex cursor-pointer flex-col rounded-sm bg-[var(--paper)] hover:-translate-y-0.5"
+            class="is-entering border-1bit shadow-1bit-dither group flex cursor-pointer flex-col rounded-sm bg-[var(--surface)] hover:-translate-y-0.5"
           >
-            <div class="flex items-center justify-between border-b border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold">
-              <span>${proj.code} · ${catLabels[proj.category] || proj.category}</span>
-              <span>${proj.year}</span>
+            <div class="flex items-center justify-between border-b border-[var(--border)] px-3 py-1.5 text-[11px] font-semibold">
+              <span class="text-[var(--secondary)]">${proj.code} · ${catLabels[proj.category] || proj.category}</span>
+              <span class="text-[var(--muted)]">${proj.year}</span>
             </div>
-            <div class="aspect-[5/3] w-full overflow-hidden border-b border-[var(--ink)] bg-[var(--paper)]">
+            <div class="aspect-[5/3] w-full overflow-hidden border-b border-[var(--border)] bg-[var(--recess)]">
               <canvas class="pixel-art project-canvas" data-pattern="${proj.pattern}" aria-hidden="true"></canvas>
             </div>
             <div class="flex flex-1 flex-col justify-between space-y-3 p-4">
@@ -575,7 +592,7 @@
                   type="button"
                   data-project-trigger="${proj.id}"
                   aria-label="${t('openDetailsAria')} ${title}"
-                  class="card-action-btn cursor-pointer text-left text-[11px] font-bold uppercase hover:underline focus-visible:outline-2 focus-visible:outline-dotted focus-visible:outline-[var(--ink)] focus-visible:outline-offset-2"
+                  class="card-action-btn cursor-pointer text-left text-[11px] font-bold uppercase text-[var(--accent-text)] hover:underline focus-visible:outline-2 focus-visible:outline-dotted focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2"
                 >${t('reveal')}</button>
               </div>
             </div>
@@ -618,10 +635,10 @@
     if (!notesGrid) return;
     notesGrid.innerHTML = NOTES.map(
       (note) => `
-        <div class="border-1bit space-y-2.5 rounded-sm bg-[var(--paper)] p-4">
-          <p class="border-b border-[var(--ink)] pb-1.5 font-bold uppercase">${localize(note.title)}</p>
+        <div class="border-1bit space-y-2.5 rounded-sm bg-[var(--surface)] p-4">
+          <p class="border-b border-[var(--border)] pb-1.5 font-bold uppercase text-[var(--secondary)]">${localize(note.title)}</p>
           <ul class="list-none space-y-1.5">
-            ${note.items.map((item) => `<li>▸ ${localize(item)}</li>`).join('')}
+            ${note.items.map((item) => `<li><span class="text-[var(--accent-text)]">▸</span> ${localize(item)}</li>`).join('')}
           </ul>
         </div>
       `
@@ -637,7 +654,7 @@
       <div class="flex items-end justify-center gap-1" aria-hidden="true">
         ${heights
         .map(
-          (h) => `<span class="w-1.5 bg-[var(--ink)]" style="height:${Math.round(h * 0.42)}px"></span>`
+          (h) => `<span class="w-1.5 bg-[var(--accent)]" style="height:${Math.round(h * 0.42)}px"></span>`
         )
         .join('')}
       </div>
@@ -651,7 +668,7 @@
     if (hasSrc) {
       if (type === 'IMG') {
         return `
-          <div class="aspect-[16/10] w-full overflow-hidden border-b border-[var(--ink)] bg-[var(--paper)]">
+          <div class="aspect-[16/10] w-full overflow-hidden border-b border-[var(--border)] bg-[var(--recess)]">
             <img src="${item.src}" alt="${title}" loading="lazy" class="h-full w-full object-cover" />
           </div>
         `;
@@ -659,28 +676,28 @@
       if (type === 'VID') {
         const posterAttr = item.poster ? ` poster="${item.poster}"` : '';
         return `
-          <div class="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--ink)] bg-[var(--paper)]">
+          <div class="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--border)] bg-[var(--recess)]">
             <video src="${item.src}"${posterAttr} muted playsinline preload="metadata" class="h-full w-full object-cover"></video>
-            <span class="border-1bit absolute right-2 bottom-2 bg-[var(--paper)] px-2 py-0.5 text-[10px] font-bold">▶</span>
+            <span class="border-1bit absolute right-2 bottom-2 bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-[var(--on-accent)]">▶</span>
           </div>
         `;
       }
       if (type === 'AUD') {
         return `
-          <div class="relative flex aspect-[16/10] w-full flex-col items-center justify-center gap-3 overflow-hidden border-b border-[var(--ink)] bg-[var(--paper)] p-4">
+          <div class="relative flex aspect-[16/10] w-full flex-col items-center justify-center gap-3 overflow-hidden border-b border-[var(--border)] bg-[var(--recess)] p-4">
             ${renderAudioBars()}
-            <span class="border-1bit bg-[var(--paper)] px-2 py-0.5 text-[10px] font-bold uppercase">♪ AUDIO</span>
+            <span class="border-1bit bg-[var(--surface)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--accent-text)]">♪ AUDIO</span>
           </div>
         `;
       }
     }
 
     return `
-      <div class="dither-50 flex aspect-[16/10] w-full flex-col items-center justify-center gap-1.5 border-b border-[var(--ink)] p-4">
-        <span class="border-1bit bg-[var(--paper)] px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase">
+      <div class="dither-50 flex aspect-[16/10] w-full flex-col items-center justify-center gap-1.5 border-b border-[var(--border)] bg-[var(--recess)] p-4">
+        <span class="border-1bit bg-[var(--surface)] px-2.5 py-1 text-[10px] font-bold tracking-wider uppercase text-[var(--secondary)]">
           ${localize(item.label) || `[ ${type} ]`}
         </span>
-        <span class="border-1bit bg-[var(--paper)] px-2 py-0.5 text-[9px] font-semibold tracking-wider uppercase">
+        <span class="border-1bit bg-[var(--surface)] px-2 py-0.5 text-[9px] font-semibold tracking-wider uppercase text-[var(--muted)]">
           ${t('mediaPreviewEmpty')}
         </span>
       </div>
@@ -701,11 +718,11 @@
         return `
           <article
             data-media-key="${key}"
-            class="border-1bit shadow-1bit-dither group flex cursor-pointer flex-col rounded-sm bg-[var(--paper)] transition-transform hover:-translate-y-0.5"
+            class="border-1bit shadow-1bit-dither group flex cursor-pointer flex-col rounded-sm bg-[var(--surface)] transition-transform hover:-translate-y-0.5"
           >
-            <div class="flex items-center justify-between border-b border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold">
-              <span>${type} ${num} · ${category}</span>
-              <span>${item.year}</span>
+            <div class="flex items-center justify-between border-b border-[var(--border)] px-3 py-1.5 text-[11px] font-semibold">
+              <span class="text-[var(--secondary)]">${type} ${num} · ${category}</span>
+              <span class="text-[var(--muted)]">${item.year}</span>
             </div>
             ${renderMediaCardPreview(type, item)}
             <div class="flex flex-1 flex-col justify-between space-y-2 p-3.5">
@@ -718,7 +735,7 @@
                   type="button"
                   data-media-trigger="${key}"
                   aria-label="${t('mediaOpenAria')} ${title}"
-                  class="card-action-btn cursor-pointer text-left text-[10px] font-bold uppercase hover:underline focus-visible:outline-2 focus-visible:outline-dotted focus-visible:outline-[var(--ink)] focus-visible:outline-offset-2"
+                  class="card-action-btn cursor-pointer text-left text-[10px] font-bold uppercase text-[var(--accent-text)] hover:underline focus-visible:outline-2 focus-visible:outline-dotted focus-visible:outline-[var(--accent)] focus-visible:outline-offset-2"
                 >${item.action ? `${localize(item.action)} ↗` : t('mediaOpenFullscreen')}</button>
               </div>
             </div>
@@ -857,21 +874,21 @@
         mediaModalStage.innerHTML = `<video src="${item.src}"${posterAttr} controls autoplay playsinline class="border-1bit max-h-full max-w-full bg-black"></video>`;
       } else if (type === 'AUD') {
         mediaModalStage.innerHTML = `
-          <div class="border-1bit shadow-1bit w-full max-w-lg rounded-sm bg-[var(--paper)] p-6 text-center">
+          <div class="border-1bit shadow-1bit w-full max-w-lg rounded-sm bg-[var(--surface)] p-6 text-center">
             <div class="mb-4 flex justify-center">${renderAudioBars()}</div>
-            <p class="text-[11px] font-bold tracking-widest uppercase">${code} · ${category}</p>
+            <p class="text-[11px] font-bold tracking-widest uppercase text-[var(--accent-text)]">${code} · ${category}</p>
             <h4 class="font-title mt-1 text-lg font-bold tracking-tight">${title}</h4>
-            <p class="mt-1.5 text-xs leading-relaxed opacity-80">${desc}</p>
+            <p class="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">${desc}</p>
             <audio src="${item.src}" controls autoplay class="mt-5 w-full"></audio>
           </div>
         `;
       }
     } else {
       mediaModalStage.innerHTML = `
-        <div class="border-1bit shadow-1bit dither-50 flex w-full max-w-md flex-col items-center justify-center rounded-sm p-8 text-center">
-          <div class="border-1bit space-y-3 bg-[var(--paper)] p-6">
-            <p class="text-xs font-bold tracking-widest uppercase">${code} · [ ${type} ]</p>
-            <p class="text-[11px] font-bold uppercase">${t('mediaPreviewEmpty')}</p>
+        <div class="border-1bit shadow-1bit dither-50 flex w-full max-w-md flex-col items-center justify-center rounded-sm bg-[var(--recess)] p-8 text-center">
+          <div class="border-1bit space-y-3 bg-[var(--surface)] p-6">
+            <p class="text-xs font-bold tracking-widest uppercase text-[var(--secondary)]">${code} · [ ${type} ]</p>
+            <p class="text-[11px] font-bold uppercase text-[var(--accent-text)]">${t('mediaPreviewEmpty')}</p>
             <p class="text-xs leading-relaxed">${t('mediaEmptyHint')}</p>
           </div>
         </div>
@@ -962,11 +979,13 @@
     $(sel)?.addEventListener('click', closeMediaModal);
   });
 
-  /* 9. LANGUAGE & THEME TOGGLES */
+  /* 9. LANGUAGE, LIGHT/DARK THEME & MONO/COLOR PALETTE TOGGLES */
   const langToggleBtn = $('#lang-toggle');
   const themeToggleBtn = $('#theme-toggle');
   const themeToggleIcon = $('#theme-toggle-icon');
   const themeToggleLabel = $('#theme-toggle-label');
+  const paletteMonoBtn = $('#palette-mono-btn');
+  const paletteColorBtn = $('#palette-color-btn');
 
   const THEME_ICONS = {
     sun: `<span class="icon-sun shrink-0" aria-hidden="true"></span>`,
@@ -981,6 +1000,11 @@
     if (themeToggleLabel) {
       themeToggleLabel.textContent = isDark ? t('themeLight') : t('themeDark');
     }
+  }
+
+  function updatePaletteButtons() {
+    paletteMonoBtn?.setAttribute('aria-pressed', String(currentPalette === 'mono'));
+    paletteColorBtn?.setAttribute('aria-pressed', String(currentPalette === 'color'));
   }
 
   function applyLanguage() {
@@ -1011,6 +1035,7 @@
       coordReadout.textContent = `${t('lightPrefix')} ${lightX.toFixed(2)}, ${lightY.toFixed(2)}`;
     }
     updateThemeToggleButton();
+    updatePaletteButtons();
 
     renderProjects(currentFilter);
     renderNotes();
@@ -1059,69 +1084,98 @@
 
   function syncThemeUI() {
     updateThemeToggleButton();
+    updatePaletteButtons();
     renderHeroSphere();
     document.querySelectorAll('.project-canvas').forEach((canvas) => {
       renderProjectArt(canvas, canvas.dataset.pattern);
     });
   }
 
-  function initTheme() {
-    let theme = 'light';
-    try {
-      const saved = localStorage.getItem('tegar-1bit-theme');
-      if (saved === 'dark' || saved === 'light') {
-        theme = saved;
-      } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        theme = 'dark';
-      }
-    } catch (err) {
-    }
-    document.documentElement.dataset.theme = theme;
-  }
-
-  themeToggleBtn?.addEventListener('click', (e) => {
-    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-    const applyNextTheme = () => {
-      document.documentElement.dataset.theme = next;
-      try {
-        localStorage.setItem('tegar-1bit-theme', next);
-      } catch (err) {
-      }
-      syncThemeUI();
-    };
-
+  function runPixelThemeTransition(triggerBtn, event, applyFn) {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReducedMotion) {
-      applyNextTheme();
+      applyFn();
       return;
     }
 
-    const rect = themeToggleBtn.getBoundingClientRect();
-    const x = e.clientX || rect.left + rect.width / 2;
-    const y = e.clientY || rect.top + rect.height / 2;
-    document.documentElement.style.setProperty('--theme-wipe-x', `${x}px`);
-    document.documentElement.style.setProperty('--theme-wipe-y', `${y}px`);
+    if (triggerBtn) {
+      const rect = triggerBtn.getBoundingClientRect();
+      const x = (event && event.clientX) || rect.left + rect.width / 2;
+      const y = (event && event.clientY) || rect.top + rect.height / 2;
+      document.documentElement.style.setProperty('--theme-wipe-x', `${x}px`);
+      document.documentElement.style.setProperty('--theme-wipe-y', `${y}px`);
 
-    themeToggleBtn.classList.remove('is-pixel-switching');
-    void themeToggleBtn.offsetWidth;
-    themeToggleBtn.classList.add('is-pixel-switching');
-    setTimeout(() => {
-      themeToggleBtn.classList.remove('is-pixel-switching');
-    }, 300);
+      triggerBtn.classList.remove('is-pixel-switching');
+      void triggerBtn.offsetWidth;
+      triggerBtn.classList.add('is-pixel-switching');
+      setTimeout(() => {
+        triggerBtn.classList.remove('is-pixel-switching');
+      }, 300);
+    }
 
     if (!document.startViewTransition) {
       document.documentElement.classList.add('theme-transitioning');
       void document.documentElement.offsetWidth;
-      applyNextTheme();
+      applyFn();
       setTimeout(() => {
         document.documentElement.classList.remove('theme-transitioning');
       }, 420);
       return;
     }
 
-    document.startViewTransition(applyNextTheme);
+    document.startViewTransition(applyFn);
+  }
+
+  function initTheme() {
+    let theme = 'light';
+    let palette = 'mono';
+    try {
+      const savedTheme = localStorage.getItem('tegar-1bit-theme');
+      if (savedTheme === 'dark' || savedTheme === 'light') {
+        theme = savedTheme;
+      } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        theme = 'dark';
+      }
+
+      const savedPalette = localStorage.getItem('tegar-1bit-palette');
+      if (savedPalette === 'mono' || savedPalette === 'color') {
+        palette = savedPalette;
+      }
+    } catch (err) {
+    }
+    currentPalette = palette;
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.dataset.palette = palette;
+  }
+
+  themeToggleBtn?.addEventListener('click', (e) => {
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    runPixelThemeTransition(themeToggleBtn, e, () => {
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem('tegar-1bit-theme', next);
+      } catch (err) {
+      }
+      syncThemeUI();
+    });
   });
+
+  function switchPalette(nextPalette, triggerBtn, event) {
+    if (currentPalette === nextPalette) return;
+    runPixelThemeTransition(triggerBtn, event, () => {
+      currentPalette = nextPalette;
+      document.documentElement.dataset.palette = nextPalette;
+      try {
+        localStorage.setItem('tegar-1bit-palette', nextPalette);
+      } catch (err) {
+      }
+      syncThemeUI();
+    });
+  }
+
+  paletteMonoBtn?.addEventListener('click', (e) => switchPalette('mono', paletteMonoBtn, e));
+  paletteColorBtn?.addEventListener('click', (e) => switchPalette('color', paletteColorBtn, e));
 
   /* 10. MOBILE NAV & PIXELATED BLUR BACKDROP */
   const siteHeader = $('#site-header');

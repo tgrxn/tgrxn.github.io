@@ -998,9 +998,9 @@
   const themeToggleLabel = $('#theme-toggle-label');
 
   const THEME_ICONS = {
-    // Sun (Solid, 24×24) — shown in dark mode to switch back to light
-    sun: `<svg class="pixel-icon h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M11 2h2v3h-2V2zm0 17h2v3h-2v-3zM2 11h3v2H2v-2zm17 0h3v2h-3v-2zM5 5h2v2H5V5zm12 0h2v2h-2V5zM5 17h2v2H5v-2zm12 0h2v2h-2v-2zM8 7h8v1h1v8h-1v1H8v-1H7V8h1V7z"/></svg>`,
-    // Moon (8×8 pixel icon) — styled via .icon-moon in style.css
+    // Sun (Pixel bitmap, 9×9) — shown in dark mode to switch back to light
+    sun: `<span class="icon-sun shrink-0" aria-hidden="true"></span>`,
+    // Moon (Pixel bitmap, 8×8) — shown in light mode to switch to dark
     moon: `<span class="icon-moon shrink-0" aria-hidden="true"></span>`,
   };
 

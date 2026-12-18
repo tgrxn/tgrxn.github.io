@@ -4,8 +4,6 @@
   --ink: #000000;
   --theme-wipe-x: 50vw;
   --theme-wipe-y: 0px;
-  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-in-out-smooth: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 [data-theme="dark"] {
@@ -41,18 +39,7 @@ body {
   background-color: var(--paper);
   color: var(--ink);
   overflow-x: hidden;
-  transition: background-color 0.32s var(--ease-smooth), color 0.32s var(--ease-smooth);
-}
-
-/* Justify hero description without space gaps (rivers) */
-.hero-bio {
-  text-align: justify;
-  text-justify: inter-character;
-  text-align-last: left;
-  hyphens: auto;
-  -webkit-hyphens: auto;
-  overflow-wrap: break-word;
-  text-wrap: pretty;
+  transition: background-color 0.15s steps(2), color 0.15s steps(2);
 }
 
 /* Night Mode 1-Bit Starfield Background */
@@ -62,8 +49,7 @@ body {
   z-index: 0;
   pointer-events: none;
   opacity: 0;
-  transform: translateZ(0);
-  transition: opacity 0.4s var(--ease-smooth);
+  transition: opacity 0.2s steps(2);
   background-image:
     radial-gradient(1px 1px at 24px 36px, rgba(255, 255, 255, 0.72), transparent),
     radial-gradient(1px 1px at 142px 94px, rgba(255, 255, 255, 0.45), transparent),
@@ -139,37 +125,36 @@ body {
   cursor: pointer;
   box-shadow: 0 0 0 0 var(--ink);
   will-change: transform;
-  transform: translate3d(0, 0, 0);
   transition:
-    background-color 0.24s var(--ease-smooth),
-    color 0.24s var(--ease-smooth),
-    border-color 0.24s var(--ease-smooth),
-    transform 0.2s var(--ease-smooth),
-    box-shadow 0.2s var(--ease-smooth);
+    background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .btn-1bit:hover {
   background-color: var(--ink);
   color: var(--paper);
-  transform: translate3d(-1px, -1px, 0);
+  transform: translate(-1px, -1px);
   box-shadow: 2px 2px 0 0 var(--ink);
 }
 
 .btn-1bit[aria-pressed="true"] {
   background-color: var(--ink);
   color: var(--paper);
-  transform: translate3d(0, 0, 0);
+  transform: translate(0, 0);
   box-shadow: 0 0 0 0 var(--ink);
 }
 
 .btn-1bit[aria-pressed="true"]:hover {
-  transform: translate3d(-1px, -1px, 0);
+  transform: translate(-1px, -1px);
   box-shadow: 2px 2px 0 0 var(--ink);
 }
 
 .btn-1bit:active,
 .btn-1bit[aria-pressed="true"]:active {
-  transform: translate3d(1px, 1px, 0) scale(0.97);
+  transform: translate(1px, 1px) scale(0.97);
   box-shadow: 0 0 0 0 var(--ink);
   transition-duration: 0.08s;
 }
@@ -180,27 +165,26 @@ body {
 #media-modal-fullscreen-btn {
   cursor: pointer;
   will-change: transform;
-  transform: translate3d(0, 0, 0);
   box-shadow: 0 0 0 0 var(--ink);
   transition:
-    background-color 0.22s var(--ease-smooth),
-    color 0.22s var(--ease-smooth),
-    border-color 0.22s var(--ease-smooth),
-    transform 0.18s var(--ease-smooth),
-    box-shadow 0.18s var(--ease-smooth);
+    background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #modal-close-btn:hover,
 #media-modal-close-btn:hover,
 #media-modal-fullscreen-btn:hover {
-  transform: translate3d(-1px, -1px, 0);
+  transform: translate(-1px, -1px);
   box-shadow: 2px 2px 0 0 var(--ink);
 }
 
 #modal-close-btn:active,
 #media-modal-close-btn:active,
 #media-modal-fullscreen-btn:active {
-  transform: translate3d(1px, 1px, 0) scale(0.95);
+  transform: translate(1px, 1px) scale(0.95);
   box-shadow: 0 0 0 0 var(--ink);
   transition-duration: 0.08s;
 }
@@ -220,9 +204,6 @@ body {
   display: flex;
   align-items: baseline;
   gap: 0.5rem;
-  transition:
-    background-color 0.2s var(--ease-smooth),
-    color 0.2s var(--ease-smooth);
 }
 
 .leader-dots {
@@ -250,14 +231,16 @@ canvas.pixel-art {
 }
 
 /* ---------------------------------------------------------------
-   SMOOTH 1-BIT DARK / LIGHT MODE TOGGLE ANIMATION
-   Uses a fluid GPU-composited radial wipe expanding from the
-   toggle button without choppy steps() framing.
+   PIXELATED 1-BIT DARK / LIGHT MODE TOGGLE ANIMATION
+   Uses a stepped radial pixel-block reveal + repeating 1-bit pixel
+   dither mask so the switch dissolves like a retro pixel wipe.
 --------------------------------------------------------------- */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 ::view-transition-old(root) {
@@ -266,36 +249,97 @@ canvas.pixel-art {
 
 ::view-transition-new(root) {
   z-index: 9999;
-  will-change: clip-path;
-  animation: smoothThemeReveal 0.48s var(--ease-in-out-smooth) both;
+  -webkit-mask-image: var(--theme-pixel-mask, none);
+  mask-image: var(--theme-pixel-mask, none);
+  -webkit-mask-size: 16px 16px;
+  mask-size: 16px 16px;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  animation:
+    pixelWipeReveal 0.52s steps(10, end) both,
+    pixelMaskSolidify 0.52s steps(4, end) both;
 }
 
-@keyframes smoothThemeReveal {
-  from {
-    clip-path: circle(0vmax at var(--theme-wipe-x) var(--theme-wipe-y));
+/* Stepped pixelated radial wipe expanding from the toggle button */
+@keyframes pixelWipeReveal {
+  0% {
+    clip-path: polygon(var(--theme-wipe-x) var(--theme-wipe-y),
+        var(--theme-wipe-x) var(--theme-wipe-y),
+        var(--theme-wipe-x) var(--theme-wipe-y),
+        var(--theme-wipe-x) var(--theme-wipe-y));
   }
 
-  to {
+  12% {
+    clip-path: circle(8vmax at var(--theme-wipe-x) var(--theme-wipe-y));
+  }
+
+  28% {
+    clip-path: circle(22vmax at var(--theme-wipe-x) var(--theme-wipe-y));
+  }
+
+  44% {
+    clip-path: circle(40vmax at var(--theme-wipe-x) var(--theme-wipe-y));
+  }
+
+  60% {
+    clip-path: circle(62vmax at var(--theme-wipe-x) var(--theme-wipe-y));
+  }
+
+  76% {
+    clip-path: circle(90vmax at var(--theme-wipe-x) var(--theme-wipe-y));
+  }
+
+  90% {
+    clip-path: circle(120vmax at var(--theme-wipe-x) var(--theme-wipe-y));
+  }
+
+  100% {
     clip-path: circle(150vmax at var(--theme-wipe-x) var(--theme-wipe-y));
   }
 }
 
-/* Toggle button smooth pop feedback */
-#theme-toggle.is-pixel-switching {
-  animation: smoothTogglePulse 0.28s var(--ease-smooth) both;
-}
-
-@keyframes smoothTogglePulse {
+/* Steps the repeating tile mask from sparse pixel blocks -> solid */
+@keyframes pixelMaskSolidify {
   0% {
-    transform: translate3d(0, 0, 0) scale(1);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
   }
 
-  45% {
-    transform: translate3d(0, 1px, 0) scale(0.93);
+  33% {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='8' height='8' fill='%23000'/%3E%3Crect x='8' y='8' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='8' height='8' fill='%23000'/%3E%3Crect x='8' y='8' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
+  }
+
+  66% {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='8' height='8' fill='%23000'/%3E%3Crect x='8' y='0' width='8' height='8' fill='%23000'/%3E%3Crect x='0' y='8' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='8' height='8' fill='%23000'/%3E%3Crect x='8' y='0' width='8' height='8' fill='%23000'/%3E%3Crect x='0' y='8' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
   }
 
   100% {
-    transform: translate3d(0, 0, 0) scale(1);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* Toggle button pixel-pop feedback */
+#theme-toggle.is-pixel-switching {
+  animation: pixelTogglePulse 0.28s steps(3, end) both;
+}
+
+@keyframes pixelTogglePulse {
+  0% {
+    transform: translate(0, 0);
+    filter: invert(0);
+  }
+
+  50% {
+    transform: translate(1px, 1px) scale(0.94);
+    filter: invert(1);
+  }
+
+  100% {
+    transform: translate(0, 0);
+    filter: invert(0);
   }
 }
 
@@ -310,11 +354,11 @@ html.theme-transitioning .btn-1bit,
 html.theme-transitioning .pages-tab,
 html.theme-transitioning .starfield-bg {
   transition:
-    background-color 0.34s var(--ease-smooth),
-    color 0.34s var(--ease-smooth),
-    border-color 0.34s var(--ease-smooth),
-    box-shadow 0.34s var(--ease-smooth),
-    opacity 0.34s var(--ease-smooth) !important;
+    background-color 0.36s steps(4, end),
+    color 0.36s steps(4, end),
+    border-color 0.36s steps(4, end),
+    box-shadow 0.36s steps(4, end),
+    opacity 0.36s steps(4, end) !important;
 }
 
 /* Pages Mode Layout Rules */
@@ -328,7 +372,7 @@ html.theme-transitioning .starfield-bg {
 
 [data-view-mode="pages"] #pages-nav-bar {
   display: block;
-  animation: pagesBarSlideIn 0.36s var(--ease-smooth) both;
+  animation: pagesBarSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 [data-view-mode="pages"] .page-section {
@@ -337,40 +381,40 @@ html.theme-transitioning .starfield-bg {
 
 [data-view-mode="pages"] .page-section.is-active-page {
   display: block;
-  animation: viewFadeSlideIn 0.34s var(--ease-smooth) both;
+  animation: viewFadeSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 [data-view-mode="pages"] #home.page-section.is-active-page {
   display: grid;
-  animation: viewFadeSlideIn 0.34s var(--ease-smooth) both;
+  animation: viewFadeSlideIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes viewFadeSlideIn {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0);
+    transform: translateY(10px);
   }
 
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translateY(0);
   }
 }
 
 @keyframes pagesBarSlideIn {
   from {
     opacity: 0;
-    transform: translate3d(0, -8px, 0);
+    transform: translateY(-8px);
   }
 
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translateY(0);
   }
 }
 
 .view-mode-animating main {
-  animation: viewFadeSlideIn 0.34s var(--ease-smooth) both;
+  animation: viewFadeSlideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -402,11 +446,10 @@ html.theme-transitioning .starfield-bg {
   color: var(--ink);
   cursor: pointer;
   will-change: transform;
-  transform: translate3d(0, 0, 0);
   transition:
-    background-color 0.24s var(--ease-smooth),
-    color 0.24s var(--ease-smooth),
-    transform 0.16s var(--ease-smooth);
+    background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .pages-tab[aria-current="page"],
@@ -428,9 +471,9 @@ html.theme-transitioning .starfield-bg {
   border-top-width: 0;
   pointer-events: none;
   transition:
-    grid-template-rows 0.3s var(--ease-smooth),
-    opacity 0.24s var(--ease-smooth),
-    border-top-width 0.2s var(--ease-smooth);
+    grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease,
+    border-top-width 0.2s ease;
 }
 
 #mobile-nav.is-open {
@@ -445,12 +488,12 @@ html.theme-transitioning .starfield-bg {
 }
 
 #mobile-nav .mobile-nav-link {
-  transform: translate3d(0, -6px, 0);
-  transition: transform 0.28s var(--ease-smooth);
+  transform: translateY(-6px);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #mobile-nav.is-open .mobile-nav-link {
-  transform: translate3d(0, 0, 0);
+  transform: translateY(0);
 }
 
 @media (min-width: 768px) {
@@ -466,16 +509,16 @@ html.theme-transitioning .starfield-bg {
 
 #project-modal #modal-backdrop {
   opacity: 0;
-  transition: opacity 0.26s var(--ease-smooth);
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity;
 }
 
 #project-modal>.shadow-1bit {
   opacity: 0;
-  transform: translate3d(0, 14px, 0) scale(0.97);
+  transform: translateY(14px) scale(0.97);
   transition:
-    opacity 0.26s var(--ease-smooth),
-    transform 0.3s var(--ease-smooth);
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
@@ -489,7 +532,7 @@ html.theme-transitioning .starfield-bg {
 
 #project-modal.is-open>.shadow-1bit {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translateY(0) scale(1);
 }
 
 #project-modal.is-closing {
@@ -498,29 +541,29 @@ html.theme-transitioning .starfield-bg {
 
 #project-modal.is-closing #modal-backdrop {
   opacity: 0;
-  transition-duration: 0.2s;
+  transition-duration: 0.18s;
 }
 
 #project-modal.is-closing>.shadow-1bit {
   opacity: 0;
-  transform: translate3d(0, 8px, 0) scale(0.98);
-  transition-duration: 0.2s;
+  transform: translateY(8px) scale(0.98);
+  transition-duration: 0.18s;
 }
 
 /* Smooth Fullscreen Viewer Open / Close — Section 03 (#media-modal) */
 #media-modal {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.26s var(--ease-smooth);
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity;
 }
 
 #media-modal #media-modal-stage {
   opacity: 0;
-  transform: translate3d(0, 10px, 0) scale(0.98);
+  transform: translateY(10px) scale(0.98);
   transition:
-    opacity 0.28s var(--ease-smooth),
-    transform 0.3s var(--ease-smooth);
+    opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
@@ -531,56 +574,48 @@ html.theme-transitioning .starfield-bg {
 
 #media-modal.is-open #media-modal-stage {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translateY(0) scale(1);
 }
 
 #media-modal.is-closing {
   opacity: 0;
   pointer-events: none;
-  transition-duration: 0.2s;
+  transition-duration: 0.18s;
 }
 
 #media-modal.is-closing #media-modal-stage {
   opacity: 0;
-  transform: translate3d(0, 6px, 0) scale(0.985);
-  transition-duration: 0.2s;
+  transform: translateY(6px) scale(0.985);
+  transition-duration: 0.18s;
 }
 
 /* Animasi halus saat kartu Section 01 muncul kembali setelah difilter */
 @keyframes cardFadeIn {
   from {
     opacity: 0;
-    transform: translate3d(0, 10px, 0);
+    transform: translateY(8px);
   }
 
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translateY(0);
   }
 }
 
 #projects-grid>article.is-entering {
-  animation: cardFadeIn 0.3s var(--ease-smooth) both;
+  animation: cardFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 #projects-grid>article,
 #media-grid>article {
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
   transition:
-    transform 0.24s var(--ease-smooth),
-    box-shadow 0.24s var(--ease-smooth);
-}
-
-#projects-grid>article:hover,
-#media-grid>article:hover {
-  transform: translate3d(0, -2px, 0);
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #projects-grid>article:active,
 #media-grid>article:active {
-  transform: translate3d(0, 0, 0) scale(0.99);
-  transition-duration: 0.1s;
+  transform: translateY(0) scale(0.99);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -597,28 +632,27 @@ html.theme-transitioning .starfield-bg {
   }
 }
 
-/* Smooth 1-Bit Copy Toast */
+/* 1-Bit Pixel-Style Copy Toast */
 #copy-toast {
   opacity: 0;
-  will-change: opacity, transform;
-  transform: translate3d(-50%, 10px, 0);
+  transform: translate(-50%, 10px);
   transition:
-    opacity 0.24s var(--ease-smooth),
-    transform 0.28s var(--ease-smooth);
+    opacity 0.16s steps(3, end),
+    transform 0.16s steps(3, end);
 }
 
 #copy-toast.is-visible {
   opacity: 1;
-  transform: translate3d(-50%, 0, 0);
+  transform: translate(-50%, 0);
 }
 
 @media (min-width: 640px) {
   #copy-toast {
-    transform: translate3d(0, 10px, 0);
+    transform: translateY(10px);
   }
 
   #copy-toast.is-visible {
-    transform: translate3d(0, 0, 0);
+    transform: translateY(0);
   }
 }
 
@@ -670,9 +704,9 @@ html.theme-transitioning .starfield-bg {
 }
 
 /* ---------------------------------------------------------------
-   SMOOTH 1-BIT ENTRY ANIMATIONS
-   - First visit : Boot window + fluid Bayer 4x4 pixel-tile dissolve
-   - Refresh     : Alternating smooth horizontal scanline shutter
+   PIXELATED 1-BIT ENTRY ANIMATIONS
+   - First visit : Boot window + Bayer 4x4 pixel-block dissolve
+   - Refresh     : Alternating horizontal pixel-scanline shutter
 --------------------------------------------------------------- */
 #pixel-intro-overlay {
   display: none;
@@ -681,6 +715,8 @@ html.theme-transitioning .starfield-bg {
   z-index: 99999;
   pointer-events: none;
   overflow: hidden;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 #pixel-intro-grid,
@@ -709,16 +745,11 @@ html[data-intro-mode="first"] #pixel-intro-grid {
 .pixel-intro-tile {
   background-color: var(--ink);
   opacity: 1;
-  transform: scale(1) translateZ(0);
-  will-change: opacity, transform;
-  transition:
-    opacity 0.28s var(--ease-smooth),
-    transform 0.28s var(--ease-smooth);
 }
 
 .pixel-intro-tile.is-cleared {
   opacity: 0;
-  transform: scale(0.92) translateZ(0);
+  visibility: hidden;
 }
 
 html[data-intro-mode="first"] #pixel-intro-boot {
@@ -726,52 +757,47 @@ html[data-intro-mode="first"] #pixel-intro-boot {
   position: relative;
   z-index: 2;
   width: min(100%, 280px);
-  will-change: opacity, transform;
-  transition:
-    opacity 0.24s var(--ease-smooth),
-    transform 0.24s var(--ease-smooth);
-  animation: introBootPop 0.34s var(--ease-smooth) both;
+  animation: introBootPop 0.2s steps(3, end) both;
 }
 
 #pixel-intro-boot.is-hidden {
   opacity: 0;
-  transform: translate3d(0, -8px, 0) scale(0.96);
+  visibility: hidden;
 }
 
 html[data-intro-mode="first"] #pixel-intro-bar {
   width: 0%;
-  transition: width 0.2s var(--ease-smooth);
 }
 
 html[data-intro-mode="first"] main {
-  animation: introContentFade 0.5s var(--ease-smooth) 0.78s both;
+  animation: introContentSnap 0.38s steps(4, end) 0.78s both;
 }
 
 @keyframes introBootPop {
   0% {
     opacity: 0;
-    transform: translate3d(0, 12px, 0) scale(0.95);
+    transform: translateY(10px) scale(0.95);
   }
 
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translateY(0) scale(1);
   }
 }
 
-@keyframes introContentFade {
+@keyframes introContentSnap {
   0% {
     opacity: 0;
-    transform: translate3d(0, 12px, 0);
+    transform: translateY(10px);
   }
 
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translateY(0);
   }
 }
 
-/* --- REFRESH / REVISIT: ALTERNATING SMOOTH SCANLINE SHUTTER --- */
+/* --- REFRESH / REVISIT: ALTERNATING PIXEL-SCANLINE SHUTTER --- */
 html[data-intro-mode="refresh"] #pixel-intro-overlay {
   display: block;
 }
@@ -788,7 +814,6 @@ html[data-intro-mode="refresh"] #pixel-intro-shutter {
   width: 100%;
   background-color: var(--ink);
   will-change: transform;
-  transform: translate3d(0%, 0, 0);
 }
 
 .pixel-shutter-bar.is-odd {
@@ -798,46 +823,51 @@ html[data-intro-mode="refresh"] #pixel-intro-shutter {
 }
 
 #pixel-intro-shutter.is-running .pixel-shutter-bar.is-even {
-  animation: shutterSlideLeft 0.58s var(--ease-in-out-smooth) forwards;
+  animation: shutterSlideLeft 0.56s steps(8, end) forwards;
 }
 
 #pixel-intro-shutter.is-running .pixel-shutter-bar.is-odd {
-  animation: shutterSlideRight 0.58s var(--ease-in-out-smooth) forwards;
+  animation: shutterSlideRight 0.56s steps(8, end) forwards;
 }
 
 @keyframes shutterSlideLeft {
   0% {
-    transform: translate3d(0%, 0, 0);
+    transform: translateX(0%);
   }
 
   100% {
-    transform: translate3d(-102%, 0, 0);
+    transform: translateX(-102%);
   }
 }
 
 @keyframes shutterSlideRight {
   0% {
-    transform: translate3d(0%, 0, 0);
+    transform: translateX(0%);
   }
 
   100% {
-    transform: translate3d(102%, 0, 0);
+    transform: translateX(102%);
   }
 }
 
 html[data-intro-mode="refresh"] main {
-  animation: introRefreshFade 0.5s var(--ease-smooth) 0.1s both;
+  animation: introRefreshJitter 0.42s steps(4, end) both;
 }
 
-@keyframes introRefreshFade {
+@keyframes introRefreshJitter {
   0% {
-    opacity: 0;
-    transform: translate3d(0, 8px, 0);
+    opacity: 0.4;
+    transform: translateY(-6px);
+  }
+
+  50% {
+    opacity: 0.85;
+    transform: translateY(2px);
   }
 
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translateY(0);
   }
 }
 

@@ -1655,3 +1655,125 @@ html[data-intro-mode="refresh"] main {
     height: 3.15rem;
   }
 }
+
+/* ---------------------------------------------------------------
+   SECTION 03: COLLAPSIBLE APPLE MUSIC-STYLE LYRICS BOX
+--------------------------------------------------------------- */
+.audio-lyrics-btn {
+  width: 2.5rem;
+  min-width: 2.5rem;
+  padding: 0;
+}
+
+.audio-lyrics-btn.is-active {
+  background-color: var(--accent);
+  border-color: var(--accent-dark);
+  color: var(--on-accent);
+}
+
+.audio-lyrics-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-bottom: 0;
+  pointer-events: none;
+  transition:
+    grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease,
+    margin-bottom 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.audio-lyrics-wrap.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-bottom: 1rem;
+  pointer-events: auto;
+}
+
+.audio-lyrics-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.audio-lyrics-box {
+  height: 7rem;
+  overflow: hidden;
+  position: relative;
+}
+
+.audio-lyrics-scroll {
+  height: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: var(--secondary) transparent;
+}
+
+.audio-lyrics-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.audio-lyrics-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.audio-lyrics-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--secondary);
+}
+
+.audio-lyric-line {
+  display: block;
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+  opacity: 0.45;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  padding: 0.15rem 0.25rem;
+  transition:
+    opacity 0.22s ease,
+    color 0.22s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.audio-lyric-line:hover {
+  opacity: 0.85;
+  color: var(--ink);
+}
+
+.audio-lyric-line.is-active {
+  color: var(--heading);
+  font-weight: 700;
+  opacity: 1;
+  transform: scale(1.03);
+}
+
+.audio-lyric-line.is-past {
+  opacity: 0.35;
+}
+
+.audio-no-lyrics {
+  margin: auto;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .audio-lyrics-wrap,
+  .audio-lyric-line {
+    transition: none !important;
+  }
+}

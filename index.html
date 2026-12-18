@@ -233,7 +233,7 @@
       </div>
 
       <!-- INTERACTIVE 1-BIT PORTRAIT -->
-      <div class="mx-auto w-full max-w-xs sm:max-w-sm md:col-span-5 md:max-w-none">
+      <div class="mx-auto w-full max-w-xs space-y-4 sm:max-w-sm md:col-span-5 md:max-w-none">
         <div class="border-1bit shadow-1bit-dither rounded-sm bg-[var(--surface)]">
           <div
             class="flex items-center justify-between gap-2 border-b border-[var(--border)] px-3 py-2 text-[11px] font-semibold sm:py-1.5">
@@ -271,6 +271,26 @@
             class="flex items-center justify-between gap-2 border-t border-[var(--border)] px-3 py-1.5 text-[10px] text-[var(--muted)]">
             <span data-i18n="portraitFooter">GLOBE 4×4 · 1-BIT</span>
             <span id="coord-readout" class="truncate">LIGHT: 0.45, -0.35</span>
+          </div>
+        </div>
+
+        <!-- IDLE 1-BIT CITY & PLANE BOX -->
+        <div class="border-1bit shadow-1bit-dither rounded-sm bg-[var(--surface)]">
+          <div
+            class="flex items-center justify-between gap-2 border-b border-[var(--border)] px-3 py-1.5 text-[10px] font-semibold">
+            <span class="truncate" data-i18n="cityHeader">SYS 00 · FLIGHT.LOOP</span>
+            <span class="shrink-0 uppercase text-[var(--accent-text)]" data-i18n="cityStatus">AUTO · IDLE</span>
+          </div>
+
+          <div class="relative aspect-[3/1] w-full overflow-hidden bg-[var(--recess)]">
+            <canvas id="city-canvas" class="pixel-art" aria-label="Idle 1-bit animated city skyline with a plane flying past"
+              data-i18n-aria="cityCanvasAria"></canvas>
+          </div>
+
+          <div
+            class="flex items-center justify-between gap-2 border-t border-[var(--border)] px-3 py-1.5 text-[10px] text-[var(--muted)]">
+            <span data-i18n="cityFooter">CITY PARALLAX · 1-BIT</span>
+            <span class="truncate" data-i18n="citySpeed">CRUISE: CONST</span>
           </div>
         </div>
       </div>

@@ -255,7 +255,7 @@ body {
   position: absolute;
   inset: 6px -6px -6px 6px;
   z-index: -1;
-  background-image: radial-gradient(var(--dither-color) 1px, transparent 0);
+  background-image: radial-gradient(var(--shadow-color) 1px, transparent 0);
   background-size: 4px 4px;
   pointer-events: none;
 }

@@ -890,3 +890,40 @@ html[data-intro-mode="refresh"] main {
     animation: none !important;
   }
 }
+
+/* ---------------------------------------------------------------
+   PIXELATED 1-BIT INTERNAL LINK / PAGE NAVIGATION TRANSITION
+--------------------------------------------------------------- */
+#pixel-nav-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 99990;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  pointer-events: none;
+  visibility: hidden;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+#pixel-nav-overlay.is-active {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.pixel-nav-tile {
+  background-color: var(--ink);
+  opacity: 0;
+  will-change: opacity;
+}
+
+.pixel-nav-tile.is-solid {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #pixel-nav-overlay {
+    display: none !important;
+  }
+}

@@ -452,15 +452,20 @@
           <p class="text-[11px] font-bold tracking-widest uppercase" data-i18n="paletteLabel">
             THEME
           </p>
-          <div class="grid w-full grid-cols-2 gap-2 text-xs sm:w-auto sm:min-w-[260px]" role="group"
-            aria-label="Switch color theme between Mono and Color" data-i18n-aria="paletteAria">
+          <div class="grid w-full grid-cols-3 gap-2 text-xs sm:w-auto sm:min-w-[330px]" role="group"
+            aria-label="Switch color theme between Mono, Random, and Color" data-i18n-aria="paletteAria">
             <button type="button" id="palette-mono-btn" data-palette-btn="mono" aria-pressed="true"
-              class="btn-1bit w-full rounded-sm px-4 py-2.5 text-xs font-bold tracking-wider uppercase sm:py-2"
+              class="btn-1bit w-full rounded-sm px-2.5 py-2.5 text-xs font-bold tracking-wider uppercase sm:px-3.5 sm:py-2"
               data-i18n="paletteMono">
               MONO
             </button>
+            <button type="button" id="palette-random-btn" data-palette-btn="random" aria-pressed="false"
+              class="btn-1bit w-full rounded-sm px-2.5 py-2.5 text-xs font-bold tracking-wider uppercase sm:px-3.5 sm:py-2"
+              data-i18n="paletteRandom">
+              RANDOM
+            </button>
             <button type="button" id="palette-color-btn" data-palette-btn="color" aria-pressed="false"
-              class="btn-1bit w-full rounded-sm px-4 py-2.5 text-xs font-bold tracking-wider uppercase sm:py-2"
+              class="btn-1bit w-full rounded-sm px-2.5 py-2.5 text-xs font-bold tracking-wider uppercase sm:px-3.5 sm:py-2"
               data-i18n="paletteColor">
               COLOR
             </button>

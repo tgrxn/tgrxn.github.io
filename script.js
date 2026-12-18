@@ -389,13 +389,16 @@
     ],
     AUD: [
       {
-        src: '',
+        src: './Media/Audio_01.opus',
         year: '2026',
+        fullDate: '2026-12-19',
+        duration: '3:55',
+        waveform: [0.5, 0.5, 0.5, 0.33, 0.58, 0.92, 0.92, 0.92, 0.92, 0.92, 0.92, 0.92, 0.83, 0.83, 0.92, 0.92, 0.92, 0.92, 1.0, 0.92, 1.0, 1.0, 0.92, 0.58, 1.0, 0.92, 0.92, 1.0, 1.0, 1.0, 1.0, 1.0, 0.92, 0.83, 0.25, 0.25, 0.17, 0.17, 0.42, 0.83, 0.75, 0.83, 0.83, 0.83, 0.92, 0.83, 0.92, 0.92, 0.92, 0.92, 0.92, 0.92, 0.83, 0.92, 0.83, 0.92, 0.92, 0.92, 0.92, 0.92, 0.92, 0.92, 0.75, 0.67],
         label: { en: '[ ♪ TRACK SLOT ]', id: '[ ♪ SLOT TREK ]' },
-        title: { en: 'Untitled Tape 01', id: 'Kaset Tanpa Judul 01' },
+        title: { en: 'Music', id: 'Musik' },
         description: {
-          en: 'Drop in an audio track, voice note, or playlist embed.',
-          id: 'Masukkan trek audio, catatan suara, atau sematan daftar putar.',
+          en: 'Some Melodic Deep House Music',
+          id: 'Musik Melodic Deep House',
         },
         action: { en: 'OPEN FULLSCREEN', id: 'BUKA LAYAR PENUH' },
       },
@@ -2060,17 +2063,27 @@
   /* 7. MEDIA GRID */
   const mediaGrid = $('#media-grid');
 
-  function renderAudioBars() {
-    const heights = [30, 55, 80, 45, 95, 60, 75, 40, 85, 50, 65, 35];
-    return `
-      <div class="flex items-end justify-center gap-1" aria-hidden="true">
-        ${heights
-        .map(
-          (h) => `<span class="w-1.5 bg-[var(--accent)]" style="height:${Math.round(h * 0.42)}px"></span>`
-        )
-        .join('')}
-      </div>
-    `;
+  function renderAudioBars(waveform = null, count = 32, maxHeightPx = 56) {
+    const fallback = [30, 55, 80, 45, 95, 60, 75, 40, 85, 50, 65, 35];
+    const source = Array.isArray(waveform) && waveform.length > 0 ? waveform : fallback.map((v) => v / 100);
+    const bars = [];
+    for (let i = 0; i < count; i++) {
+      const idx = Math.floor((i / count) * source.length);
+      const val = Math.max(0.16, Math.min(1, Number(source[idx]) || 0.25));
+      const h = Math.max(6, Math.round(val * maxHeightPx));
+      bars.push(
+        `<span class="audio-preview-bar" style="height:${h}px"></span>`
+      );
+    }
+    return `<div class="audio-preview-waveform" aria-hidden="true">${bars.join('')}</div>`;
+  }
+
+  function formatAudioTime(seconds) {
+    if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+    const total = Math.floor(seconds);
+    const mins = Math.floor(total / 60);
+    const secs = String(total % 60).padStart(2, '0');
+    return `${mins}:${secs}`;
   }
 
   function renderMediaCardPreview(type, item) {
@@ -2109,10 +2122,13 @@
         `;
       }
       if (type === 'AUD') {
+        const durationBadge = item.duration
+          ? `<span class="audio-duration-badge border-1bit absolute right-2 bottom-2 bg-[var(--surface)] px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-[var(--heading)]">${item.duration}</span>`
+          : '';
         return `
-          <div class="relative flex aspect-[16/10] w-full flex-col items-center justify-center gap-3 overflow-hidden border-b border-[var(--border)] bg-[var(--recess)] p-4">
-            ${renderAudioBars()}
-            <span class="border-1bit bg-[var(--surface)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--accent-text)]">♪ AUDIO</span>
+          <div class="relative flex aspect-[16/10] w-full flex-col items-center justify-center overflow-hidden border-b border-[var(--border)] bg-[var(--recess)] px-4 py-5">
+            ${renderAudioBars(item.waveform, 32, 68)}
+            ${durationBadge}
           </div>
         `;
       }
@@ -2276,6 +2292,189 @@
   let galleryPanX = 0;
   let galleryPanY = 0;
   let cleanupGalleryListeners = null;
+  let cleanupAudioPlayerListeners = null;
+
+  function destroyAudioPlayerControls() {
+    if (typeof cleanupAudioPlayerListeners === 'function') {
+      cleanupAudioPlayerListeners();
+      cleanupAudioPlayerListeners = null;
+    }
+  }
+
+  function initCustomAudioPlayer(entry) {
+    destroyAudioPlayerControls();
+    const audio = mediaModalStage?.querySelector('#custom-audio-el');
+    const waveWrap = mediaModalStage?.querySelector('#audio-sc-waveform');
+    const barEls = waveWrap ? [...waveWrap.querySelectorAll('.audio-sc-bar')] : [];
+    const curTimeEl = mediaModalStage?.querySelector('#audio-current-time');
+    const durTimeEl = mediaModalStage?.querySelector('#audio-duration-time');
+    const playBtn = mediaModalStage?.querySelector('#audio-play-btn');
+    const playIcon = mediaModalStage?.querySelector('#audio-play-icon');
+    const backBtn = mediaModalStage?.querySelector('#audio-back-btn');
+    const fwdBtn = mediaModalStage?.querySelector('#audio-fwd-btn');
+    const repeatBtn = mediaModalStage?.querySelector('#audio-repeat-btn');
+
+    if (!audio || !waveWrap || !playBtn) return;
+
+    const fallbackDuration = (() => {
+      if (typeof entry.item.duration === 'string' && entry.item.duration.includes(':')) {
+        const [m, s] = entry.item.duration.split(':').map(Number);
+        if (Number.isFinite(m) && Number.isFinite(s)) return m * 60 + s;
+      }
+      return 0;
+    })();
+
+    const PLAY_SVG = `<svg width="20" height="20" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="2" y="1" width="2" height="10"/><rect x="4" y="2" width="2" height="8"/><rect x="6" y="3" width="2" height="6"/><rect x="8" y="4" width="2" height="4"/><rect x="10" y="5" width="1" height="2"/></svg>`;
+    const STOP_SVG = `<svg width="20" height="20" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="8" height="8"/></svg>`;
+
+    let isScrubbing = false;
+    let hoverIdx = -1;
+
+    function getEffectiveDuration() {
+      return Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : fallbackDuration;
+    }
+
+    function updateWaveColors() {
+      const dur = getEffectiveDuration();
+      const ratio = dur > 0 ? Math.max(0, Math.min(1, audio.currentTime / dur)) : 0;
+      const playedCount = Math.floor(ratio * barEls.length);
+      barEls.forEach((bar, i) => {
+        bar.classList.toggle('is-played', i < playedCount);
+        bar.classList.toggle('is-hovered', hoverIdx >= 0 && i <= hoverIdx && i >= playedCount);
+      });
+    }
+
+    function updateTimes() {
+      if (curTimeEl) curTimeEl.textContent = formatAudioTime(audio.currentTime);
+      const dur = getEffectiveDuration();
+      if (durTimeEl && dur > 0) durTimeEl.textContent = formatAudioTime(dur);
+      updateWaveColors();
+    }
+
+    function updatePlayState() {
+      const playing = !audio.paused && !audio.ended;
+      if (playIcon) playIcon.innerHTML = playing ? STOP_SVG : PLAY_SVG;
+      playBtn.setAttribute('aria-label', playing ? 'Stop audio' : 'Play audio');
+      playBtn.classList.toggle('is-playing', playing);
+    }
+
+    function seekFromClientX(clientX) {
+      const rect = waveWrap.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      const dur = getEffectiveDuration();
+      if (dur > 0) {
+        audio.currentTime = ratio * dur;
+        updateTimes();
+      }
+    }
+
+    const onPlayClick = () => {
+      if (audio.paused || audio.ended) {
+        audio.play().catch(() => {});
+      } else {
+        audio.pause();
+      }
+    };
+
+    const onBackClick = () => {
+      audio.currentTime = Math.max(0, audio.currentTime - 5);
+      updateTimes();
+    };
+
+    const onFwdClick = () => {
+      const dur = getEffectiveDuration();
+      audio.currentTime = dur > 0 ? Math.min(dur, audio.currentTime + 5) : audio.currentTime + 5;
+      updateTimes();
+    };
+
+    const onRepeatClick = () => {
+      audio.loop = !audio.loop;
+      repeatBtn?.setAttribute('aria-pressed', String(audio.loop));
+      repeatBtn?.classList.toggle('is-active', audio.loop);
+    };
+
+    const onWavePointerDown = (e) => {
+      isScrubbing = true;
+      waveWrap.setPointerCapture?.(e.pointerId);
+      seekFromClientX(e.clientX);
+    };
+
+    const onWavePointerMove = (e) => {
+      const rect = waveWrap.getBoundingClientRect();
+      if (rect.width > 0) {
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        hoverIdx = Math.min(barEls.length - 1, Math.floor(ratio * barEls.length));
+      }
+      if (isScrubbing) {
+        seekFromClientX(e.clientX);
+      } else {
+        updateWaveColors();
+      }
+    };
+
+    const onWavePointerUp = () => {
+      isScrubbing = false;
+    };
+
+    const onWavePointerLeave = () => {
+      hoverIdx = -1;
+      isScrubbing = false;
+      updateWaveColors();
+    };
+
+    const onKeyDown = (e) => {
+      if (!mediaModal || mediaModal.classList.contains('hidden')) return;
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        onPlayClick();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        onBackClick();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        onFwdClick();
+      }
+    };
+
+    playBtn.addEventListener('click', onPlayClick);
+    backBtn?.addEventListener('click', onBackClick);
+    fwdBtn?.addEventListener('click', onFwdClick);
+    repeatBtn?.addEventListener('click', onRepeatClick);
+    waveWrap.addEventListener('pointerdown', onWavePointerDown);
+    waveWrap.addEventListener('pointermove', onWavePointerMove);
+    waveWrap.addEventListener('pointerup', onWavePointerUp);
+    waveWrap.addEventListener('pointercancel', onWavePointerUp);
+    waveWrap.addEventListener('pointerleave', onWavePointerLeave);
+    audio.addEventListener('loadedmetadata', updateTimes);
+    audio.addEventListener('timeupdate', updateTimes);
+    audio.addEventListener('play', updatePlayState);
+    audio.addEventListener('pause', updatePlayState);
+    audio.addEventListener('ended', updatePlayState);
+    document.addEventListener('keydown', onKeyDown);
+
+    updateTimes();
+    updatePlayState();
+
+    cleanupAudioPlayerListeners = () => {
+      playBtn.removeEventListener('click', onPlayClick);
+      backBtn?.removeEventListener('click', onBackClick);
+      fwdBtn?.removeEventListener('click', onFwdClick);
+      repeatBtn?.removeEventListener('click', onRepeatClick);
+      waveWrap.removeEventListener('pointerdown', onWavePointerDown);
+      waveWrap.removeEventListener('pointermove', onWavePointerMove);
+      waveWrap.removeEventListener('pointerup', onWavePointerUp);
+      waveWrap.removeEventListener('pointercancel', onWavePointerUp);
+      waveWrap.removeEventListener('pointerleave', onWavePointerLeave);
+      audio.removeEventListener('loadedmetadata', updateTimes);
+      audio.removeEventListener('timeupdate', updateTimes);
+      audio.removeEventListener('play', updatePlayState);
+      audio.removeEventListener('pause', updatePlayState);
+      audio.removeEventListener('ended', updatePlayState);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }
 
   function syncFullscreenBtn() {
     if (!mediaModalFsBtn) return;
@@ -2284,6 +2483,7 @@
   }
 
   function destroyGalleryControls() {
+    destroyAudioPlayerControls();
     if (typeof cleanupGalleryListeners === 'function') {
       cleanupGalleryListeners();
       cleanupGalleryListeners = null;
@@ -2511,15 +2711,117 @@
           const posterAttr = item.poster ? ` poster="${item.poster}"` : '';
           mediaModalStage.innerHTML = `<video src="${item.src}"${posterAttr} controls autoplay playsinline class="border-1bit max-h-full max-w-full bg-black"></video>`;
         } else if (type === 'AUD') {
+          const waveData = Array.isArray(item.waveform) && item.waveform.length > 0
+            ? item.waveform
+            : [0.4, 0.7, 0.9, 0.6, 0.85, 0.95, 0.5, 0.8];
+          const barsHtml = waveData
+            .map((v) => {
+              const pct = Math.max(16, Math.min(100, Math.round(v * 100)));
+              return `<span class="audio-sc-bar" style="height:${pct}%"></span>`;
+            })
+            .join('');
+          const initDur = item.duration || '0:00';
           mediaModalStage.innerHTML = `
-            <div class="border-1bit shadow-1bit w-full max-w-lg rounded-sm bg-[var(--surface)] p-6 text-center">
-              <div class="mb-4 flex justify-center">${renderAudioBars()}</div>
-              <p class="text-[11px] font-bold tracking-widest uppercase text-[var(--accent-text)]">${code} · ${category}</p>
-              <h4 class="font-title mt-1 text-lg font-bold tracking-tight">${title}</h4>
-              <p class="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">${desc}</p>
-              <audio src="${item.src}" controls autoplay class="mt-5 w-full"></audio>
+            <div class="audio-player-card border-1bit shadow-1bit-dither w-full max-w-2xl rounded-sm bg-[var(--surface)] p-5 sm:p-7">
+              <audio id="custom-audio-el" src="${item.src}" preload="metadata"></audio>
+
+              <div class="mb-5 flex items-start justify-between gap-4 border-b border-[var(--border)] pb-3">
+                <div class="min-w-0">
+                  <p class="text-[10px] font-bold tracking-widest uppercase text-[var(--accent-text)]">${code} · ${category}</p>
+                  <h4 class="font-title mt-1 truncate text-lg font-bold tracking-tight text-[var(--heading)] sm:text-xl">${title}</h4>
+                  <p class="mt-1 text-xs leading-relaxed text-[var(--muted)]">${desc}</p>
+                </div>
+                <span class="border-1bit shrink-0 bg-[var(--recess)] px-2 py-1 text-[10px] font-bold tracking-wider text-[var(--heading)]">${displayDate}</span>
+              </div>
+
+              <!-- SoundCloud-style Pixelated Waveform Seek Bar -->
+              <div class="border-1bit bg-[var(--recess)] p-3 sm:p-4">
+                <div id="audio-sc-waveform" class="audio-sc-waveform" role="slider" aria-label="Audio waveform seek bar" tabindex="0">
+                  ${barsHtml}
+                </div>
+                <div class="mt-2.5 flex items-center justify-between text-[11px] font-bold tracking-wider">
+                  <span id="audio-current-time" class="text-[var(--accent-text)]">0:00</span>
+                  <span id="audio-duration-time" class="text-[var(--muted)]">${initDur}</span>
+                </div>
+              </div>
+
+              <!-- Apple Music-style Pixelated Transport Controls + Repeat -->
+              <div class="mt-6 flex items-center justify-center gap-3 sm:gap-5">
+                <button
+                  id="audio-repeat-btn"
+                  type="button"
+                  aria-pressed="false"
+                  aria-label="Toggle repeat"
+                  title="Repeat"
+                  class="audio-transport-btn audio-repeat-btn border-1bit"
+                >
+                  <svg width="18" height="18" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+                    <rect x="2" y="2" width="7" height="1"/>
+                    <rect x="8" y="1" width="1" height="3"/>
+                    <rect x="9" y="2" width="1" height="1"/>
+                    <rect x="1" y="3" width="1" height="3"/>
+                    <rect x="10" y="6" width="1" height="3"/>
+                    <rect x="3" y="9" width="7" height="1"/>
+                    <rect x="3" y="8" width="1" height="3"/>
+                    <rect x="2" y="9" width="1" height="1"/>
+                  </svg>
+                </button>
+
+                <button
+                  id="audio-back-btn"
+                  type="button"
+                  aria-label="Rewind 5 seconds"
+                  title="-5s"
+                  class="audio-transport-btn border-1bit"
+                >
+                  <svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+                    <rect x="5" y="2" width="1" height="8"/>
+                    <rect x="4" y="3" width="1" height="6"/>
+                    <rect x="3" y="4" width="1" height="4"/>
+                    <rect x="2" y="5" width="1" height="2"/>
+                    <rect x="10" y="2" width="1" height="8"/>
+                    <rect x="9" y="3" width="1" height="6"/>
+                    <rect x="8" y="4" width="1" height="4"/>
+                    <rect x="7" y="5" width="1" height="2"/>
+                  </svg>
+                  <span class="text-[10px] font-bold">-5</span>
+                </button>
+
+                <button
+                  id="audio-play-btn"
+                  type="button"
+                  aria-label="Play audio"
+                  title="Play / Stop"
+                  class="audio-play-btn border-1bit shadow-1bit"
+                >
+                  <span id="audio-play-icon" class="flex items-center justify-center"></span>
+                </button>
+
+                <button
+                  id="audio-fwd-btn"
+                  type="button"
+                  aria-label="Forward 5 seconds"
+                  title="+5s"
+                  class="audio-transport-btn border-1bit"
+                >
+                  <span class="text-[10px] font-bold">+5</span>
+                  <svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+                    <rect x="1" y="2" width="1" height="8"/>
+                    <rect x="2" y="3" width="1" height="6"/>
+                    <rect x="3" y="4" width="1" height="4"/>
+                    <rect x="4" y="5" width="1" height="2"/>
+                    <rect x="6" y="2" width="1" height="8"/>
+                    <rect x="7" y="3" width="1" height="6"/>
+                    <rect x="8" y="4" width="1" height="4"/>
+                    <rect x="9" y="5" width="1" height="2"/>
+                  </svg>
+                </button>
+
+                <span class="h-10 w-10 shrink-0" aria-hidden="true"></span>
+              </div>
             </div>
           `;
+          initCustomAudioPlayer(entry);
         }
       }
     } else {

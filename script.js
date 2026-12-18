@@ -80,6 +80,10 @@
       sec04Title: 'CONTACT',
       contactInstagramLabel: 'Instagram',
       contactInstagramAria: 'Instagram @tgrxn (opens in new tab)',
+      contactEmailLabel: 'Email',
+      contactEmailAria: 'Copy email tgrxn@outlook.com to clipboard',
+      contactEmailCopied: 'COPIED ✓',
+      contactEmailToast: 'COPIED TO CLIPBOARD ✓',
       footerCopy: '© 2026 TEGAR',
       backToTop: '↑ BACK TO TOP',
       themeDark: '◓ DARK',
@@ -163,6 +167,10 @@
       sec04Title: 'KONTAK',
       contactInstagramLabel: 'Instagram',
       contactInstagramAria: 'Instagram @tgrxn (buka di tab baru)',
+      contactEmailLabel: 'Email',
+      contactEmailAria: 'Salin email tgrxn@outlook.com ke papan klip',
+      contactEmailCopied: 'DISALIN ✓',
+      contactEmailToast: 'DISALIN KE PAPAN KLIP ✓',
       footerCopy: '© 2026 TEGAR',
       backToTop: '↑ KEMBALI KE ATAS',
       themeDark: '◓ GELAP',
@@ -1234,6 +1242,61 @@
   pagesNavBar?.addEventListener('click', (e) => {
     const tab = e.target.closest('.pages-tab[data-page-target]');
     if (tab) setActivePage(tab.dataset.pageTarget, true);
+  });
+
+  /* 10C. COPY EMAIL TO CLIPBOARD */
+  const copyEmailBtn = $('#copy-email-btn');
+  const copyEmailStatus = $('#copy-email-status');
+  const copyToast = $('#copy-toast');
+  const copyToastText = $('#copy-toast-text');
+  let copyEmailTimer = null;
+  let copyToastTimer = null;
+
+  function showCopyToast(message) {
+    if (!copyToast || !copyToastText) return;
+    copyToastText.textContent = message;
+    copyToast.classList.add('is-visible');
+
+    if (copyToastTimer) clearTimeout(copyToastTimer);
+    copyToastTimer = setTimeout(() => {
+      copyToast.classList.remove('is-visible');
+      copyToastTimer = null;
+    }, 2000);
+  }
+
+  async function copyTextToClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand('copy');
+    document.body.removeChild(textarea);
+  }
+
+  copyEmailBtn?.addEventListener('click', async () => {
+    const email = copyEmailBtn.dataset.copyEmail || 'tgrxn@outlook.com';
+    try {
+      await copyTextToClipboard(email);
+      if (copyEmailStatus) {
+        copyEmailStatus.textContent = t('contactEmailCopied');
+      }
+      showCopyToast(t('contactEmailToast'));
+
+      if (copyEmailTimer) clearTimeout(copyEmailTimer);
+      copyEmailTimer = setTimeout(() => {
+        if (copyEmailStatus) copyEmailStatus.textContent = email;
+        copyEmailTimer = null;
+      }, 1800);
+    } catch (err) {
+      window.location.href = `mailto:${email}`;
+    }
   });
 
   /* 11. INIT */

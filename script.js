@@ -41,7 +41,7 @@
       themeToggleAria: 'Toggle Light and Dark Mode',
       mobileMenuAria: 'Toggle Navigation Menu',
       heroSubtitle: 'PERSONAL WEBSITE',
-      heroBio: "Hi, feel free to stop by my little corner of the internet! You'll find various personal projects, ideas, stories, and random things worth documenting. There's no CV or professional profile here, because this place is more like a personal space to express myself, experiment, and share a bit about the things I enjoy. Feel free to look around & make yourself at home!",
+      heroBio: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
       statusLabel: 'STATUS : ONLINE',
       locationLabel: 'UTC+7 · INDONESIA',
       contentsHeading: 'CONTENTS',
@@ -130,7 +130,7 @@
       themeToggleAria: 'Ubah Mode Terang dan Gelap',
       mobileMenuAria: 'Buka/Tutup Menu Navigasi',
       heroSubtitle: 'SITUS WEB PRIBADI',
-      heroBio: 'Hai, silahkan mampir ke sudut kecil internet milik saya ini! Ada berbagai proyek pribadi, ide, cerita, dan hal-hal random yang menarik untuk didokumentasikan. Tidak ada penambahan CV atau profil profesional, karena tempat ini lebih seperti ruang pribadi untuk berekspresi, bereksperimen, dan berbagi sedikit tentang apa saja yang saya sukai. Silakan berkeliling & semoga betah!',
+      heroBio: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
       statusLabel: 'STATUS : DARING',
       locationLabel: 'UTC+7 (WIB) · INDONESIA',
       contentsHeading: 'DAFTAR ISI',
@@ -1361,7 +1361,7 @@
             }, order * 32);
           });
 
-          setTimeout(cleanup, 16 * 32 + 120);
+          setTimeout(cleanup, 16 * 32 + 340);
         }, 760);
       } else {
         setTimeout(cleanup, 1200);
@@ -1386,7 +1386,7 @@
           });
         });
       }
-      setTimeout(cleanup, 780);
+      setTimeout(cleanup, 820);
     }
   }
 

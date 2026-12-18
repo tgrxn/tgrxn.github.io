@@ -35,12 +35,12 @@
     (function () {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       try {
-        var key = 'tegar-1bit-visited';
-        var isFirst = !localStorage.getItem(key);
-        document.documentElement.dataset.introMode = isFirst ? 'first' : 'refresh';
-        if (isFirst) localStorage.setItem(key, '1');
+        var navEntries = performance.getEntriesByType && performance.getEntriesByType('navigation');
+        var navType = navEntries && navEntries.length ? navEntries[0].type : '';
+        var isReload = navType === 'reload' || (performance.navigation && performance.navigation.type === 1);
+        document.documentElement.dataset.introMode = isReload ? 'refresh' : 'first';
       } catch (e) {
-        document.documentElement.dataset.introMode = 'refresh';
+        document.documentElement.dataset.introMode = 'first';
       }
     })();
   </script>
@@ -56,7 +56,8 @@
     <div id="pixel-intro-grid"></div>
     <div id="pixel-intro-shutter"></div>
     <div id="pixel-intro-boot" class="border-1bit shadow-1bit rounded-sm bg-[var(--paper)] p-4 sm:p-5">
-      <div class="mb-2 flex items-center justify-between gap-4 border-b border-[var(--ink)] pb-1.5 text-[10px] font-bold tracking-widest uppercase">
+      <div
+        class="mb-2 flex items-center justify-between gap-4 border-b border-[var(--ink)] pb-1.5 text-[10px] font-bold tracking-widest uppercase">
         <span>TEGAR.ENV</span>
         <span id="pixel-intro-pct">0%</span>
       </div>
@@ -166,7 +167,10 @@
           </p>
           <h1 class="text-3xl font-bold tracking-tight sm:text-5xl">TEGAR</h1>
           <p class="hero-bio text-xs leading-relaxed sm:text-sm" data-i18n="heroBio">
-            Hello visitor, welcome, and thank you for taking the time to stop by my little corner of the internet! Here you will find various personal projects, ideas, stories, and random things worth documenting. There is no CV or professional profile here, because this place is more like a personal space to express myself, experiment, and share a little about whatever I enjoy. Feel free to look around &amp; enjoy your stay!
+            Hello visitor, welcome, and thank you for taking the time to stop by my little corner of the internet! Here
+            you will find various personal projects, ideas, stories, and random things worth documenting. There is no CV
+            or professional profile here, because this place is more like a personal space to express myself,
+            experiment, and share a little about whatever I enjoy. Feel free to look around &amp; enjoy your stay!
           </p>
         </div>
 

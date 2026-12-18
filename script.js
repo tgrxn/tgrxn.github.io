@@ -25,7 +25,7 @@
 
   const TRANSLATIONS = {
     en: {
-      pageTitle: 'TEGAR — 1-Bit Monochrome Index',
+      pageTitle: 'TEGAR',
       brand: 'TEGAR / WEBSITE',
       navPrimaryAria: 'Primary navigation',
       navMobileAria: 'Mobile navigation',
@@ -114,7 +114,7 @@
       viewPages: 'PAGES',
     },
     id: {
-      pageTitle: 'TEGAR — Indeks Monokrom 1-Bit',
+      pageTitle: 'TEGAR',
       brand: 'TEGAR / SITUS WEB',
       navPrimaryAria: 'Navigasi utama',
       navMobileAria: 'Navigasi seluler',
@@ -649,10 +649,10 @@
     return `
       <div class="flex items-end justify-center gap-1" aria-hidden="true">
         ${heights
-          .map(
-            (h) => `<span class="w-1.5 bg-[var(--ink)]" style="height:${Math.round(h * 0.42)}px"></span>`
-          )
-          .join('')}
+        .map(
+          (h) => `<span class="w-1.5 bg-[var(--ink)]" style="height:${Math.round(h * 0.42)}px"></span>`
+        )
+        .join('')}
       </div>
     `;
   }
@@ -937,7 +937,7 @@
 
     pauseActiveMediaPlayback();
     if (document.fullscreenElement) {
-      document.exitFullscreen?.().catch(() => {});
+      document.exitFullscreen?.().catch(() => { });
     }
 
     activeMediaKey = null;
@@ -966,9 +966,9 @@
   mediaModalFsBtn?.addEventListener('click', () => {
     try {
       if (!document.fullscreenElement) {
-        mediaModal?.requestFullscreen?.().catch(() => {});
+        mediaModal?.requestFullscreen?.().catch(() => { });
       } else {
-        document.exitFullscreen?.().catch(() => {});
+        document.exitFullscreen?.().catch(() => { });
       }
     } catch (err) {
       // Graceful fallback in restricted iframes
@@ -1243,7 +1243,7 @@
     applyViewMode('endless', true);
     try {
       localStorage.setItem('tegar-1bit-view-mode', 'endless');
-    } catch (err) {}
+    } catch (err) { }
   });
 
   modePagesBtn?.addEventListener('click', () => {
@@ -1253,7 +1253,7 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
     try {
       localStorage.setItem('tegar-1bit-view-mode', 'pages');
-    } catch (err) {}
+    } catch (err) { }
   });
 
   pagesNavBar?.addEventListener('click', (e) => {

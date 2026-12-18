@@ -41,7 +41,7 @@
       themeToggleAria: 'Toggle Light and Dark Mode',
       mobileMenuAria: 'Toggle Navigation Menu',
       heroSubtitle: 'PERSONAL WEBSITE',
-      heroBio: 'Hello visitor, welcome, and thank you for taking the time to stop by my little corner of the internet! Here you will find various personal projects, ideas, stories, and random things worth documenting. There is no CV or professional profile here, because this place is more like a personal space to express myself, experiment, and share a little about whatever I enjoy. Feel free to look around & enjoy your stay!',
+      heroBio: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
       statusLabel: 'STATUS : ONLINE',
       locationLabel: 'UTC+7 · INDONESIA',
       contentsHeading: 'CONTENTS',
@@ -130,7 +130,7 @@
       themeToggleAria: 'Ubah Mode Terang dan Gelap',
       mobileMenuAria: 'Buka/Tutup Menu Navigasi',
       heroSubtitle: 'SITUS WEB PRIBADI',
-      heroBio: 'Halo pengunjung selamat datang, terima kasih sudah meluangkan waktu buat mampir ke sudut kecil internet milik saya ini! Ada berbagai proyek pribadi, ide, cerita, dan hal-hal random yang menarik untuk didokumentasikan. Tidak ada penambahan CV atau profil profesional, karena tempat ini lebih seperti ruang pribadi untuk berekspresi, bereksperimen, dan berbagi sedikit tentang apa saja yang saya sukai. Silakan berkeliling & semoga betah!',
+      heroBio: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
       statusLabel: 'STATUS : DARING',
       locationLabel: 'UTC+7 (WIB) · INDONESIA',
       contentsHeading: 'DAFTAR ISI',
@@ -565,7 +565,7 @@
           <article
             data-project-id="${proj.id}"
             style="animation-delay: ${delay}ms"
-            class="is-entering border-1bit shadow-1bit-dither group flex cursor-pointer flex-col rounded-sm bg-[var(--paper)]"
+            class="is-entering border-1bit shadow-1bit-dither group flex cursor-pointer flex-col rounded-sm bg-[var(--paper)] hover:-translate-y-0.5"
           >
             <div class="flex items-center justify-between border-b border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold">
               <span>${proj.code} · ${catLabels[proj.category] || proj.category}</span>
@@ -710,7 +710,7 @@
         return `
           <article
             data-media-key="${key}"
-            class="border-1bit shadow-1bit-dither group flex cursor-pointer flex-col rounded-sm bg-[var(--paper)]"
+            class="border-1bit shadow-1bit-dither group flex cursor-pointer flex-col rounded-sm bg-[var(--paper)] transition-transform hover:-translate-y-0.5"
           >
             <div class="flex items-center justify-between border-b border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold">
               <span>${type} ${num} · ${category}</span>
@@ -790,12 +790,9 @@
     modal.classList.add('flex');
     document.body.style.overflow = 'hidden';
 
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        modal.classList.add('is-open');
-        modalCloseBtn?.focus({ preventScroll: true });
-      });
-    });
+    void modal.offsetWidth;
+    modal.classList.add('is-open');
+    modalCloseBtn?.focus({ preventScroll: true });
   }
 
   function closeProjectModal() {
@@ -821,7 +818,7 @@
     if (isReducedMotion()) {
       finishClose();
     } else {
-      projectModalCloseTimer = setTimeout(finishClose, 220);
+      projectModalCloseTimer = setTimeout(finishClose, 200);
     }
   }
 
@@ -920,12 +917,9 @@
     mediaModal.classList.add('flex');
     document.body.style.overflow = 'hidden';
 
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        mediaModal.classList.add('is-open');
-        mediaModalCloseBtn?.focus({ preventScroll: true });
-      });
-    });
+    void mediaModal.offsetWidth;
+    mediaModal.classList.add('is-open');
+    mediaModalCloseBtn?.focus({ preventScroll: true });
   }
 
   function closeMediaModal() {
@@ -957,7 +951,7 @@
     if (isReducedMotion()) {
       finishClose();
     } else {
-      mediaModalCloseTimer = setTimeout(finishClose, 220);
+      mediaModalCloseTimer = setTimeout(finishClose, 200);
     }
   }
 
@@ -1129,14 +1123,14 @@
       return;
     }
 
-    // Set radial wipe origin coordinates for CSS ::view-transition-new(root)
+    // Set pixel wipe origin coordinates for CSS ::view-transition-new(root)
     const rect = themeToggleBtn.getBoundingClientRect();
     const x = e.clientX || rect.left + rect.width / 2;
     const y = e.clientY || rect.top + rect.height / 2;
     document.documentElement.style.setProperty('--theme-wipe-x', `${x}px`);
     document.documentElement.style.setProperty('--theme-wipe-y', `${y}px`);
 
-    // Smooth button pop feedback
+    // Button pixel-pulse feedback
     themeToggleBtn.classList.remove('is-pixel-switching');
     void themeToggleBtn.offsetWidth;
     themeToggleBtn.classList.add('is-pixel-switching');
@@ -1147,15 +1141,15 @@
     // Fallback for browsers without View Transitions
     if (!document.startViewTransition) {
       document.documentElement.classList.add('theme-transitioning');
-      requestAnimationFrame(() => {
-        applyNextTheme();
-        setTimeout(() => {
-          document.documentElement.classList.remove('theme-transitioning');
-        }, 380);
-      });
+      void document.documentElement.offsetWidth;
+      applyNextTheme();
+      setTimeout(() => {
+        document.documentElement.classList.remove('theme-transitioning');
+      }, 420);
       return;
     }
 
+    // CSS handles the pixelated stepped wipe + dither mask dissolve
     document.startViewTransition(applyNextTheme);
   });
 
@@ -1314,7 +1308,7 @@
     }
   });
 
-  /* 10D. FIRST-VISIT vs. REFRESH SMOOTH INTRO ANIMATION */
+  /* 10D. FIRST-VISIT vs. REFRESH PIXEL INTRO ANIMATION */
   function initIntroAnimation() {
     const mode = document.documentElement.dataset.introMode;
     const overlay = $('#pixel-intro-overlay');
@@ -1330,7 +1324,7 @@
       const pctEl = $('#pixel-intro-pct');
       const barEl = $('#pixel-intro-bar');
 
-      // Build crisp 12x8 monochrome pixel-block grid ordered by Bayer threshold
+      // Build crisp 12x8 monochrome pixel-block grid ordered by Bayer-like threshold
       if (grid) {
         const cols = 12;
         const rows = 8;
@@ -1347,38 +1341,28 @@
         }
         grid.appendChild(frag);
 
-        // Smooth progress bar & percentage using requestAnimationFrame
-        const duration = 680;
-        const startTime = performance.now();
-        const tickProgress = (now) => {
-          const progress = Math.min(1, (now - startTime) / duration);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          const pct = Math.round(eased * 100);
-          if (pctEl) pctEl.textContent = `${pct}%`;
-          if (barEl) barEl.style.width = `${pct}%`;
-          if (progress < 1) {
-            requestAnimationFrame(tickProgress);
-          }
-        };
-        requestAnimationFrame(tickProgress);
+        // Step progress bar & percentage text
+        const steps = [0, 14, 29, 43, 57, 71, 86, 100];
+        steps.forEach((value, idx) => {
+          setTimeout(() => {
+            if (pctEl) pctEl.textContent = `${value}%`;
+            if (barEl) barEl.style.width = `${value}%`;
+          }, idx * 85);
+        });
 
-        // Dissolve tiles smoothly in Bayer 4x4 waves
+        // Dissolve tiles in Bayer 4x4 checkerboard waves
         setTimeout(() => {
           const boot = $('#pixel-intro-boot');
           if (boot) boot.classList.add('is-hidden');
 
           tiles.forEach(({ el, order }) => {
-            el.style.transitionDelay = `${order * 24}ms`;
-          });
-
-          requestAnimationFrame(() => {
-            tiles.forEach(({ el }) => {
+            setTimeout(() => {
               el.classList.add('is-cleared');
-            });
+            }, order * 32);
           });
 
-          setTimeout(cleanup, 16 * 24 + 340);
-        }, 720);
+          setTimeout(cleanup, 16 * 32 + 120);
+        }, 760);
       } else {
         setTimeout(cleanup, 1200);
       }
@@ -1392,7 +1376,7 @@
           bar.className = i % 2 === 0
             ? 'pixel-shutter-bar is-even'
             : 'pixel-shutter-bar is-odd';
-          bar.style.animationDelay = `${(i % 4) * 32}ms`;
+          bar.style.animationDelay = `${(i % 4) * 35}ms`;
           frag.appendChild(bar);
         }
         shutter.appendChild(frag);
@@ -1402,7 +1386,7 @@
           });
         });
       }
-      setTimeout(cleanup, 800);
+      setTimeout(cleanup, 780);
     }
   }
 

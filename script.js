@@ -25,7 +25,7 @@
 
   const TRANSLATIONS = {
     en: {
-      pageTitle: 'TEGAR — 1-Bit Monochrome Index',
+      pageTitle: 'TEGAR',
       brand: 'TEGAR / WEBSITE',
       navPrimaryAria: 'Primary navigation',
       navMobileAria: 'Mobile navigation',
@@ -112,7 +112,7 @@
       viewPages: 'PAGES',
     },
     id: {
-      pageTitle: 'TEGAR — Indeks Monokrom 1-Bit',
+      pageTitle: 'TEGAR',
       brand: 'TEGAR / SITUS WEB',
       navPrimaryAria: 'Navigasi utama',
       navMobileAria: 'Navigasi seluler',

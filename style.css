@@ -94,34 +94,34 @@
 
 /* ---------------------------------------------------------------
    COLOR THEME — DARK MODE (60-30-10)
-   Velvet Black / Orchid Plum / Warm Gold
+   Velvet Black / Royal Violet / Warm Gold
 --------------------------------------------------------------- */
 [data-theme="dark"][data-palette="color"] {
   /* 60% Dominant — Velvet Black */
-  --surface: #211B20;
+  --surface: #221A26;
   --paper: #111011;
-  --recess: #080708;
-  /* 30% Secondary — Orchid Plum */
-  --secondary-hover: #B86CA1;
-  --secondary: #9B4D84;
-  --secondary-dark: #6E325D;
-  --on-secondary: #111011;
+  --recess: #09070B;
+  /* 30% Secondary — Royal Violet / Rich Purple */
+  --secondary-hover: #8A4CBF;
+  --secondary: #692E94;
+  --secondary-dark: #471A6B;
+  --on-secondary: #F2E9D8;
   /* 10% Accent — Warm Gold */
-  --accent-hover: #F0CC7A;
-  --accent: #E2B75B;
-  --accent-dark: #B88E34;
-  --accent-text: #E2B75B;
+  --accent-hover: #F2D070;
+  --accent: #D4A33B;
+  --accent-dark: #A17622;
+  --accent-text: #D4A33B;
   --on-accent: #111011;
   /* Text Contrast */
   --heading: #F2E9D8;
   --ink: #E6D8BE;
-  --muted: #A89C8A;
+  --muted: #9A8E9E;
   /* Borders, Shadows & Glass */
-  --border: #6E325D;
-  --shadow-color: #6E325D;
-  --dither-color: #9B4D84;
+  --border: #471A6B;
+  --shadow-color: #471A6B;
+  --dither-color: #692E94;
   --paper-glass: rgba(17, 16, 17, 0.78);
-  --paper-glass-strong: rgba(33, 27, 32, 0.92);
+  --paper-glass-strong: rgba(34, 26, 38, 0.92);
 }
 
 * {
@@ -193,21 +193,21 @@ body {
   background-size: 320px 320px;
 }
 
-/* Warm Gold & Orchid Plum Starfield in Color Dark Mode */
+/* Warm Gold & Royal Violet Starfield in Color Dark Mode */
 [data-theme="dark"][data-palette="color"] .starfield-bg {
   background-image:
-    radial-gradient(1px 1px at 24px 36px, rgba(240, 204, 122, 0.72), transparent),
-    radial-gradient(1px 1px at 142px 94px, rgba(184, 108, 161, 0.5), transparent),
-    radial-gradient(2px 2px at 218px 48px, rgba(226, 183, 91, 0.58), transparent),
+    radial-gradient(1px 1px at 24px 36px, rgba(242, 208, 112, 0.72), transparent),
+    radial-gradient(1px 1px at 142px 94px, rgba(138, 76, 191, 0.5), transparent),
+    radial-gradient(2px 2px at 218px 48px, rgba(212, 163, 59, 0.58), transparent),
     radial-gradient(1px 1px at 76px 168px, rgba(242, 233, 216, 0.58), transparent),
-    radial-gradient(1px 1px at 272px 186px, rgba(184, 108, 161, 0.45), transparent),
-    radial-gradient(2px 2px at 112px 248px, rgba(240, 204, 122, 0.48), transparent),
+    radial-gradient(1px 1px at 272px 186px, rgba(138, 76, 191, 0.45), transparent),
+    radial-gradient(2px 2px at 112px 248px, rgba(242, 208, 112, 0.48), transparent),
     radial-gradient(1px 1px at 188px 214px, rgba(242, 233, 216, 0.65), transparent),
-    radial-gradient(1px 1px at 42px 288px, rgba(155, 77, 132, 0.52), transparent),
-    radial-gradient(1px 1px at 254px 298px, rgba(226, 183, 91, 0.55), transparent),
-    radial-gradient(1px 1px at 164px 142px, rgba(184, 108, 161, 0.4), transparent),
+    radial-gradient(1px 1px at 42px 288px, rgba(105, 46, 148, 0.52), transparent),
+    radial-gradient(1px 1px at 254px 298px, rgba(212, 163, 59, 0.55), transparent),
+    radial-gradient(1px 1px at 164px 142px, rgba(138, 76, 191, 0.4), transparent),
     radial-gradient(1px 1px at 296px 118px, rgba(242, 233, 216, 0.52), transparent),
-    radial-gradient(2px 2px at 18px 112px, rgba(240, 204, 122, 0.4), transparent);
+    radial-gradient(2px 2px at 18px 112px, rgba(242, 208, 112, 0.4), transparent);
 }
 
 [data-theme="dark"] .starfield-bg {

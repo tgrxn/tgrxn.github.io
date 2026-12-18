@@ -118,6 +118,8 @@
       cityCanvasAria: 'Idle 1-bit animated city skyline with a plane flying past',
       cityFooter: 'CITY PARALLAX · 1-BIT',
       citySpeed: 'CRUISE: CONST',
+      audioLyricsToggleAria: 'Toggle lyrics',
+      audioNoLyrics: 'No lyrics',
     },
     id: {
       pageTitle: 'TEGAR',
@@ -217,6 +219,8 @@
       cityCanvasAria: 'Animasi 1-bit kota bergerak dengan pesawat melintas',
       cityFooter: 'KOTA PARALAKS · 1-BIT',
       citySpeed: 'KECEPATAN: KONSTAN',
+      audioLyricsToggleAria: 'Tampilkan atau sembunyikan lirik',
+      audioNoLyrics: 'Tidak ada lirik',
     },
   };
 
@@ -392,7 +396,9 @@
         src: './Media/Audio_01.opus',
         year: '2026',
         fullDate: '2026-12-19',
-        duration: '3:55',
+        duration: '3:54',
+        lrc: '',
+        lrcSrc: '',
         waveform: [0.5, 0.5, 0.5, 0.33, 0.58, 0.92, 0.92, 0.92, 0.92, 0.92, 0.92, 0.92, 0.83, 0.83, 0.92, 0.92, 0.92, 0.92, 1.0, 0.92, 1.0, 1.0, 0.92, 0.58, 1.0, 0.92, 0.92, 1.0, 1.0, 1.0, 1.0, 1.0, 0.92, 0.83, 0.25, 0.25, 0.17, 0.17, 0.42, 0.83, 0.75, 0.83, 0.83, 0.83, 0.92, 0.83, 0.92, 0.92, 0.92, 0.92, 0.92, 0.92, 0.83, 0.92, 0.83, 0.92, 0.92, 0.92, 0.92, 0.92, 0.92, 0.92, 0.75, 0.67],
         label: { en: '[ ♪ TRACK SLOT ]', id: '[ ♪ SLOT TREK ]' },
         title: { en: 'Music', id: 'Musik' },
@@ -2086,6 +2092,33 @@
     return `${mins}:${secs}`;
   }
 
+  function parseLRC(raw) {
+    if (typeof raw !== 'string' || raw.trim() === '') return [];
+    const lines = raw.split(/\r?\n/);
+    const entries = [];
+    const timeRegex = /\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g;
+
+    for (const line of lines) {
+      let match;
+      const times = [];
+      timeRegex.lastIndex = 0;
+      while ((match = timeRegex.exec(line)) !== null) {
+        const mins = Number(match[1]);
+        const secs = Number(match[2]);
+        const fracRaw = match[3] ? match[3].padEnd(3, '0').slice(0, 3) : '0';
+        const ms = Number(fracRaw);
+        times.push(mins * 60 + secs + ms / 1000);
+      }
+      const text = line.replace(timeRegex, '').trim();
+      if (times.length > 0 && text) {
+        times.forEach((time) => entries.push({ time, text }));
+      }
+    }
+
+    entries.sort((a, b) => a.time - b.time);
+    return entries;
+  }
+
   function renderMediaCardPreview(type, item) {
     const previewSrc =
       typeof item.previewSrc === 'string' && item.previewSrc.trim() !== ''
@@ -2313,6 +2346,9 @@
     const backBtn = mediaModalStage?.querySelector('#audio-back-btn');
     const fwdBtn = mediaModalStage?.querySelector('#audio-fwd-btn');
     const repeatBtn = mediaModalStage?.querySelector('#audio-repeat-btn');
+    const lyricsBtn = mediaModalStage?.querySelector('#audio-lyrics-btn');
+    const lyricsWrap = mediaModalStage?.querySelector('#audio-lyrics-wrap');
+    const lyricsScroll = mediaModalStage?.querySelector('#audio-lyrics-scroll');
 
     if (!audio || !waveWrap || !playBtn) return;
 
@@ -2329,6 +2365,71 @@
 
     let isScrubbing = false;
     let hoverIdx = -1;
+    let lyricsOpen = false;
+    let lrcLines = [];
+    let lrcLineEls = [];
+    let activeLrcIdx = -1;
+
+    function renderLyricsContent() {
+      if (!lyricsScroll) return;
+      if (!lrcLines.length) {
+        lrcLineEls = [];
+        lyricsScroll.innerHTML = `<div class="audio-no-lyrics">${t('audioNoLyrics')}</div>`;
+        return;
+      }
+      lyricsScroll.innerHTML = lrcLines
+        .map(
+          (line, idx) =>
+            `<button type="button" class="audio-lyric-line" data-lrc-idx="${idx}" data-lrc-time="${line.time}">${line.text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</button>`
+        )
+        .join('');
+      lrcLineEls = [...lyricsScroll.querySelectorAll('.audio-lyric-line')];
+      activeLrcIdx = -1;
+      syncActiveLyric();
+    }
+
+    function syncActiveLyric() {
+      if (!lrcLines.length || !lrcLineEls.length) return;
+      const cur = audio.currentTime;
+      let nextIdx = -1;
+      for (let i = 0; i < lrcLines.length; i++) {
+        if (cur >= lrcLines[i].time) {
+          nextIdx = i;
+        } else {
+          break;
+        }
+      }
+      if (nextIdx === activeLrcIdx) return;
+      activeLrcIdx = nextIdx;
+      lrcLineEls.forEach((el, i) => {
+        el.classList.toggle('is-active', i === nextIdx);
+        el.classList.toggle('is-past', nextIdx >= 0 && i < nextIdx);
+      });
+      if (lyricsOpen && nextIdx >= 0 && lrcLineEls[nextIdx] && lyricsScroll) {
+        const activeEl = lrcLineEls[nextIdx];
+        const targetTop = activeEl.offsetTop - (lyricsScroll.clientHeight / 2) + (activeEl.offsetHeight / 2);
+        lyricsScroll.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
+      }
+    }
+
+    if (typeof entry.item.lrc === 'string' && entry.item.lrc.trim() !== '') {
+      lrcLines = parseLRC(entry.item.lrc);
+      renderLyricsContent();
+    } else if (typeof entry.item.lrcSrc === 'string' && entry.item.lrcSrc.trim() !== '') {
+      renderLyricsContent();
+      fetch(entry.item.lrcSrc)
+        .then((res) => (res.ok ? res.text() : ''))
+        .then((text) => {
+          lrcLines = parseLRC(text);
+          renderLyricsContent();
+        })
+        .catch(() => {
+          lrcLines = [];
+          renderLyricsContent();
+        });
+    } else {
+      renderLyricsContent();
+    }
 
     function getEffectiveDuration() {
       return Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : fallbackDuration;
@@ -2349,6 +2450,7 @@
       const dur = getEffectiveDuration();
       if (durTimeEl && dur > 0) durTimeEl.textContent = formatAudioTime(dur);
       updateWaveColors();
+      syncActiveLyric();
     }
 
     function updatePlayState() {
@@ -2392,6 +2494,27 @@
       audio.loop = !audio.loop;
       repeatBtn?.setAttribute('aria-pressed', String(audio.loop));
       repeatBtn?.classList.toggle('is-active', audio.loop);
+    };
+
+    const onLyricsClick = () => {
+      lyricsOpen = !lyricsOpen;
+      lyricsBtn?.setAttribute('aria-pressed', String(lyricsOpen));
+      lyricsBtn?.classList.toggle('is-active', lyricsOpen);
+      lyricsWrap?.classList.toggle('is-open', lyricsOpen);
+      lyricsWrap?.setAttribute('aria-hidden', String(!lyricsOpen));
+      if (lyricsOpen) {
+        syncActiveLyric();
+      }
+    };
+
+    const onLyricLineClick = (e) => {
+      const btn = e.target.closest('[data-lrc-time]');
+      if (!btn) return;
+      const targetTime = Number(btn.dataset.lrcTime);
+      if (Number.isFinite(targetTime)) {
+        audio.currentTime = Math.max(0, targetTime);
+        updateTimes();
+      }
     };
 
     const onWavePointerDown = (e) => {
@@ -2442,6 +2565,8 @@
     backBtn?.addEventListener('click', onBackClick);
     fwdBtn?.addEventListener('click', onFwdClick);
     repeatBtn?.addEventListener('click', onRepeatClick);
+    lyricsBtn?.addEventListener('click', onLyricsClick);
+    lyricsScroll?.addEventListener('click', onLyricLineClick);
     waveWrap.addEventListener('pointerdown', onWavePointerDown);
     waveWrap.addEventListener('pointermove', onWavePointerMove);
     waveWrap.addEventListener('pointerup', onWavePointerUp);
@@ -2462,6 +2587,8 @@
       backBtn?.removeEventListener('click', onBackClick);
       fwdBtn?.removeEventListener('click', onFwdClick);
       repeatBtn?.removeEventListener('click', onRepeatClick);
+      lyricsBtn?.removeEventListener('click', onLyricsClick);
+      lyricsScroll?.removeEventListener('click', onLyricLineClick);
       waveWrap.removeEventListener('pointerdown', onWavePointerDown);
       waveWrap.removeEventListener('pointermove', onWavePointerMove);
       waveWrap.removeEventListener('pointerup', onWavePointerUp);
@@ -2725,13 +2852,13 @@
             <div class="audio-player-card border-1bit shadow-1bit-dither w-full max-w-2xl rounded-sm bg-[var(--surface)] p-5 sm:p-7">
               <audio id="custom-audio-el" src="${item.src}" preload="metadata"></audio>
 
-              <div class="mb-5 flex items-start justify-between gap-4 border-b border-[var(--border)] pb-3">
-                <div class="min-w-0">
-                  <p class="text-[10px] font-bold tracking-widest uppercase text-[var(--accent-text)]">${code} · ${category}</p>
-                  <h4 class="font-title mt-1 truncate text-lg font-bold tracking-tight text-[var(--heading)] sm:text-xl">${title}</h4>
-                  <p class="mt-1 text-xs leading-relaxed text-[var(--muted)]">${desc}</p>
+              <!-- Collapsible Apple Music-style Pixelated Lyrics Box -->
+              <div id="audio-lyrics-wrap" class="audio-lyrics-wrap" aria-hidden="true">
+                <div class="audio-lyrics-inner">
+                  <div class="audio-lyrics-box border-1bit bg-[var(--recess)]">
+                    <div id="audio-lyrics-scroll" class="audio-lyrics-scroll"></div>
+                  </div>
                 </div>
-                <span class="border-1bit shrink-0 bg-[var(--recess)] px-2 py-1 text-[10px] font-bold tracking-wider text-[var(--heading)]">${displayDate}</span>
               </div>
 
               <!-- SoundCloud-style Pixelated Waveform Seek Bar -->
@@ -2817,7 +2944,23 @@
                   </svg>
                 </button>
 
-                <span class="h-10 w-10 shrink-0" aria-hidden="true"></span>
+                <button
+                  id="audio-lyrics-btn"
+                  type="button"
+                  aria-pressed="false"
+                  aria-label="${t('audioLyricsToggleAria')}"
+                  title="${t('audioLyricsToggleAria')}"
+                  class="audio-transport-btn audio-lyrics-btn border-1bit"
+                >
+                  <svg width="18" height="18" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+                    <rect x="1" y="2" width="10" height="1"/>
+                    <rect x="1" y="5" width="7" height="1"/>
+                    <rect x="1" y="8" width="5" height="1"/>
+                    <rect x="9" y="5" width="1" height="4"/>
+                    <rect x="10" y="5" width="2" height="1"/>
+                    <rect x="7" y="8" width="3" height="2"/>
+                  </svg>
+                </button>
               </div>
             </div>
           `;

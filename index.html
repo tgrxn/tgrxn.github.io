@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TEGAR</title>
+  <title>TEGAR — 1-Bit Monochrome Index</title>
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
 
   <!-- Tailwind CSS -->
@@ -53,7 +53,7 @@
           id="lang-toggle"
           type="button"
           class="btn-1bit rounded-sm px-3 py-2 text-xs font-semibold tracking-wider uppercase sm:px-2.5 sm:py-1.5"
-          aria-label="ID — Switch language to Indonesian"
+          aria-label="Toggle language (EN / ID)"
           data-i18n-aria="langToggleAria"
         >
           ID
@@ -63,6 +63,8 @@
           id="theme-toggle"
           type="button"
           class="btn-1bit rounded-sm px-3 py-2 text-xs font-semibold tracking-wider uppercase sm:px-2.5 sm:py-1.5"
+          aria-label="Toggle Light and Dark Mode"
+          data-i18n-aria="themeToggleAria"
         >
           ◓ DARK
         </button>
@@ -181,6 +183,7 @@
               id="portrait-mode-btn"
               type="button"
               class="btn-1bit shrink-0 rounded-sm px-2.5 py-1 text-[10px] font-bold uppercase sm:px-2 sm:py-0.5"
+              data-i18n-aria="portraitToggleAria"
             >
               VIEW: DITHER
             </button>
@@ -189,7 +192,6 @@
           <div id="portrait-stage" class="relative aspect-square w-full overflow-hidden bg-[var(--paper)]">
             <canvas
               id="hero-canvas"
-              role="img"
               class="pixel-art"
               aria-label="Interactive 1-bit Bayer dithered sphere"
               data-i18n-aria="heroCanvasAria"
@@ -293,6 +295,19 @@
           <span class="leader-dots"></span>
           <span class="font-contact-handle shrink-0">@tgrxn ↗</span>
         </a>
+
+        <button
+          id="copy-email-btn"
+          type="button"
+          data-copy-email="tgrxn@outlook.com"
+          aria-label="Copy email tgrxn@outlook.com to clipboard"
+          data-i18n-aria="contactEmailAria"
+          class="leader-row w-full cursor-pointer px-1 py-2.5 text-left hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:py-1.5"
+        >
+          <span class="shrink-0 font-bold" data-i18n="contactEmailLabel">Email</span>
+          <span class="leader-dots"></span>
+          <span id="copy-email-status" class="font-contact-handle shrink-0" aria-live="polite">tgrxn@outlook.com</span>
+        </button>
       </div>
     </section>
 
@@ -436,7 +451,7 @@
         id="media-modal-fullscreen-btn"
         type="button"
         class="border-1bit shrink-0 bg-[var(--paper)] px-2.5 py-1 text-[10px] font-bold leading-none uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:px-2 sm:py-0.5"
-        aria-label="[ ] FULL — Toggle native browser fullscreen"
+        aria-label="Toggle native browser fullscreen"
         data-i18n-aria="mediaFullscreenAria"
         data-i18n="mediaFullscreenEnter"
       >
@@ -470,6 +485,17 @@
         CLOSE
       </button>
     </div>
+  </div>
+
+  <!-- 1-BIT COPY TOAST -->
+  <div
+    id="copy-toast"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+    class="border-1bit shadow-1bit pointer-events-none fixed bottom-5 left-1/2 z-50 rounded-sm bg-[var(--paper)] px-3.5 py-2 text-[11px] font-bold tracking-wider uppercase sm:right-6 sm:bottom-6 sm:left-auto"
+  >
+    <span id="copy-toast-text">EMAIL COPIED</span>
   </div>
 
   <script src="./script.js"></script>

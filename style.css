@@ -9,6 +9,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-100.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: italic;
@@ -16,6 +17,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-100italic.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
@@ -23,6 +25,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-200.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: italic;
@@ -30,6 +33,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-200italic.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
@@ -37,6 +41,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-300.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: italic;
@@ -44,6 +49,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-300italic.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
@@ -51,6 +57,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-regular.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: italic;
@@ -58,6 +65,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-italic.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
@@ -65,6 +73,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-500.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: italic;
@@ -72,6 +81,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-500italic.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
@@ -79,6 +89,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-600.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: italic;
@@ -86,6 +97,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-600italic.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
@@ -93,6 +105,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-700.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: italic;
@@ -100,6 +113,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-700italic.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
@@ -107,6 +121,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-800.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: italic;
@@ -123,6 +138,7 @@
   font-display: swap;
   src: url('./fonts/space-mono-v17-latin-regular.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'Space Mono';
   font-style: italic;
@@ -130,6 +146,7 @@
   font-display: swap;
   src: url('./fonts/space-mono-v17-latin-italic.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'Space Mono';
   font-style: normal;
@@ -137,6 +154,7 @@
   font-display: swap;
   src: url('./fonts/space-mono-v17-latin-700.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'Space Mono';
   font-style: italic;
@@ -153,6 +171,7 @@
   font-display: swap;
   src: url('./fonts/roboto-mono-v31-latin-regular.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'Roboto Mono';
   font-style: normal;
@@ -160,6 +179,7 @@
   font-display: swap;
   src: url('./fonts/roboto-mono-v31-latin-500.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'Roboto Mono';
   font-style: normal;
@@ -167,6 +187,7 @@
   font-display: swap;
   src: url('./fonts/roboto-mono-v31-latin-600.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'Roboto Mono';
   font-style: normal;
@@ -1948,8 +1969,133 @@ html[data-intro-mode="refresh"] main {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .audio-lyrics-wrap,
   .audio-lyric-line {
     transition: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------
+   SECTION 03: PIXEL-THEMED 3D MODEL VIEWER (MDL)
+--------------------------------------------------------------- */
+.model-viewer-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: var(--recess);
+  background-image: radial-gradient(var(--dither-color) 0.75px, transparent 0.75px);
+  background-size: 8px 8px;
+}
+
+.pixel-model-viewer {
+  width: 100%;
+  height: 100%;
+  min-height: 360px;
+  display: block;
+  background-color: transparent;
+  --poster-color: transparent;
+  --progress-bar-color: var(--accent);
+  --progress-bar-height: 4px;
+}
+
+.model-hud-top {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  right: 1rem;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  pointer-events: none;
+}
+
+.model-toolbar {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 10;
+  display: inline-flex;
+  align-items: stretch;
+  background-color: var(--surface);
+  overflow: hidden;
+}
+
+.model-ctrl-btn {
+  min-width: 2.25rem;
+  height: 2rem;
+  padding: 0 0.65rem;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--ink);
+  background-color: var(--surface);
+  border-right: 1px solid var(--border);
+  cursor: pointer;
+  transition: background-color 0.16s steps(2, end), color 0.16s steps(2, end);
+}
+
+.model-ctrl-btn:last-child {
+  border-right: 0;
+}
+
+.model-ctrl-btn:hover {
+  background-color: var(--secondary-hover);
+  color: var(--on-secondary);
+}
+
+.model-ctrl-btn.is-active {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.model-ctrl-btn:focus-visible {
+  outline: 2px dotted var(--accent);
+  outline-offset: -2px;
+}
+
+.model-hint-badge {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 10;
+  height: 2rem;
+  padding: 0 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background-color: var(--surface);
+  pointer-events: none;
+}
+
+@media (max-width: 639px) {
+  .model-hud-top {
+    top: 0.75rem;
+    left: 0.75rem;
+    right: 0.75rem;
+  }
+
+  .model-toolbar {
+    left: 0.75rem;
+    bottom: 0.75rem;
+  }
+
+  .model-hint-badge {
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: none;
   }
 }

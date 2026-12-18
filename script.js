@@ -2077,7 +2077,7 @@
               alt="${title}"
               loading="lazy"
               draggable="false"
-              class="media-preview-img h-full w-full object-cover object-center"
+              class="media-preview-img h-full w-full object-contain object-center"
             />
             <span class="media-preview-tint" aria-hidden="true"></span>
             <span class="media-shield" aria-hidden="true"></span>

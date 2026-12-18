@@ -70,7 +70,7 @@
   </div>
 
   <!-- HEADER -->
-  <header class="sticky top-0 z-40 border-b border-[var(--ink)] bg-[var(--paper)]">
+  <header id="site-header" class="sticky top-0 z-40 border-b border-[var(--ink)]">
     <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
       <a href="#top" class="font-title text-xs font-bold tracking-widest uppercase hover:underline sm:text-sm"
         data-i18n="brand">
@@ -108,9 +108,10 @@
     </div>
 
     <nav id="mobile-nav" aria-label="Mobile" data-i18n-aria="navMobileAria"
-      class="border-t border-[var(--ink)] bg-[var(--paper)] px-4 text-xs uppercase md:hidden">
+      class="border-t border-[var(--ink)] px-4 text-xs uppercase md:hidden">
       <div class="mobile-nav-inner">
-        <div class="flex flex-col divide-y divide-dotted divide-[var(--ink)] py-2">
+        <!-- Endless Mode Links -->
+        <div id="mobile-endless-nav-list" class="flex flex-col divide-y divide-dotted divide-[var(--ink)] py-2">
           <a href="#anything" class="mobile-nav-link py-3 font-medium hover:underline" data-i18n="mobAnything">01 ·
             Anything</a>
           <a href="#notes" class="mobile-nav-link py-3 font-medium hover:underline" data-i18n="mobNotes">02 · Notes</a>
@@ -118,15 +119,38 @@
           <a href="#contact" class="mobile-nav-link py-3 font-medium hover:underline" data-i18n="mobContact">04 ·
             Contact</a>
         </div>
+
+        <!-- Pages Mode Links (shown when transformed into hamburger on mobile scroll) -->
+        <div id="mobile-pages-nav-list" class="hidden flex-col divide-y divide-dotted divide-[var(--ink)] py-2">
+          <button type="button" data-page-target="home" aria-current="page"
+            class="mobile-nav-link mobile-pages-tab py-3 text-left font-medium uppercase hover:underline"
+            data-i18n="pageHome">HOME</button>
+          <button type="button" data-page-target="anything"
+            class="mobile-nav-link mobile-pages-tab py-3 text-left font-medium uppercase hover:underline"
+            data-i18n="mobAnything">01 · Anything</button>
+          <button type="button" data-page-target="notes"
+            class="mobile-nav-link mobile-pages-tab py-3 text-left font-medium uppercase hover:underline"
+            data-i18n="mobNotes">02 · Notes</button>
+          <button type="button" data-page-target="media"
+            class="mobile-nav-link mobile-pages-tab py-3 text-left font-medium uppercase hover:underline"
+            data-i18n="mobMedia">03 · Media</button>
+          <button type="button" data-page-target="contact"
+            class="mobile-nav-link mobile-pages-tab py-3 text-left font-medium uppercase hover:underline"
+            data-i18n="mobContact">04 · Contact</button>
+        </div>
       </div>
     </nav>
   </header>
 
+  <!-- PIXELATED BLUR BACKDROP (for floating mobile menu) -->
+  <div id="mobile-nav-backdrop" aria-hidden="true"></div>
+
   <!-- PAGES MODE FLOATING TABLE NAVIGATION BAR (Same on Desktop & Mobile) -->
+  <div id="pages-nav-anchor" aria-hidden="true"></div>
   <nav id="pages-nav-bar" aria-label="Pages navigation" data-i18n-aria="pagesNavAria"
     class="relative z-30 mx-auto max-w-4xl px-4 pt-5 sm:px-6 sm:pt-6">
     <div
-      class="shadow-1bit-dither grid grid-cols-2 gap-px bg-[var(--ink)] p-px text-[11px] font-semibold uppercase sm:grid-cols-5">
+      class="pages-nav-inner shadow-1bit-dither grid grid-cols-2 gap-px bg-[var(--ink)] p-px text-[11px] font-semibold uppercase sm:grid-cols-5">
       <button type="button" data-page-target="home" aria-current="page" class="pages-tab px-2 py-2.5 text-center"
         data-i18n="pageHome">
         HOME

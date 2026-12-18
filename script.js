@@ -25,7 +25,7 @@
 
   const TRANSLATIONS = {
     en: {
-      pageTitle: 'TEGAR',
+      pageTitle: 'TEGAR — 1-Bit Monochrome Index',
       brand: 'TEGAR / WEBSITE',
       navPrimaryAria: 'Primary navigation',
       navMobileAria: 'Mobile navigation',
@@ -80,6 +80,8 @@
       sec04Title: 'CONTACT',
       contactInstagramLabel: 'Instagram',
       contactInstagramAria: 'Instagram @tgrxn (opens in new tab)',
+      contactGithubLabel: 'GitHub',
+      contactGithubAria: 'GitHub @tgrxn (opens in new tab)',
       contactEmailLabel: 'Email',
       contactEmailAria: 'Copy email tgrxn@outlook.com to clipboard',
       contactEmailCopied: 'COPIED ✓',
@@ -112,7 +114,7 @@
       viewPages: 'PAGES',
     },
     id: {
-      pageTitle: 'TEGAR',
+      pageTitle: 'TEGAR — Indeks Monokrom 1-Bit',
       brand: 'TEGAR / SITUS WEB',
       navPrimaryAria: 'Navigasi utama',
       navMobileAria: 'Navigasi seluler',
@@ -167,6 +169,8 @@
       sec04Title: 'KONTAK',
       contactInstagramLabel: 'Instagram',
       contactInstagramAria: 'Instagram @tgrxn (buka di tab baru)',
+      contactGithubLabel: 'GitHub',
+      contactGithubAria: 'GitHub @tgrxn (buka di tab baru)',
       contactEmailLabel: 'Email',
       contactEmailAria: 'Salin email tgrxn@outlook.com ke papan klip',
       contactEmailCopied: 'DISALIN ✓',

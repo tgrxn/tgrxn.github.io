@@ -1000,8 +1000,8 @@
   const THEME_ICONS = {
     // Sun (Solid, 24×24) — shown in dark mode to switch back to light
     sun: `<svg class="pixel-icon h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M11 2h2v3h-2V2zm0 17h2v3h-2v-3zM2 11h3v2H2v-2zm17 0h3v2h-3v-2zM5 5h2v2H5V5zm12 0h2v2h-2V5zM5 17h2v2H5v-2zm12 0h2v2h-2v-2zM8 7h8v1h1v8h-1v1H8v-1H7V8h1V7z"/></svg>`,
-    // Moon (Solid, 24×24) — shown in light mode to switch to dark
-    moon: `<svg class="pixel-icon h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M6 2h6v2h-2v2H8v2H6v4h2v2h2v2h2v2h4v-2h2v-2h2v4h-2v2h-2v2H8v-2H6v-2H4v-2H2V8h2V6h2V4h2V2h-2z"/></svg>`,
+    // Moon (8×8 pixel icon) — styled via .icon-moon in style.css
+    moon: `<span class="icon-moon shrink-0" aria-hidden="true"></span>`,
   };
 
   function updateThemeToggleButton() {

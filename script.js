@@ -46,7 +46,7 @@
       tocNotes: '02. Notes',
       tocNotesMeta: 'INDEX',
       tocMedia: '03. Media',
-      tocMediaMeta: '03 TYPES',
+      tocMediaMeta: '04 TYPES',
       tocContact: '04. Contact',
       tocContactMeta: 'DIRECT',
       portraitHeader: 'LOG 00 · TEGAR.ENV',
@@ -120,6 +120,13 @@
       citySpeed: 'CRUISE: CONST',
       audioLyricsToggleAria: 'Toggle lyrics',
       audioNoLyrics: 'No lyrics',
+      modelViewOnly: 'VIEW ONLY',
+      modelLoading: 'LOADING 3D…',
+      modelReady: 'READY · ORBIT',
+      modelError: 'FAILED TO LOAD 3D',
+      modelHint: 'DRAG · SCROLL',
+      modelAutoRotate: 'AUTO',
+      modelReset: 'RESET',
     },
     id: {
       pageTitle: 'TEGAR',
@@ -147,7 +154,7 @@
       tocNotes: '02. Catatan',
       tocNotesMeta: 'INDEKS',
       tocMedia: '03. Media',
-      tocMediaMeta: '03 TIPE',
+      tocMediaMeta: '04 TIPE',
       tocContact: '04. Kontak',
       tocContactMeta: 'LANGSUNG',
       portraitHeader: 'LOG 00 · TEGAR.ENV',
@@ -221,6 +228,13 @@
       citySpeed: 'KECEPATAN: KONSTAN',
       audioLyricsToggleAria: 'Tampilkan atau sembunyikan lirik',
       audioNoLyrics: 'Tidak ada lirik',
+      modelViewOnly: 'LIHAT SAJA',
+      modelLoading: 'MEMUAT 3D…',
+      modelReady: 'SIAP · PUTAR',
+      modelError: 'GAGAL MEMUAT 3D',
+      modelHint: 'GESER · GULIR',
+      modelAutoRotate: 'AUTO',
+      modelReset: 'RESET',
     },
   };
 
@@ -230,8 +244,8 @@
   };
 
   const MEDIA_LABELS = {
-    en: { IMG: 'PHOTO', VID: 'VIDEO', AUD: 'AUDIO' },
-    id: { IMG: 'FOTO', VID: 'VIDEO', AUD: 'AUDIO' },
+    en: { IMG: 'PHOTO', VID: 'VIDEO', AUD: 'AUDIO', MDL: 'MODEL' },
+    id: { IMG: 'FOTO', VID: 'VIDEO', AUD: 'AUDIO', MDL: 'MODEL' },
   };
 
   const t = (key) => TRANSLATIONS[currentLang]?.[key] ?? TRANSLATIONS.en[key] ?? key;
@@ -405,6 +419,21 @@
         description: {
           en: 'Some Melodic Deep House Music',
           id: 'Musik Melodic Deep House',
+        },
+        action: { en: 'OPEN FULLSCREEN', id: 'BUKA LAYAR PENUH' },
+      },
+    ],
+    MDL: [
+      {
+        src: './Media/Model_01.glb',
+        previewSrc: './Media/Model_01.webp',
+        year: '2026',
+        fullDate: '2026-12-19',
+        label: { en: '[ ◆ 3D MODEL ]', id: '[ ◆ MODEL 3D ]' },
+        title: { en: 'Spaceship', id: 'Spaceship' },
+        description: {
+          en: '3d model of spaceship',
+          id: '3d model of spaceship',
         },
         action: { en: 'OPEN FULLSCREEN', id: 'BUKA LAYAR PENUH' },
       },
@@ -2165,6 +2194,24 @@
           </div>
         `;
       }
+      if (type === 'MDL') {
+        return `
+          <div class="dither-50 media-preview-blend media-protected relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden border-b border-[var(--border)] bg-[var(--recess)]">
+            <div class="media-preview-frame relative flex h-full max-w-full items-center justify-center bg-[var(--recess)]">
+              <img
+                src="${previewSrc}"
+                alt="${title}"
+                loading="lazy"
+                draggable="false"
+                class="media-preview-img block h-full w-auto max-w-full object-contain"
+              />
+              <span class="media-preview-tint" aria-hidden="true"></span>
+            </div>
+            <span class="border-1bit absolute right-2 bottom-2 bg-[var(--surface)] px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-[var(--heading)]">3D</span>
+            <span class="media-shield" aria-hidden="true"></span>
+          </div>
+        `;
+      }
     }
 
     return `
@@ -2603,6 +2650,95 @@
     };
   }
 
+  let cleanupModelViewerListeners = null;
+
+  function destroyModelViewerControls() {
+    if (typeof cleanupModelViewerListeners === 'function') {
+      cleanupModelViewerListeners();
+      cleanupModelViewerListeners = null;
+    }
+  }
+
+  function initModelViewerControls() {
+    destroyModelViewerControls();
+    const wrap = mediaModalStage?.querySelector('#model-viewer-wrap');
+    const mv = mediaModalStage?.querySelector('#custom-model-viewer');
+    const statusEl = mediaModalStage?.querySelector('#model-status-badge');
+    const resetBtn = mediaModalStage?.querySelector('#model-reset-btn');
+    const rotateBtn = mediaModalStage?.querySelector('#model-rotate-btn');
+    const zoomInBtn = mediaModalStage?.querySelector('#model-zoom-in-btn');
+    const zoomOutBtn = mediaModalStage?.querySelector('#model-zoom-out-btn');
+
+    if (!wrap || !mv) return;
+
+    let isAutoRotating = true;
+    let currentFov = 45;
+
+    const setStatus = (key) => {
+      if (statusEl) statusEl.textContent = t(key);
+    };
+
+    const onLoad = () => setStatus('modelReady');
+    const onError = () => setStatus('modelError');
+
+    const onReset = () => {
+      mv.cameraOrbit = '0deg 75deg auto';
+      mv.cameraTarget = 'auto auto auto';
+      currentFov = 45;
+      mv.fieldOfView = `${currentFov}deg`;
+      mv.resetTurntableRotation?.();
+    };
+
+    const onToggleRotate = () => {
+      isAutoRotating = !isAutoRotating;
+      if (isAutoRotating) {
+        mv.setAttribute('auto-rotate', '');
+      } else {
+        mv.removeAttribute('auto-rotate');
+      }
+      rotateBtn?.setAttribute('aria-pressed', String(isAutoRotating));
+      rotateBtn?.classList.toggle('is-active', isAutoRotating);
+    };
+
+    const onZoomIn = () => {
+      currentFov = Math.max(15, currentFov - 6);
+      mv.fieldOfView = `${currentFov}deg`;
+    };
+
+    const onZoomOut = () => {
+      currentFov = Math.min(75, currentFov + 6);
+      mv.fieldOfView = `${currentFov}deg`;
+    };
+
+    const blockAction = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      return false;
+    };
+
+    mv.addEventListener('load', onLoad);
+    mv.addEventListener('error', onError);
+    resetBtn?.addEventListener('click', onReset);
+    rotateBtn?.addEventListener('click', onToggleRotate);
+    zoomInBtn?.addEventListener('click', onZoomIn);
+    zoomOutBtn?.addEventListener('click', onZoomOut);
+    wrap.addEventListener('contextmenu', blockAction);
+    wrap.addEventListener('dragstart', blockAction);
+    wrap.addEventListener('copy', blockAction);
+
+    cleanupModelViewerListeners = () => {
+      mv.removeEventListener('load', onLoad);
+      mv.removeEventListener('error', onError);
+      resetBtn?.removeEventListener('click', onReset);
+      rotateBtn?.removeEventListener('click', onToggleRotate);
+      zoomInBtn?.removeEventListener('click', onZoomIn);
+      zoomOutBtn?.removeEventListener('click', onZoomOut);
+      wrap.removeEventListener('contextmenu', blockAction);
+      wrap.removeEventListener('dragstart', blockAction);
+      wrap.removeEventListener('copy', blockAction);
+    };
+  }
+
   function syncFullscreenBtn() {
     if (!mediaModalFsBtn) return;
     const isNativeFs = Boolean(document.fullscreenElement);
@@ -2611,6 +2747,7 @@
 
   function destroyGalleryControls() {
     destroyAudioPlayerControls();
+    destroyModelViewerControls();
     if (typeof cleanupGalleryListeners === 'function') {
       cleanupGalleryListeners();
       cleanupGalleryListeners = null;
@@ -2965,6 +3102,48 @@
             </div>
           `;
           initCustomAudioPlayer(entry);
+        } else if (type === 'MDL') {
+          mediaModalStage.classList.add('gallery-stage-mode');
+          const posterAttr = item.previewSrc ? ` poster="${item.previewSrc}"` : '';
+          mediaModalStage.innerHTML = `
+            <div id="model-viewer-wrap" class="model-viewer-wrap media-protected">
+              <model-viewer
+                id="custom-model-viewer"
+                src="${item.src}"${posterAttr}
+                alt="${title}"
+                camera-controls
+                auto-rotate
+                touch-action="pan-y"
+                shadow-intensity="1"
+                exposure="1"
+                field-of-view="45deg"
+                interaction-prompt="none"
+                loading="eager"
+                class="pixel-model-viewer"
+              ></model-viewer>
+
+              <div class="model-hud-top">
+                <span class="border-1bit bg-[var(--surface)] px-2 py-1 text-[10px] font-bold tracking-wider uppercase text-[var(--heading)]">
+                  ${t('modelViewOnly')}
+                </span>
+                <span id="model-status-badge" class="border-1bit bg-[var(--surface)] px-2 py-1 text-[10px] font-bold tracking-wider uppercase text-[var(--accent-text)]">
+                  ${t('modelLoading')}
+                </span>
+              </div>
+
+              <div class="model-toolbar border-1bit shadow-1bit" role="group" aria-label="3D model viewer controls">
+                <button id="model-zoom-out-btn" type="button" class="model-ctrl-btn" aria-label="Zoom out">−</button>
+                <button id="model-zoom-in-btn" type="button" class="model-ctrl-btn" aria-label="Zoom in">+</button>
+                <button id="model-rotate-btn" type="button" aria-pressed="true" class="model-ctrl-btn is-active">${t('modelAutoRotate')}</button>
+                <button id="model-reset-btn" type="button" class="model-ctrl-btn">${t('modelReset')}</button>
+              </div>
+
+              <div class="model-hint-badge border-1bit">
+                ${t('modelHint')}
+              </div>
+            </div>
+          `;
+          initModelViewerControls();
         }
       }
     } else {

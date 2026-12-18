@@ -3,11 +3,6 @@
 
   /* ---------------------------------------------------------------
      1. AUTO-TRANSLATION ARCHITECTURE
-     To make any future item in PROJECTS, NOTES, or MEDIA_ITEMS
-     automatically translate when toggled between EN and ID, pass
-     either a plain string OR a localized object:
-       { en: 'English text', id: 'Teks Bahasa Indonesia' }
-     The `localize(value, lang)` helper handles both seamlessly.
   --------------------------------------------------------------- */
   let currentLang = 'en';
   let currentFilter = 'ALL';
@@ -216,7 +211,7 @@
 
   const t = (key) => TRANSLATIONS[currentLang]?.[key] ?? TRANSLATIONS.en[key] ?? key;
 
-  /* 2. DATA (Localized `{ en, id }` ready for all future additions) */
+  /* 2. DATA */
   const PROJECTS = [
     {
       id: 'cloud-adoption',
@@ -328,14 +323,10 @@
     },
   ];
 
-  /* MEDIA DATA — Each media type is ordered independently starting from 01:
-     IMG is for images only (IMG 01, IMG 02, ...),
-     VID is for videos only (VID 01, VID 02, ...),
-     AUD is for audio only  (AUD 01, AUD 02, ...). */
   const MEDIA_ITEMS = {
     IMG: [
       {
-        src: '', // Put image file path or URL here (e.g., './assets/photo.jpg')
+        src: '',
         year: '2026',
         label: { en: '[ IMAGE SLOT ]', id: '[ SLOT GAMBAR ]' },
         title: { en: 'Untitled Frame 01', id: 'Bingkai Tanpa Judul 01' },
@@ -348,8 +339,8 @@
     ],
     VID: [
       {
-        src: '', // Put video file path or URL here (e.g., './assets/clip.mp4')
-        poster: '', // Optional poster thumbnail URL for the video
+        src: '',
+        poster: '',
         year: '2026',
         label: { en: '[ ▶ CLIP SLOT ]', id: '[ ▶ SLOT KLIP ]' },
         title: { en: 'Untitled Reel 01', id: 'Reel Tanpa Judul 01' },
@@ -362,7 +353,7 @@
     ],
     AUD: [
       {
-        src: '', // Put audio file path or URL here (e.g., './assets/track.mp3')
+        src: '',
         year: '2026',
         label: { en: '[ ♪ TRACK SLOT ]', id: '[ ♪ SLOT TREK ]' },
         title: { en: 'Untitled Tape 01', id: 'Kaset Tanpa Judul 01' },
@@ -620,7 +611,7 @@
     if (card) openProjectModal(card.dataset.projectId, card);
   });
 
-  /* 6. NOTES GRID (LOCALIZED) */
+  /* 6. NOTES GRID */
   const notesGrid = $('#notes-grid');
 
   function renderNotes() {
@@ -637,7 +628,7 @@
     ).join('');
   }
 
-  /* 7. MEDIA GRID (INDEPENDENT IMG / VID / AUD NUMBERING) */
+  /* 7. MEDIA GRID */
   const mediaGrid = $('#media-grid');
 
   function renderAudioBars() {
@@ -744,7 +735,7 @@
     if (card) openMediaModal(card.dataset.mediaKey, card);
   });
 
-  /* 8. MODAL WITH FOCUS RESTORATION, SMOOTH ANIMATION & LIVE LANGUAGE SYNC */
+  /* 8. MODAL */
   const modal = $('#project-modal');
   const modalCloseBtn = $('#modal-close-btn');
   let lastFocusedEl = null;
@@ -895,7 +886,6 @@
         el.pause();
         el.currentTime = 0;
       } catch (err) {
-        // Ignore media reset errors
       }
     });
   }
@@ -963,7 +953,6 @@
         document.exitFullscreen?.().catch(() => { });
       }
     } catch (err) {
-      // Graceful fallback in restricted iframes
     }
   });
 
@@ -973,16 +962,6 @@
     $(sel)?.addEventListener('click', closeMediaModal);
   });
 
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      if (mediaModal && !mediaModal.classList.contains('hidden')) {
-        closeMediaModal();
-      } else {
-        closeProjectModal();
-      }
-    }
-  });
-
   /* 9. LANGUAGE & THEME TOGGLES */
   const langToggleBtn = $('#lang-toggle');
   const themeToggleBtn = $('#theme-toggle');
@@ -990,9 +969,7 @@
   const themeToggleLabel = $('#theme-toggle-label');
 
   const THEME_ICONS = {
-    // Sun (Pixel bitmap, 9×9) — shown in dark mode to switch back to light
     sun: `<span class="icon-sun shrink-0" aria-hidden="true"></span>`,
-    // Moon (Pixel bitmap, 8×8) — shown in light mode to switch to dark
     moon: `<span class="icon-moon shrink-0" aria-hidden="true"></span>`,
   };
 
@@ -1076,7 +1053,6 @@
     try {
       localStorage.setItem('tegar-1bit-lang', currentLang);
     } catch (err) {
-      // Ignore storage restrictions
     }
     applyLanguage();
   });
@@ -1099,7 +1075,6 @@
         theme = 'dark';
       }
     } catch (err) {
-      // Ignore storage restrictions
     }
     document.documentElement.dataset.theme = theme;
   }
@@ -1111,7 +1086,6 @@
       try {
         localStorage.setItem('tegar-1bit-theme', next);
       } catch (err) {
-        // Ignore storage restrictions
       }
       syncThemeUI();
     };
@@ -1123,14 +1097,12 @@
       return;
     }
 
-    // Set pixel wipe origin coordinates for CSS ::view-transition-new(root)
     const rect = themeToggleBtn.getBoundingClientRect();
     const x = e.clientX || rect.left + rect.width / 2;
     const y = e.clientY || rect.top + rect.height / 2;
     document.documentElement.style.setProperty('--theme-wipe-x', `${x}px`);
     document.documentElement.style.setProperty('--theme-wipe-y', `${y}px`);
 
-    // Button pixel-pulse feedback
     themeToggleBtn.classList.remove('is-pixel-switching');
     void themeToggleBtn.offsetWidth;
     themeToggleBtn.classList.add('is-pixel-switching');
@@ -1138,7 +1110,6 @@
       themeToggleBtn.classList.remove('is-pixel-switching');
     }, 300);
 
-    // Fallback for browsers without View Transitions
     if (!document.startViewTransition) {
       document.documentElement.classList.add('theme-transitioning');
       void document.documentElement.offsetWidth;
@@ -1149,40 +1120,173 @@
       return;
     }
 
-    // CSS handles the pixelated stepped wipe + dither mask dissolve
     document.startViewTransition(applyNextTheme);
   });
 
-  /* 10. MOBILE NAV */
+  /* 10. MOBILE NAV & PIXELATED BLUR BACKDROP */
+  const siteHeader = $('#site-header');
   const mobileMenuBtn = $('#mobile-menu-btn');
   const mobileNav = $('#mobile-nav');
+  const mobileNavBackdrop = $('#mobile-nav-backdrop');
+  const pagesNavBar = $('#pages-nav-bar');
+  const pagesNavAnchor = $('#pages-nav-anchor');
+  const modeEndlessBtn = $('#mode-endless-btn');
+  const modePagesBtn = $('#mode-pages-btn');
+
+  let pagesBarThreshold = 0;
+  let scrollIdleTimer = null;
+  let scrollRafPending = false;
+
+  const isMobileViewport = () => window.innerWidth < 768;
+
+  const syncBackdropState = (open) => {
+    const isScrolled = siteHeader?.classList.contains('is-scrolled');
+    const shouldBlur =
+      open &&
+      isMobileViewport() &&
+      (isScrolled || currentViewMode === 'pages');
+    mobileNavBackdrop?.classList.toggle('is-visible', shouldBlur);
+  };
 
   const setMobileNav = (open) => {
     mobileNav?.classList.toggle('is-open', open);
     mobileMenuBtn?.setAttribute('aria-expanded', String(open));
     if (mobileMenuBtn) mobileMenuBtn.textContent = open ? '×' : '≡';
+    syncBackdropState(Boolean(open));
   };
 
   mobileMenuBtn?.addEventListener('click', () => {
     setMobileNav(!mobileNav?.classList.contains('is-open'));
   });
 
+  mobileNavBackdrop?.addEventListener('click', () => {
+    setMobileNav(false);
+  });
+
   mobileNav?.addEventListener('click', (e) => {
-    if (e.target.closest('.mobile-nav-link')) setMobileNav(false);
+    if (e.target.closest('.mobile-nav-link')) {
+      const pageBtn = e.target.closest('.mobile-pages-tab[data-page-target]');
+      if (pageBtn) {
+        const targetPage = pageBtn.dataset.pageTarget;
+        setMobileNav(false);
+        if (targetPage !== currentPage) {
+          runPixelNavTransition(() => {
+            setActivePage(targetPage, false);
+            window.scrollTo({ top: 0, behavior: 'auto' });
+          });
+        }
+        return;
+      }
+      setMobileNav(false);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (mediaModal && !mediaModal.classList.contains('hidden')) {
+        closeMediaModal();
+      } else if (modal && !modal.classList.contains('hidden')) {
+        closeProjectModal();
+      } else if (mobileNav?.classList.contains('is-open')) {
+        setMobileNav(false);
+      }
+    }
+  });
+
+  /* 10A. STICKY GLASS HEADER & PAGES SCROLL TRANSFORM */
+  function measureLayoutThresholds() {
+    if (siteHeader) {
+      document.documentElement.style.setProperty('--header-h', `${siteHeader.offsetHeight}px`);
+    }
+    if (currentViewMode === 'pages' && pagesNavBar) {
+      const refEl = document.documentElement.classList.contains('is-past-pages-nav')
+        ? pagesNavAnchor
+        : pagesNavBar;
+      if (refEl) {
+        if (!document.documentElement.classList.contains('is-past-pages-nav')) {
+          document.documentElement.style.setProperty('--pages-anchor-h', `${pagesNavBar.offsetHeight}px`);
+        }
+        const rect = refEl.getBoundingClientRect();
+        const headerH = siteHeader?.offsetHeight || 58;
+        pagesBarThreshold = Math.max(24, rect.top + window.scrollY - headerH + rect.height);
+      }
+    }
+  }
+
+  function handleScrollState(isActivelyScrolling = false) {
+    const y = window.scrollY || 0;
+    const isScrolled = y > 8;
+    siteHeader?.classList.toggle('is-scrolled', isScrolled);
+
+    if (mobileNav?.classList.contains('is-open')) {
+      syncBackdropState(true);
+    }
+
+    if (currentViewMode !== 'pages') {
+      document.documentElement.classList.remove('is-past-pages-nav', 'is-scrolling-past-pages');
+      if (scrollIdleTimer) {
+        clearTimeout(scrollIdleTimer);
+        scrollIdleTimer = null;
+      }
+      return;
+    }
+
+    const pastPagesNav = y > pagesBarThreshold;
+    const wasPast = document.documentElement.classList.contains('is-past-pages-nav');
+    document.documentElement.classList.toggle('is-past-pages-nav', pastPagesNav);
+
+    if (!pastPagesNav && wasPast && isMobileViewport()) {
+      setMobileNav(false);
+    }
+
+    if (!isMobileViewport()) {
+      if (pastPagesNav) {
+        if (isActivelyScrolling) {
+          document.documentElement.classList.add('is-scrolling-past-pages');
+          if (scrollIdleTimer) clearTimeout(scrollIdleTimer);
+          scrollIdleTimer = setTimeout(() => {
+            document.documentElement.classList.remove('is-scrolling-past-pages');
+            scrollIdleTimer = null;
+          }, 260);
+        }
+      } else {
+        document.documentElement.classList.remove('is-scrolling-past-pages');
+        if (scrollIdleTimer) {
+          clearTimeout(scrollIdleTimer);
+          scrollIdleTimer = null;
+        }
+      }
+    } else {
+      document.documentElement.classList.remove('is-scrolling-past-pages');
+    }
+  }
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (scrollRafPending) return;
+      scrollRafPending = true;
+      requestAnimationFrame(() => {
+        scrollRafPending = false;
+        handleScrollState(true);
+      });
+    },
+    { passive: true }
+  );
+
+  window.addEventListener('resize', () => {
+    measureLayoutThresholds();
+    handleScrollState(false);
   });
 
   /* 10B. VIEW MODE (ENDLESS / PAGES) */
-  const pagesNavBar = $('#pages-nav-bar');
-  const modeEndlessBtn = $('#mode-endless-btn');
-  const modePagesBtn = $('#mode-pages-btn');
-
   function setActivePage(pageName, shouldScrollTop = true) {
     currentPage = pageName || 'home';
     document.querySelectorAll('.page-section').forEach((sec) => {
       const isMatch = sec.dataset.page === currentPage;
       sec.classList.toggle('is-active-page', isMatch);
     });
-    pagesNavBar?.querySelectorAll('.pages-tab[data-page-target]').forEach((tab) => {
+    document.querySelectorAll('[data-page-target]').forEach((tab) => {
       if (tab.dataset.pageTarget === currentPage) {
         tab.setAttribute('aria-current', 'page');
       } else {
@@ -1204,6 +1308,10 @@
         setMobileNav(false);
         setActivePage(currentPage, false);
       }
+      requestAnimationFrame(() => {
+        measureLayoutThresholds();
+        handleScrollState(false);
+      });
     };
 
     if (withTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -1225,7 +1333,6 @@
       const val = localStorage.getItem('tegar-1bit-view-mode');
       if (val === 'pages' || val === 'endless') saved = val;
     } catch (err) {
-      // Ignore storage restrictions
     }
     applyViewMode(saved, false);
   }
@@ -1331,7 +1438,6 @@
       const pctEl = $('#pixel-intro-pct');
       const barEl = $('#pixel-intro-bar');
 
-      // Build crisp 12x8 monochrome pixel-block grid ordered by Bayer-like threshold
       if (grid) {
         const cols = 12;
         const rows = 8;
@@ -1341,14 +1447,13 @@
           for (let c = 0; c < cols; c++) {
             const tile = document.createElement('div');
             tile.className = 'pixel-intro-tile';
-            const bayer = BAYER_4X4[r & 3][c & 3]; // 0..15
+            const bayer = BAYER_4X4[r & 3][c & 3];
             tiles.push({ el: tile, order: bayer });
             frag.appendChild(tile);
           }
         }
         grid.appendChild(frag);
 
-        // Step progress bar & percentage text
         const steps = [0, 14, 29, 43, 57, 71, 86, 100];
         steps.forEach((value, idx) => {
           setTimeout(() => {
@@ -1357,7 +1462,6 @@
           }, idx * 85);
         });
 
-        // Dissolve tiles in Bayer 4x4 checkerboard waves
         setTimeout(() => {
           const boot = $('#pixel-intro-boot');
           if (boot) boot.classList.add('is-hidden');
@@ -1436,19 +1540,16 @@
     isPixelNavigating = true;
     navOverlayEl.classList.add('is-active');
 
-    const stepMs = 12; // cepat & responsif (total ~420ms)
+    const stepMs = 12;
 
-    // Fase 1: Tutup layar dengan gelombang Bayer 4x4
     navTiles.forEach(({ el, order }) => {
       setTimeout(() => el.classList.add('is-solid'), order * stepMs);
     });
 
-    // Fase 2: Pindah posisi / halaman saat layar tertutup penuh
     const coverDoneMs = 15 * stepMs + 40;
     setTimeout(() => {
       onCovered();
 
-      // Fase 3: Buka kembali layar dengan urutan terbalik
       navTiles.forEach(({ el, order }) => {
         setTimeout(() => el.classList.remove('is-solid'), (15 - order) * stepMs);
       });
@@ -1460,7 +1561,6 @@
     }, coverDoneMs);
   }
 
-  // Tangkap klik link internal (<a href="#...">)
   document.addEventListener('click', (e) => {
     const link = e.target.closest('a[href^="#"]');
     if (!link) return;
@@ -1473,7 +1573,6 @@
 
     e.preventDefault();
 
-    // Jika sedang di mode Pages, pindahkan tab aktif ke section tujuan
     const targetPage = targetEl.dataset.page || (targetId === 'top' ? 'home' : null);
 
     runPixelNavTransition(() => {
@@ -1500,6 +1599,8 @@
     applyLanguage();
     syncThemeUI();
     initIntroAnimation();
+    measureLayoutThresholds();
+    handleScrollState(false);
   }
 
   if (document.readyState === 'loading') {

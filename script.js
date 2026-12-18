@@ -354,8 +354,21 @@
         label: { en: '[ IMAGE SLOT ]', id: '[ SLOT GAMBAR ]' },
         title: { en: 'Mine.', id: 'Milikku.' },
         description: {
-          en: "My first poster that I've created for my wife",
-          id: 'Poster pertama yang aku buat untuk istriku',
+          en: "My first poster that I've created for my wife, crafted with Canva",
+          id: 'Poster pertama yang aku buat untuk istriku, dibuat dengan Canva',
+        },
+        action: { en: 'OPEN FULLSCREEN', id: 'BUKA LAYAR PENUH' },
+      },
+      {
+        src: './Media/Poster_02.webp',
+        previewSrc: './Media/Poster_02_Preview.webp',
+        year: '2025',
+        fullDate: '2025-01-16',
+        label: { en: '[ IMAGE SLOT ]', id: '[ SLOT GAMBAR ]' },
+        title: { en: 'Eternal', id: 'Abadi' },
+        description: {
+          en: "My second poster that I've created for my wife, crafted with Photoshop",
+          id: 'Poster kedua yang aku buat untuk istriku, dibuat dengan Photoshop',
         },
         action: { en: 'OPEN FULLSCREEN', id: 'BUKA LAYAR PENUH' },
       },

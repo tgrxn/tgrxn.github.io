@@ -1312,6 +1312,7 @@ html[data-intro-mode="refresh"] main {
 /* Preview card: fit and blend with the active theme */
 .media-preview-blend {
   background-color: var(--recess);
+  padding: 0.5rem;
 }
 
 .media-preview-img {

@@ -39,7 +39,7 @@ body {
   background-color: var(--paper);
   color: var(--ink);
   overflow-x: hidden;
-  transition: background-color 0.15s steps(2), color 0.15s steps(2);
+  transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Night Mode 1-Bit Starfield Background */
@@ -49,7 +49,7 @@ body {
   z-index: 0;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.2s steps(2);
+  transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1);
   background-image:
     radial-gradient(1px 1px at 24px 36px, rgba(255, 255, 255, 0.72), transparent),
     radial-gradient(1px 1px at 142px 94px, rgba(255, 255, 255, 0.45), transparent),
@@ -249,52 +249,23 @@ canvas.pixel-art {
 
 ::view-transition-new(root) {
   z-index: 9999;
-  -webkit-mask-image: var(--theme-pixel-mask, none);
-  mask-image: var(--theme-pixel-mask, none);
-  -webkit-mask-size: 16px 16px;
-  mask-size: 16px 16px;
-  -webkit-mask-repeat: repeat;
-  mask-repeat: repeat;
+  -webkit-mask-image: none;
+  mask-image: none;
+  will-change: clip-path, opacity;
   animation:
-    pixelWipeReveal 0.52s steps(10, end) both,
-    pixelMaskSolidify 0.52s steps(4, end) both;
+    pixelWipeReveal 0.54s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Stepped pixelated radial wipe expanding from the toggle button */
 @keyframes pixelWipeReveal {
   0% {
-    clip-path: polygon(var(--theme-wipe-x) var(--theme-wipe-y),
-        var(--theme-wipe-x) var(--theme-wipe-y),
-        var(--theme-wipe-x) var(--theme-wipe-y),
-        var(--theme-wipe-x) var(--theme-wipe-y));
-  }
-
-  12% {
-    clip-path: circle(8vmax at var(--theme-wipe-x) var(--theme-wipe-y));
-  }
-
-  28% {
-    clip-path: circle(22vmax at var(--theme-wipe-x) var(--theme-wipe-y));
-  }
-
-  44% {
-    clip-path: circle(40vmax at var(--theme-wipe-x) var(--theme-wipe-y));
-  }
-
-  60% {
-    clip-path: circle(62vmax at var(--theme-wipe-x) var(--theme-wipe-y));
-  }
-
-  76% {
-    clip-path: circle(90vmax at var(--theme-wipe-x) var(--theme-wipe-y));
-  }
-
-  90% {
-    clip-path: circle(120vmax at var(--theme-wipe-x) var(--theme-wipe-y));
+    clip-path: circle(0vmax at var(--theme-wipe-x) var(--theme-wipe-y));
+    opacity: 0.92;
   }
 
   100% {
     clip-path: circle(150vmax at var(--theme-wipe-x) var(--theme-wipe-y));
+    opacity: 1;
   }
 }
 
@@ -323,23 +294,20 @@ canvas.pixel-art {
 
 /* Toggle button pixel-pop feedback */
 #theme-toggle.is-pixel-switching {
-  animation: pixelTogglePulse 0.28s steps(3, end) both;
+  animation: pixelTogglePulse 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes pixelTogglePulse {
   0% {
-    transform: translate(0, 0);
-    filter: invert(0);
+    transform: scale(1);
   }
 
-  50% {
-    transform: translate(1px, 1px) scale(0.94);
-    filter: invert(1);
+  45% {
+    transform: scale(0.93);
   }
 
   100% {
-    transform: translate(0, 0);
-    filter: invert(0);
+    transform: scale(1);
   }
 }
 
@@ -354,11 +322,11 @@ html.theme-transitioning .btn-1bit,
 html.theme-transitioning .pages-tab,
 html.theme-transitioning .starfield-bg {
   transition:
-    background-color 0.36s steps(4, end),
-    color 0.36s steps(4, end),
-    border-color 0.36s steps(4, end),
-    box-shadow 0.36s steps(4, end),
-    opacity 0.36s steps(4, end) !important;
+    background-color 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.34s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 /* Pages Mode Layout Rules */
@@ -636,9 +604,10 @@ html.theme-transitioning .starfield-bg {
 #copy-toast {
   opacity: 0;
   transform: translate(-50%, 10px);
+  will-change: opacity, transform;
   transition:
-    opacity 0.16s steps(3, end),
-    transform 0.16s steps(3, end);
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #copy-toast.is-visible {
@@ -745,11 +714,17 @@ html[data-intro-mode="first"] #pixel-intro-grid {
 .pixel-intro-tile {
   background-color: var(--ink);
   opacity: 1;
+  transform: scale(1);
+  will-change: opacity, transform;
+  transition:
+    opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .pixel-intro-tile.is-cleared {
   opacity: 0;
-  visibility: hidden;
+  transform: scale(0.86);
+  pointer-events: none;
 }
 
 html[data-intro-mode="first"] #pixel-intro-boot {
@@ -757,20 +732,26 @@ html[data-intro-mode="first"] #pixel-intro-boot {
   position: relative;
   z-index: 2;
   width: min(100%, 280px);
-  animation: introBootPop 0.2s steps(3, end) both;
+  will-change: opacity, transform;
+  transition:
+    opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: introBootPop 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 #pixel-intro-boot.is-hidden {
   opacity: 0;
-  visibility: hidden;
+  transform: translateY(-6px) scale(0.96);
+  pointer-events: none;
 }
 
 html[data-intro-mode="first"] #pixel-intro-bar {
   width: 0%;
+  transition: width 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html[data-intro-mode="first"] main {
-  animation: introContentSnap 0.38s steps(4, end) 0.78s both;
+  animation: introContentSnap 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.76s both;
 }
 
 @keyframes introBootPop {
@@ -823,51 +804,46 @@ html[data-intro-mode="refresh"] #pixel-intro-shutter {
 }
 
 #pixel-intro-shutter.is-running .pixel-shutter-bar.is-even {
-  animation: shutterSlideLeft 0.56s steps(8, end) forwards;
+  animation: shutterSlideLeft 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 #pixel-intro-shutter.is-running .pixel-shutter-bar.is-odd {
-  animation: shutterSlideRight 0.56s steps(8, end) forwards;
+  animation: shutterSlideRight 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes shutterSlideLeft {
   0% {
-    transform: translateX(0%);
+    transform: translate3d(0%, 0, 0);
   }
 
   100% {
-    transform: translateX(-102%);
+    transform: translate3d(-102%, 0, 0);
   }
 }
 
 @keyframes shutterSlideRight {
   0% {
-    transform: translateX(0%);
+    transform: translate3d(0%, 0, 0);
   }
 
   100% {
-    transform: translateX(102%);
+    transform: translate3d(102%, 0, 0);
   }
 }
 
 html[data-intro-mode="refresh"] main {
-  animation: introRefreshJitter 0.42s steps(4, end) both;
+  animation: introRefreshJitter 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @keyframes introRefreshJitter {
   0% {
-    opacity: 0.4;
-    transform: translateY(-6px);
-  }
-
-  50% {
-    opacity: 0.85;
-    transform: translateY(2px);
+    opacity: 0.35;
+    transform: translate3d(0, 10px, 0);
   }
 
   100% {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 

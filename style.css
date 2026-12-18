@@ -649,3 +649,19 @@ html.theme-transitioning .starfield-bg {
     transition: none !important;
   }
 }
+
+/* Solid Pixel Icons & Section 04 Leader Alignment */
+.pixel-icon {
+  display: inline-block;
+  vertical-align: middle;
+  shape-rendering: crispEdges;
+}
+
+#contact .leader-row {
+  align-items: center;
+}
+
+#contact .leader-dots {
+  align-self: flex-end;
+  transform: translateY(-5px);
+}

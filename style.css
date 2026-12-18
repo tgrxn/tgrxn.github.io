@@ -2,6 +2,9 @@
 [data-theme="light"] {
   --paper: #ffffff;
   --ink: #000000;
+  --paper-glass: rgba(255, 255, 255, 0.72);
+  --paper-glass-strong: rgba(255, 255, 255, 0.86);
+  --header-h: 58px;
   --theme-wipe-x: 50vw;
   --theme-wipe-y: 0px;
 }
@@ -9,6 +12,8 @@
 [data-theme="dark"] {
   --paper: #000000;
   --ink: #ffffff;
+  --paper-glass: rgba(0, 0, 0, 0.72);
+  --paper-glass-strong: rgba(0, 0, 0, 0.86);
 }
 
 * {
@@ -21,7 +26,7 @@ html {
   color: var(--ink);
   font-family: 'JetBrains Mono', monospace;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1,
@@ -38,7 +43,7 @@ h3,
 body {
   background-color: var(--paper);
   color: var(--ink);
-  overflow-x: hidden;
+  overflow-x: clip;
   transition: background-color 0.15s steps(2), color 0.15s steps(2);
 }
 
@@ -243,8 +248,6 @@ canvas.pixel-art {
 
 /* ---------------------------------------------------------------
    PIXELATED 1-BIT DARK / LIGHT MODE TOGGLE ANIMATION
-   Uses a stepped radial pixel-block reveal + repeating 1-bit pixel
-   dither mask so the switch dissolves like a retro pixel wipe.
 --------------------------------------------------------------- */
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -271,7 +274,6 @@ canvas.pixel-art {
     pixelMaskSolidify 0.52s steps(4, end) both;
 }
 
-/* Stepped pixelated radial wipe expanding from the toggle button */
 @keyframes pixelWipeReveal {
   0% {
     clip-path: polygon(var(--theme-wipe-x) var(--theme-wipe-y),
@@ -279,60 +281,48 @@ canvas.pixel-art {
         var(--theme-wipe-x) var(--theme-wipe-y),
         var(--theme-wipe-x) var(--theme-wipe-y));
   }
-
   12% {
     clip-path: circle(8vmax at var(--theme-wipe-x) var(--theme-wipe-y));
   }
-
   28% {
     clip-path: circle(22vmax at var(--theme-wipe-x) var(--theme-wipe-y));
   }
-
   44% {
     clip-path: circle(40vmax at var(--theme-wipe-x) var(--theme-wipe-y));
   }
-
   60% {
     clip-path: circle(62vmax at var(--theme-wipe-x) var(--theme-wipe-y));
   }
-
   76% {
     clip-path: circle(90vmax at var(--theme-wipe-x) var(--theme-wipe-y));
   }
-
   90% {
     clip-path: circle(120vmax at var(--theme-wipe-x) var(--theme-wipe-y));
   }
-
   100% {
     clip-path: circle(150vmax at var(--theme-wipe-x) var(--theme-wipe-y));
   }
 }
 
-/* Steps the repeating tile mask from sparse pixel blocks -> solid */
 @keyframes pixelMaskSolidify {
   0% {
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
   }
-
   33% {
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='8' height='8' fill='%23000'/%3E%3Crect x='8' y='8' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='8' height='8' fill='%23000'/%3E%3Crect x='8' y='8' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
   }
-
   66% {
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='8' height='8' fill='%23000'/%3E%3Crect x='8' y='0' width='8' height='8' fill='%23000'/%3E%3Crect x='0' y='8' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='8' height='8' fill='%23000'/%3E%3Crect x='8' y='0' width='8' height='8' fill='%23000'/%3E%3Crect x='0' y='8' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
   }
-
   100% {
     -webkit-mask-image: none;
     mask-image: none;
   }
 }
 
-/* Toggle button pixel-pop feedback */
 #theme-toggle.is-pixel-switching {
   animation: pixelTogglePulse 0.28s steps(3, end) both;
 }
@@ -342,19 +332,16 @@ canvas.pixel-art {
     transform: translate(0, 0);
     filter: invert(0);
   }
-
   50% {
     transform: translate(1px, 1px) scale(0.94);
     filter: invert(1);
   }
-
   100% {
     transform: translate(0, 0);
     filter: invert(0);
   }
 }
 
-/* Fallback for browsers without View Transitions API */
 html.theme-transitioning,
 html.theme-transitioning body,
 html.theme-transitioning header,
@@ -374,8 +361,6 @@ html.theme-transitioning .starfield-bg {
 
 /* Pages Mode Layout Rules */
 [data-view-mode="pages"] .desktop-nav-only,
-[data-view-mode="pages"] #mobile-menu-btn,
-[data-view-mode="pages"] #mobile-nav,
 [data-view-mode="pages"] #hero-contents,
 [data-view-mode="pages"] .dither-rule {
   display: none !important;
@@ -405,7 +390,6 @@ html.theme-transitioning .starfield-bg {
     opacity: 0;
     transform: translateY(10px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
@@ -417,7 +401,6 @@ html.theme-transitioning .starfield-bg {
     opacity: 0;
     transform: translateY(-8px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
@@ -429,7 +412,6 @@ html.theme-transitioning .starfield-bg {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   [data-view-mode="pages"] #pages-nav-bar,
   [data-view-mode="pages"] .page-section.is-active-page,
   .view-mode-animating main,
@@ -606,7 +588,6 @@ html.theme-transitioning .starfield-bg {
     opacity: 0;
     transform: translateY(8px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
@@ -630,7 +611,6 @@ html.theme-transitioning .starfield-bg {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   #project-modal,
   #project-modal #modal-backdrop,
   #project-modal>.shadow-1bit,
@@ -661,7 +641,6 @@ html.theme-transitioning .starfield-bg {
   #copy-toast {
     transform: translateY(10px);
   }
-
   #copy-toast.is-visible {
     transform: translateY(0);
   }
@@ -716,8 +695,6 @@ html.theme-transitioning .starfield-bg {
 
 /* ---------------------------------------------------------------
    PIXELATED 1-BIT ENTRY ANIMATIONS
-   - First visit : Boot window + Bayer 4x4 pixel-block dissolve
-   - Refresh     : Alternating horizontal pixel-scanline shutter
 --------------------------------------------------------------- */
 #pixel-intro-overlay {
   display: none;
@@ -736,7 +713,6 @@ html.theme-transitioning .starfield-bg {
   display: none;
 }
 
-/* --- FIRST-TIME VISIT: BOOT + BAYER 4x4 PIXEL TILE DISSOLVE --- */
 html[data-intro-mode="first"] #pixel-intro-overlay {
   display: flex;
   align-items: center;
@@ -789,7 +765,6 @@ html[data-intro-mode="first"] main {
     opacity: 0;
     transform: translateY(10px) scale(0.95);
   }
-
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -801,14 +776,12 @@ html[data-intro-mode="first"] main {
     opacity: 0;
     transform: translateY(10px);
   }
-
   100% {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
-/* --- REFRESH / REVISIT: ALTERNATING PIXEL-SCANLINE SHUTTER --- */
 html[data-intro-mode="refresh"] #pixel-intro-overlay {
   display: block;
 }
@@ -845,7 +818,6 @@ html[data-intro-mode="refresh"] #pixel-intro-shutter {
   0% {
     transform: translateX(0%);
   }
-
   100% {
     transform: translateX(-102%);
   }
@@ -855,7 +827,6 @@ html[data-intro-mode="refresh"] #pixel-intro-shutter {
   0% {
     transform: translateX(0%);
   }
-
   100% {
     transform: translateX(102%);
   }
@@ -870,12 +841,10 @@ html[data-intro-mode="refresh"] main {
     opacity: 0.4;
     transform: translateY(-6px);
   }
-
   50% {
     opacity: 0.85;
     transform: translateY(2px);
   }
-
   100% {
     opacity: 1;
     transform: translateY(0);
@@ -883,7 +852,6 @@ html[data-intro-mode="refresh"] main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   #pixel-intro-overlay,
   html[data-intro-mode] main {
     display: none !important;
@@ -925,5 +893,188 @@ html[data-intro-mode="refresh"] main {
 @media (prefers-reduced-motion: reduce) {
   #pixel-nav-overlay {
     display: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------
+   APPLE-INSPIRED STICKY GLASS TOP BAR, FLOATING MOBILE MENU,
+   PIXELATED BLUR BACKDROP & PAGES AUTO-TRANSFORM NAVIGATION
+--------------------------------------------------------------- */
+#site-header {
+  background-color: var(--paper);
+  transition:
+    background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease,
+    backdrop-filter 0.28s ease,
+    -webkit-backdrop-filter 0.28s ease;
+}
+
+#site-header.is-scrolled {
+  background-color: var(--paper-glass);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+}
+
+#mobile-nav {
+  background-color: var(--paper);
+}
+
+#site-header.is-scrolled #mobile-nav {
+  background-color: var(--paper-glass-strong);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* Mobile Endless: ketika di-scroll, hamburger menu jadi floating */
+@media (max-width: 767px) {
+  #site-header.is-scrolled #mobile-nav,
+  [data-view-mode="pages"] #mobile-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    border-bottom: 1px solid var(--ink);
+    box-shadow: 0 6px 0 0 rgba(0, 0, 0, 0.08);
+    z-index: 41;
+  }
+
+  [data-theme="dark"] #site-header.is-scrolled #mobile-nav,
+  [data-theme="dark"][data-view-mode="pages"] #mobile-nav {
+    box-shadow: 0 6px 0 0 rgba(255, 255, 255, 0.12);
+  }
+}
+
+/* Pixelated Blur Backdrop behind floating mobile menu */
+#mobile-nav-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  background-color: transparent;
+  background-image:
+    radial-gradient(var(--ink) 0.75px, transparent 0.75px),
+    linear-gradient(var(--paper-glass), var(--paper-glass));
+  background-size: 4px 4px, 100% 100%;
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  image-rendering: pixelated;
+  transition:
+    opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#mobile-nav-backdrop.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+@media (min-width: 768px) {
+  #mobile-nav-backdrop {
+    display: none !important;
+  }
+}
+
+/* Mobile Pages Mode: sembunyikan hamburger di atas, POP IN saat melewati #pages-nav-bar */
+[data-view-mode="pages"] #mobile-endless-nav-list {
+  display: none !important;
+}
+
+[data-view-mode="pages"] #mobile-pages-nav-list {
+  display: flex;
+}
+
+.mobile-pages-tab[aria-current="page"] {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@media (max-width: 767px) {
+  [data-view-mode="pages"] #mobile-menu-btn {
+    display: none;
+  }
+
+  [data-view-mode="pages"].is-past-pages-nav #mobile-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    animation: hamburgerPopIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+}
+
+@keyframes hamburgerPopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.45) translateY(-4px);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.08) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Desktop Pages Mode: hide saat scroll melewati #pages-nav-bar, lalu muncul floating semi-transparan */
+#pages-nav-anchor {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  [data-view-mode="pages"].is-past-pages-nav #pages-nav-anchor {
+    display: block;
+    height: var(--pages-anchor-h, 66px);
+  }
+
+  [data-view-mode="pages"].is-past-pages-nav #pages-nav-bar {
+    position: fixed;
+    top: var(--header-h, 58px);
+    left: 0;
+    right: 0;
+    z-index: 35;
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
+    animation: none;
+    transition:
+      transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform, opacity;
+  }
+
+  [data-view-mode="pages"].is-past-pages-nav.is-scrolling-past-pages #pages-nav-bar {
+    transform: translateY(-115%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  [data-view-mode="pages"].is-past-pages-nav:not(.is-scrolling-past-pages) #pages-nav-bar {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  [data-view-mode="pages"].is-past-pages-nav #pages-nav-bar .pages-nav-inner {
+    background-color: var(--ink);
+    -webkit-backdrop-filter: blur(12px) saturate(140%);
+    backdrop-filter: blur(12px) saturate(140%);
+  }
+
+  [data-view-mode="pages"].is-past-pages-nav #pages-nav-bar .pages-tab:not([aria-current="page"]):not(:hover) {
+    background-color: var(--paper-glass-strong);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #site-header,
+  #mobile-nav-backdrop,
+  #pages-nav-bar,
+  [data-view-mode="pages"].is-past-pages-nav #mobile-menu-btn {
+    animation: none !important;
+    transition: none !important;
   }
 }

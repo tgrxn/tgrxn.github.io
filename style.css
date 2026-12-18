@@ -1501,3 +1501,157 @@ html[data-intro-mode="refresh"] main {
     bottom: 0.75rem;
   }
 }
+
+/* ---------------------------------------------------------------
+   SECTION 03: PIXELATED AUDIO WAVEFORM PREVIEW & PLAYER UI
+--------------------------------------------------------------- */
+.audio-preview-waveform {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  height: 76px;
+  image-rendering: pixelated;
+}
+
+.audio-preview-bar {
+  flex: 1 1 0%;
+  max-width: 6px;
+  min-width: 2px;
+  background-color: var(--secondary);
+  transition: background-color 0.2s steps(2, end), transform 0.2s steps(2, end);
+}
+
+#media-grid>article:hover .audio-preview-bar {
+  background-color: var(--accent);
+}
+
+.audio-duration-badge {
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+
+/* Fullscreen SoundCloud-style Waveform Bar */
+.audio-sc-waveform {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  width: 100%;
+  height: 92px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+  image-rendering: pixelated;
+}
+
+.audio-sc-bar {
+  flex: 1 1 0%;
+  min-width: 2px;
+  background-color: var(--secondary);
+  opacity: 0.35;
+  pointer-events: none;
+  transition: background-color 0.1s steps(2, end), opacity 0.1s steps(2, end);
+}
+
+.audio-sc-bar.is-played {
+  background-color: var(--accent);
+  opacity: 1;
+}
+
+.audio-sc-bar.is-hovered {
+  background-color: var(--secondary-hover);
+  opacity: 0.72;
+}
+
+/* Apple Music-style Pixelated Transport Buttons */
+.audio-transport-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-width: 2.75rem;
+  height: 2.5rem;
+  padding: 0 0.65rem;
+  background-color: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color 0.16s steps(2, end),
+    color 0.16s steps(2, end),
+    transform 0.12s steps(2, end),
+    box-shadow 0.12s steps(2, end);
+}
+
+.audio-transport-btn:hover {
+  background-color: var(--secondary-hover);
+  color: var(--on-secondary);
+  transform: translate(-1px, -1px);
+  box-shadow: 2px 2px 0 0 var(--shadow-color);
+}
+
+.audio-transport-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: 0 0 0 0 var(--shadow-color);
+}
+
+.audio-repeat-btn {
+  width: 2.5rem;
+  min-width: 2.5rem;
+  padding: 0;
+}
+
+.audio-repeat-btn.is-active {
+  background-color: var(--accent);
+  border-color: var(--accent-dark);
+  color: var(--on-accent);
+}
+
+.audio-play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  background-color: var(--accent);
+  border-color: var(--accent-dark);
+  color: var(--on-accent);
+  cursor: pointer;
+  transition:
+    background-color 0.16s steps(2, end),
+    color 0.16s steps(2, end),
+    transform 0.12s steps(2, end),
+    box-shadow 0.12s steps(2, end);
+}
+
+.audio-play-btn:hover {
+  background-color: var(--accent-hover);
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 0 var(--shadow-color);
+}
+
+.audio-play-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 0 var(--shadow-color);
+}
+
+.audio-transport-btn:focus-visible,
+.audio-play-btn:focus-visible,
+.audio-sc-waveform:focus-visible {
+  outline: 2px dotted var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 639px) {
+  .audio-sc-waveform {
+    height: 74px;
+    gap: 1px;
+  }
+
+  .audio-play-btn {
+    width: 3.15rem;
+    height: 3.15rem;
+  }
+}

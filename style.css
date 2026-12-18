@@ -2,6 +2,8 @@
 [data-theme="light"] {
   --paper: #ffffff;
   --ink: #000000;
+  --theme-wipe-x: 50vw;
+  --theme-wipe-y: 0px;
 }
 
 [data-theme="dark"] {
@@ -187,14 +189,12 @@ body {
   transition-duration: 0.08s;
 }
 
-/* Accessible Focus Ring for All Buttons & Interactive Cards */
+/* Accessible Focus Ring for All Buttons */
 .btn-1bit:focus-visible,
 .pages-tab:focus-visible,
 #modal-close-btn:focus-visible,
 #media-modal-close-btn:focus-visible,
-#media-modal-fullscreen-btn:focus-visible,
-#projects-grid > article:focus-within,
-#media-grid > article:focus-within {
+#media-modal-fullscreen-btn:focus-visible {
   outline: 2px dotted var(--ink);
   outline-offset: 2px;
 }
@@ -230,11 +230,17 @@ canvas.pixel-art {
   height: 100%;
 }
 
-/* Smooth Dark/Light Mode Circular Wipe Transition */
+/* ---------------------------------------------------------------
+   PIXELATED 1-BIT DARK / LIGHT MODE TOGGLE ANIMATION
+   Uses a stepped radial pixel-block reveal + repeating 1-bit pixel
+   dither mask so the switch dissolves like a retro pixel wipe.
+--------------------------------------------------------------- */
 ::view-transition-old(root),
 ::view-transition-new(root) {
   animation: none;
   mix-blend-mode: normal;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 ::view-transition-old(root) {
@@ -243,8 +249,91 @@ canvas.pixel-art {
 
 ::view-transition-new(root) {
   z-index: 9999;
+  -webkit-mask-image: var(--theme-pixel-mask, none);
+  mask-image: var(--theme-pixel-mask, none);
+  -webkit-mask-size: 16px 16px;
+  mask-size: 16px 16px;
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  animation:
+    pixelWipeReveal 0.52s steps(10, end) both,
+    pixelMaskSolidify 0.52s steps(4, end) both;
 }
 
+/* Stepped pixelated radial wipe expanding from the toggle button */
+@keyframes pixelWipeReveal {
+  0% {
+    clip-path: polygon(
+      var(--theme-wipe-x) var(--theme-wipe-y),
+      var(--theme-wipe-x) var(--theme-wipe-y),
+      var(--theme-wipe-x) var(--theme-wipe-y),
+      var(--theme-wipe-x) var(--theme-wipe-y)
+    );
+  }
+  12% {
+    clip-path: circle(8vmax at var(--theme-wipe-x) var(--theme-wipe-y));
+  }
+  28% {
+    clip-path: circle(22vmax at var(--theme-wipe-x) var(--theme-wipe-y));
+  }
+  44% {
+    clip-path: circle(40vmax at var(--theme-wipe-x) var(--theme-wipe-y));
+  }
+  60% {
+    clip-path: circle(62vmax at var(--theme-wipe-x) var(--theme-wipe-y));
+  }
+  76% {
+    clip-path: circle(90vmax at var(--theme-wipe-x) var(--theme-wipe-y));
+  }
+  90% {
+    clip-path: circle(120vmax at var(--theme-wipe-x) var(--theme-wipe-y));
+  }
+  100% {
+    clip-path: circle(150vmax at var(--theme-wipe-x) var(--theme-wipe-y));
+  }
+}
+
+/* Steps the repeating tile mask from sparse pixel blocks -> solid */
+@keyframes pixelMaskSolidify {
+  0% {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
+  }
+  33% {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='8' height='8' fill='%23000'/%3E%3Crect x='8' y='8' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='8' height='8' fill='%23000'/%3E%3Crect x='8' y='8' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
+  }
+  66% {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='8' height='8' fill='%23000'/%3E%3Crect x='8' y='0' width='8' height='8' fill='%23000'/%3E%3Crect x='0' y='8' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='8' height='8' fill='%23000'/%3E%3Crect x='8' y='0' width='8' height='8' fill='%23000'/%3E%3Crect x='0' y='8' width='8' height='8' fill='%23000'/%3E%3C/svg%3E");
+  }
+  100% {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* Toggle button pixel-pop feedback */
+#theme-toggle.is-pixel-switching {
+  animation: pixelTogglePulse 0.28s steps(3, end) both;
+}
+
+@keyframes pixelTogglePulse {
+  0% {
+    transform: translate(0, 0);
+    filter: invert(0);
+  }
+  50% {
+    transform: translate(1px, 1px) scale(0.94);
+    filter: invert(1);
+  }
+  100% {
+    transform: translate(0, 0);
+    filter: invert(0);
+  }
+}
+
+/* Fallback for browsers without View Transitions API */
 html.theme-transitioning,
 html.theme-transitioning body,
 html.theme-transitioning header,
@@ -255,11 +344,11 @@ html.theme-transitioning .btn-1bit,
 html.theme-transitioning .pages-tab,
 html.theme-transitioning .starfield-bg {
   transition:
-    background-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    background-color 0.36s steps(4, end),
+    color 0.36s steps(4, end),
+    border-color 0.36s steps(4, end),
+    box-shadow 0.36s steps(4, end),
+    opacity 0.36s steps(4, end) !important;
 }
 
 /* Pages Mode Layout Rules */
@@ -322,7 +411,8 @@ html.theme-transitioning .starfield-bg {
 
   [data-view-mode="pages"] #pages-nav-bar,
   [data-view-mode="pages"] .page-section.is-active-page,
-  .view-mode-animating main {
+  .view-mode-animating main,
+  #theme-toggle.is-pixel-switching {
     animation: none !important;
   }
 
@@ -370,12 +460,10 @@ html.theme-transitioning .starfield-bg {
   opacity: 0;
   border-top-width: 0;
   pointer-events: none;
-  visibility: hidden;
   transition:
     grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.2s ease,
-    border-top-width 0.2s ease,
-    visibility 0.28s ease;
+    border-top-width 0.2s ease;
 }
 
 #mobile-nav.is-open {
@@ -383,7 +471,6 @@ html.theme-transitioning .starfield-bg {
   opacity: 1;
   border-top-width: 1px;
   pointer-events: auto;
-  visibility: visible;
 }
 
 #mobile-nav>.mobile-nav-inner {

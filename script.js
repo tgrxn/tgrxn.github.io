@@ -2071,15 +2071,17 @@
     if (hasSrc) {
       if (type === 'IMG') {
         return `
-          <div class="media-preview-blend media-protected relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--border)] bg-[var(--recess)]">
-            <img
-              src="${previewSrc}"
-              alt="${title}"
-              loading="lazy"
-              draggable="false"
-              class="media-preview-img h-full w-full object-contain object-center"
-            />
-            <span class="media-preview-tint" aria-hidden="true"></span>
+          <div class="dither-50 media-preview-blend media-protected relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden border-b border-[var(--border)] bg-[var(--recess)]">
+            <div class="media-preview-frame relative flex h-full max-w-full items-center justify-center bg-[var(--recess)]">
+              <img
+                src="${previewSrc}"
+                alt="${title}"
+                loading="lazy"
+                draggable="false"
+                class="media-preview-img block h-full w-auto max-w-full object-contain"
+              />
+              <span class="media-preview-tint" aria-hidden="true"></span>
+            </div>
             <span class="media-shield" aria-hidden="true"></span>
           </div>
         `;

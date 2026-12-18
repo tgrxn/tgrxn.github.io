@@ -37,7 +37,8 @@
       mobNotes: '02 · Notes',
       mobMedia: '03 · Media',
       mobContact: '04 · Contact',
-      langToggleAria: 'ID — Switch language to Indonesian',
+      langToggleAria: 'Switch language to Indonesian',
+      themeToggleAria: 'Toggle Light and Dark Mode',
       mobileMenuAria: 'Toggle Navigation Menu',
       heroSubtitle: 'PERSONAL WEBSITE',
       heroBio: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
@@ -53,6 +54,7 @@
       tocContact: '04. Contact',
       tocContactMeta: 'DIRECT',
       portraitHeader: 'LOG 00 · TEGAR.ENV',
+      portraitToggleAria: 'Toggle between dithered sphere and ASCII portrait',
       heroCanvasAria: 'Interactive 1-bit Bayer dithered sphere',
       heroAsciiAria: 'ASCII art portrait of Tegar',
       asciiSystem: 'SYSTEM',
@@ -94,8 +96,7 @@
       mediaFullscreenSuffix: 'FULLSCREEN.VIEW',
       mediaFullscreenEnter: '[ ] FULL',
       mediaFullscreenExit: 'EXIT',
-      mediaFullscreenAria: '[ ] FULL — Toggle native browser fullscreen',
-      mediaFullscreenExitAria: 'EXIT — Exit native browser fullscreen',
+      mediaFullscreenAria: 'Toggle native browser fullscreen',
       mediaClose: 'CLOSE',
       mediaCloseAria: 'Close media viewer',
       mediaEmptyHint: 'Add a file path or URL to `src` in MEDIA_ITEMS to automatically display this media in full screen.',
@@ -119,7 +120,8 @@
       mobNotes: '02 · Catatan',
       mobMedia: '03 · Media',
       mobContact: '04 · Kontak',
-      langToggleAria: 'EN — Ubah bahasa ke Inggris',
+      langToggleAria: 'Ubah bahasa ke Inggris',
+      themeToggleAria: 'Ubah Mode Terang dan Gelap',
       mobileMenuAria: 'Buka/Tutup Menu Navigasi',
       heroSubtitle: 'SITUS WEB PRIBADI',
       heroBio: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.',
@@ -135,6 +137,7 @@
       tocContact: '04. Kontak',
       tocContactMeta: 'LANGSUNG',
       portraitHeader: 'LOG 00 · TEGAR.ENV',
+      portraitToggleAria: 'Ubah antara bola dither dan potret ASCII',
       heroCanvasAria: 'Bola dither Bayer 1-bit interaktif',
       heroAsciiAria: 'Potret seni ASCII Tegar',
       asciiSystem: 'SISTEM',
@@ -176,8 +179,7 @@
       mediaFullscreenSuffix: 'LAYAR_PENUH.VIEW',
       mediaFullscreenEnter: '[ ] PENUH',
       mediaFullscreenExit: 'KELUAR',
-      mediaFullscreenAria: '[ ] PENUH — Ubah mode layar penuh browser',
-      mediaFullscreenExitAria: 'KELUAR — Keluar dari mode layar penuh browser',
+      mediaFullscreenAria: 'Ubah mode layar penuh browser',
       mediaClose: 'TUTUP',
       mediaCloseAria: 'Tutup penampil media',
       mediaEmptyHint: 'Tambahkan path file atau URL ke `src` pada MEDIA_ITEMS untuk menampilkan media ini secara otomatis dalam layar penuh.',
@@ -550,8 +552,11 @@
         return `
           <article
             data-project-id="${proj.id}"
+            tabindex="0"
+            role="button"
             style="animation-delay: ${delay}ms"
-            class="is-entering border-1bit shadow-1bit-dither group relative flex flex-col rounded-sm bg-[var(--paper)] hover:-translate-y-0.5"
+            aria-label="${t('openDetailsAria')} ${title}"
+            class="is-entering border-1bit shadow-1bit-dither group flex cursor-pointer flex-col rounded-sm bg-[var(--paper)] hover:-translate-y-0.5"
           >
             <div class="flex items-center justify-between border-b border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold">
               <span>${proj.code} · ${catLabels[proj.category] || proj.category}</span>
@@ -565,15 +570,7 @@
                 <h3 class="font-title text-sm font-bold tracking-tight group-hover:underline sm:text-base">${title}</h3>
                 <p class="text-xs leading-relaxed">${blurb}</p>
               </div>
-              <div class="pt-1">
-                <button
-                  type="button"
-                  aria-label="${t('openDetailsAria')} ${title}"
-                  class="text-[11px] font-bold uppercase after:absolute after:inset-0 focus:outline-none"
-                >
-                  ${t('reveal')}
-                </button>
-              </div>
+              <div class="pt-1 text-[11px] font-bold uppercase">${t('reveal')}</div>
             </div>
           </article>
         `;
@@ -604,7 +601,15 @@
 
   projectsGrid?.addEventListener('click', (e) => {
     const card = e.target.closest('[data-project-id]');
-    if (card) openProjectModal(card.dataset.projectId, e.target.closest('button') || card);
+    if (card) openProjectModal(card.dataset.projectId, card);
+  });
+
+  projectsGrid?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const card = e.target.closest('[data-project-id]');
+    if (!card) return;
+    e.preventDefault();
+    openProjectModal(card.dataset.projectId, card);
   });
 
   /* 6. NOTES GRID (LOCALIZED) */
@@ -697,7 +702,10 @@
         return `
           <article
             data-media-key="${key}"
-            class="border-1bit shadow-1bit-dither group relative flex flex-col rounded-sm bg-[var(--paper)] transition-transform hover:-translate-y-0.5"
+            tabindex="0"
+            role="button"
+            aria-label="${t('mediaOpenAria')} ${title}"
+            class="border-1bit shadow-1bit-dither group flex cursor-pointer flex-col rounded-sm bg-[var(--paper)] transition-transform hover:-translate-y-0.5"
           >
             <div class="flex items-center justify-between border-b border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold">
               <span>${type} ${num} · ${category}</span>
@@ -709,15 +717,7 @@
                 <h3 class="font-title text-sm font-bold tracking-tight group-hover:underline">${title}</h3>
                 <p class="text-[11px] leading-relaxed">${localize(item.description)}</p>
               </div>
-              <div class="pt-1">
-                <button
-                  type="button"
-                  aria-label="${t('mediaOpenAria')} ${title}"
-                  class="text-[10px] font-bold uppercase after:absolute after:inset-0 focus:outline-none"
-                >
-                  ${item.action ? `${localize(item.action)} ↗` : t('mediaOpenFullscreen')}
-                </button>
-              </div>
+              <div class="pt-1 text-[10px] font-bold uppercase">${item.action ? `${localize(item.action)} ↗` : t('mediaOpenFullscreen')}</div>
             </div>
           </article>
         `;
@@ -729,7 +729,15 @@
 
   mediaGrid?.addEventListener('click', (e) => {
     const card = e.target.closest('[data-media-key]');
-    if (card) openMediaModal(card.dataset.mediaKey, e.target.closest('button') || card);
+    if (card) openMediaModal(card.dataset.mediaKey, card);
+  });
+
+  mediaGrid?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const card = e.target.closest('[data-media-key]');
+    if (!card) return;
+    e.preventDefault();
+    openMediaModal(card.dataset.mediaKey, card);
   });
 
   /* 8. MODAL WITH FOCUS RESTORATION, SMOOTH ANIMATION & LIVE LANGUAGE SYNC */
@@ -778,7 +786,6 @@
     modal.classList.add('flex');
     document.body.style.overflow = 'hidden';
 
-    // Paksa reflow agar transisi CSS selalu berjalan mulus dari frame awal
     void modal.offsetWidth;
     modal.classList.add('is-open');
     modalCloseBtn?.focus({ preventScroll: true });
@@ -827,10 +834,6 @@
     if (!mediaModalFsBtn) return;
     const isNativeFs = Boolean(document.fullscreenElement);
     mediaModalFsBtn.textContent = isNativeFs ? t('mediaFullscreenExit') : t('mediaFullscreenEnter');
-    mediaModalFsBtn.setAttribute(
-      'aria-label',
-      isNativeFs ? t('mediaFullscreenExitAria') : t('mediaFullscreenAria')
-    );
   }
 
   function populateMediaModal(entry) {
@@ -862,7 +865,7 @@
           <div class="border-1bit shadow-1bit w-full max-w-lg rounded-sm bg-[var(--paper)] p-6 text-center">
             <div class="mb-4 flex justify-center">${renderAudioBars()}</div>
             <p class="text-[11px] font-bold tracking-widest uppercase">${code} · ${category}</p>
-            <p class="font-title mt-1 text-lg font-bold tracking-tight">${title}</p>
+            <h4 class="font-title mt-1 text-lg font-bold tracking-tight">${title}</h4>
             <p class="mt-1.5 text-xs leading-relaxed opacity-80">${desc}</p>
             <audio src="${item.src}" controls autoplay class="mt-5 w-full"></audio>
           </div>
@@ -920,7 +923,6 @@
       return;
     }
 
-    // Hentikan suara langsung saat menutup, tapi biarkan konten tetap terlihat selama fade-out
     pauseActiveMediaPlayback();
     if (document.fullscreenElement) {
       document.exitFullscreen?.().catch(() => {});
@@ -1099,47 +1101,39 @@
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Respect reduced-motion: switch immediately without animation
     if (prefersReducedMotion) {
       applyNextTheme();
       return;
     }
 
-    // Fallback for browsers without View Transitions
-    if (!document.startViewTransition) {
-      document.documentElement.classList.add('theme-transitioning');
-      void document.documentElement.offsetWidth; // ensure transition rule is active before flipping theme
-      applyNextTheme();
-      setTimeout(() => {
-        document.documentElement.classList.remove('theme-transitioning');
-      }, 480);
-      return;
-    }
-
+    // Set pixel wipe origin coordinates for CSS ::view-transition-new(root)
     const rect = themeToggleBtn.getBoundingClientRect();
     const x = e.clientX || rect.left + rect.width / 2;
     const y = e.clientY || rect.top + rect.height / 2;
-    const endRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y)
-    );
+    document.documentElement.style.setProperty('--theme-wipe-x', `${x}px`);
+    document.documentElement.style.setProperty('--theme-wipe-y', `${y}px`);
 
-    const transition = document.startViewTransition(applyNextTheme);
-    transition.ready.then(() => {
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0px at ${x}px ${y}px)`,
-            `circle(${endRadius}px at ${x}px ${y}px)`,
-          ],
-        },
-        {
-          duration: 550,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-          pseudoElement: '::view-transition-new(root)',
-        }
-      );
-    });
+    // Button pixel-pulse feedback
+    themeToggleBtn.classList.remove('is-pixel-switching');
+    void themeToggleBtn.offsetWidth;
+    themeToggleBtn.classList.add('is-pixel-switching');
+    setTimeout(() => {
+      themeToggleBtn.classList.remove('is-pixel-switching');
+    }, 300);
+
+    // Fallback for browsers without View Transitions
+    if (!document.startViewTransition) {
+      document.documentElement.classList.add('theme-transitioning');
+      void document.documentElement.offsetWidth;
+      applyNextTheme();
+      setTimeout(() => {
+        document.documentElement.classList.remove('theme-transitioning');
+      }, 420);
+      return;
+    }
+
+    // CSS handles the pixelated stepped wipe + dither mask dissolve
+    document.startViewTransition(applyNextTheme);
   });
 
   /* 10. MOBILE NAV */
@@ -1197,7 +1191,7 @@
 
     if (withTransition && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       document.documentElement.classList.remove('view-mode-animating');
-      void document.documentElement.offsetWidth; // trigger reflow
+      void document.documentElement.offsetWidth;
       document.documentElement.classList.add('view-mode-animating');
       doApply();
       setTimeout(() => {

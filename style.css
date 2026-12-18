@@ -1309,10 +1309,21 @@ html[data-intro-mode="refresh"] main {
   -webkit-touch-callout: none;
 }
 
-/* Preview card: fit and blend with the active theme */
+/* Preview card: fit full aspect flush inside dithered backdrop and blend with the active theme */
 .media-preview-blend {
   background-color: var(--recess);
-  padding: 0.5rem;
+  padding: 0;
+}
+
+.media-preview-frame {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  max-width: 100%;
+  background-color: var(--recess);
+  overflow: hidden;
 }
 
 .media-preview-img {

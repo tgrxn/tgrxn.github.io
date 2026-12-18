@@ -42,6 +42,17 @@ body {
   transition: background-color 0.15s steps(2), color 0.15s steps(2);
 }
 
+/* Justify hero description without space gaps (rivers) */
+.hero-bio {
+  text-align: justify;
+  text-justify: inter-character;
+  text-align-last: left;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: break-word;
+  text-wrap: pretty;
+}
+
 /* Night Mode 1-Bit Starfield Background */
 .starfield-bg {
   position: fixed;

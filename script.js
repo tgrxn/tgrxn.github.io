@@ -347,13 +347,15 @@
   const MEDIA_ITEMS = {
     IMG: [
       {
-        src: '',
-        year: '2026',
+        src: './Media/Poster_01.webp',
+        previewSrc: './Media/Poster_01_Preview.webp',
+        year: '2024',
+        fullDate: '2024-04-06',
         label: { en: '[ IMAGE SLOT ]', id: '[ SLOT GAMBAR ]' },
-        title: { en: 'Untitled Frame 01', id: 'Bingkai Tanpa Judul 01' },
+        title: { en: 'Mine.', id: 'Milikku.' },
         description: {
-          en: 'Replace this box with a photo or 1-bit dithered still.',
-          id: 'Ganti kotak ini dengan foto atau gambar dither 1-bit.',
+          en: "My first poster that I've created for my wife",
+          id: 'Poster pertama yang aku buat untuk istriku',
         },
         action: { en: 'OPEN FULLSCREEN', id: 'BUKA LAYAR PENUH' },
       },
@@ -2059,14 +2061,26 @@
   }
 
   function renderMediaCardPreview(type, item) {
-    const hasSrc = typeof item.src === 'string' && item.src.trim() !== '';
+    const previewSrc =
+      typeof item.previewSrc === 'string' && item.previewSrc.trim() !== ''
+        ? item.previewSrc
+        : item.src;
+    const hasSrc = typeof previewSrc === 'string' && previewSrc.trim() !== '';
     const title = localize(item.title);
 
     if (hasSrc) {
       if (type === 'IMG') {
         return `
-          <div class="aspect-[16/10] w-full overflow-hidden border-b border-[var(--border)] bg-[var(--recess)]">
-            <img src="${item.src}" alt="${title}" loading="lazy" class="h-full w-full object-cover" />
+          <div class="media-preview-blend media-protected relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--border)] bg-[var(--recess)]">
+            <img
+              src="${previewSrc}"
+              alt="${title}"
+              loading="lazy"
+              draggable="false"
+              class="media-preview-img h-full w-full object-cover object-center"
+            />
+            <span class="media-preview-tint" aria-hidden="true"></span>
+            <span class="media-shield" aria-hidden="true"></span>
           </div>
         `;
       }
@@ -2239,10 +2253,193 @@
   let lastMediaFocusedEl = null;
   let mediaModalCloseTimer = null;
 
+  // Gallery zoom/pan state (IMG only)
+  const GALLERY_MIN_ZOOM = 0.5;
+  const GALLERY_MAX_ZOOM = 4;
+  const GALLERY_STEP = 0.25;
+  let galleryZoom = 1;
+  let galleryPanX = 0;
+  let galleryPanY = 0;
+  let cleanupGalleryListeners = null;
+
   function syncFullscreenBtn() {
     if (!mediaModalFsBtn) return;
     const isNativeFs = Boolean(document.fullscreenElement);
     mediaModalFsBtn.textContent = isNativeFs ? t('mediaFullscreenExit') : t('mediaFullscreenEnter');
+  }
+
+  function destroyGalleryControls() {
+    if (typeof cleanupGalleryListeners === 'function') {
+      cleanupGalleryListeners();
+      cleanupGalleryListeners = null;
+    }
+    galleryZoom = 1;
+    galleryPanX = 0;
+    galleryPanY = 0;
+  }
+
+  function initImageGalleryViewer() {
+    destroyGalleryControls();
+    const viewport = mediaModalStage?.querySelector('#gallery-viewport');
+    const transformEl = mediaModalStage?.querySelector('#gallery-transform');
+    const zoomIndicator = mediaModalStage?.querySelector('#gallery-zoom-indicator');
+    const zoomInBtn = mediaModalStage?.querySelector('#gallery-zoom-in');
+    const zoomOutBtn = mediaModalStage?.querySelector('#gallery-zoom-out');
+    const zoomResetBtn = mediaModalStage?.querySelector('#gallery-zoom-reset');
+    if (!viewport || !transformEl || !zoomIndicator) return;
+
+    const activePointers = new Map();
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let panStartX = 0;
+    let panStartY = 0;
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1;
+
+    const clampZoom = (z) => Math.min(GALLERY_MAX_ZOOM, Math.max(GALLERY_MIN_ZOOM, z));
+
+    function updateTransform(instant = false) {
+      if (galleryZoom <= 1) {
+        galleryPanX = 0;
+        galleryPanY = 0;
+      } else {
+        const rect = viewport.getBoundingClientRect();
+        const maxX = Math.max(0, (rect.width * (galleryZoom - 1)) / 2 + 120);
+        const maxY = Math.max(0, (rect.height * (galleryZoom - 1)) / 2 + 120);
+        galleryPanX = clamp(galleryPanX, -maxX, maxX);
+        galleryPanY = clamp(galleryPanY, -maxY, maxY);
+      }
+
+      transformEl.style.transition = instant ? 'none' : 'transform 0.14s steps(4, end)';
+      transformEl.style.transform = `translate3d(${galleryPanX}px, ${galleryPanY}px, 0) scale(${galleryZoom})`;
+      viewport.classList.toggle('is-zoomed', galleryZoom > 1);
+      zoomIndicator.textContent = `${Math.round(galleryZoom * 100)}%`;
+    }
+
+    function setZoom(nextZoom, instant = false) {
+      galleryZoom = clampZoom(Math.round(nextZoom * 100) / 100);
+      updateTransform(instant);
+    }
+
+    const onZoomIn = () => setZoom(galleryZoom + GALLERY_STEP);
+    const onZoomOut = () => setZoom(galleryZoom - GALLERY_STEP);
+    const onZoomReset = () => {
+      galleryPanX = 0;
+      galleryPanY = 0;
+      setZoom(1);
+    };
+
+    const onWheel = (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? GALLERY_STEP : -GALLERY_STEP;
+      setZoom(galleryZoom + delta, true);
+    };
+
+    const onDblClick = (e) => {
+      e.preventDefault();
+      if (galleryZoom > 1) {
+        onZoomReset();
+      } else {
+        setZoom(2);
+      }
+    };
+
+    const onPointerDown = (e) => {
+      if (e.target.closest('.gallery-toolbar')) return;
+      viewport.setPointerCapture?.(e.pointerId);
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 2) {
+        isDragging = false;
+        const pts = [...activePointers.values()];
+        pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+        pinchStartZoom = galleryZoom;
+      } else if (activePointers.size === 1 && galleryZoom > 1) {
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        panStartX = galleryPanX;
+        panStartY = galleryPanY;
+        viewport.classList.add('is-dragging');
+      }
+    };
+
+    const onPointerMove = (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 2) {
+        const pts = [...activePointers.values()];
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        setZoom(pinchStartZoom * (dist / pinchStartDist), true);
+      } else if (isDragging && galleryZoom > 1) {
+        galleryPanX = panStartX + (e.clientX - dragStartX);
+        galleryPanY = panStartY + (e.clientY - dragStartY);
+        updateTransform(true);
+      }
+    };
+
+    const onPointerUp = (e) => {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) pinchStartDist = 0;
+      if (activePointers.size === 0) {
+        isDragging = false;
+        viewport.classList.remove('is-dragging');
+      }
+    };
+
+    const blockAction = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      return false;
+    };
+
+    const onKeyDown = (e) => {
+      if (!mediaModal || mediaModal.classList.contains('hidden')) return;
+      if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        onZoomIn();
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        onZoomOut();
+      } else if (e.key === '0') {
+        e.preventDefault();
+        onZoomReset();
+      }
+    };
+
+    zoomInBtn?.addEventListener('click', onZoomIn);
+    zoomOutBtn?.addEventListener('click', onZoomOut);
+    zoomResetBtn?.addEventListener('click', onZoomReset);
+    viewport.addEventListener('wheel', onWheel, { passive: false });
+    viewport.addEventListener('dblclick', onDblClick);
+    viewport.addEventListener('pointerdown', onPointerDown);
+    viewport.addEventListener('pointermove', onPointerMove);
+    viewport.addEventListener('pointerup', onPointerUp);
+    viewport.addEventListener('pointercancel', onPointerUp);
+    viewport.addEventListener('contextmenu', blockAction);
+    viewport.addEventListener('dragstart', blockAction);
+    viewport.addEventListener('copy', blockAction);
+    document.addEventListener('keydown', onKeyDown);
+
+    updateTransform(true);
+
+    cleanupGalleryListeners = () => {
+      zoomInBtn?.removeEventListener('click', onZoomIn);
+      zoomOutBtn?.removeEventListener('click', onZoomOut);
+      zoomResetBtn?.removeEventListener('click', onZoomReset);
+      viewport.removeEventListener('wheel', onWheel);
+      viewport.removeEventListener('dblclick', onDblClick);
+      viewport.removeEventListener('pointerdown', onPointerDown);
+      viewport.removeEventListener('pointermove', onPointerMove);
+      viewport.removeEventListener('pointerup', onPointerUp);
+      viewport.removeEventListener('pointercancel', onPointerUp);
+      viewport.removeEventListener('contextmenu', blockAction);
+      viewport.removeEventListener('dragstart', blockAction);
+      viewport.removeEventListener('copy', blockAction);
+      document.removeEventListener('keydown', onKeyDown);
+    };
   }
 
   function populateMediaModal(entry) {
@@ -2251,12 +2448,15 @@
     const category = mediaLabels[type] || type;
     const title = localize(item.title);
     const desc = localize(item.description);
+    const displayDate = item.fullDate || item.year;
     const hasSrc = typeof item.src === 'string' && item.src.trim() !== '';
+
+    destroyGalleryControls();
 
     $('#media-modal-window-label').textContent = `${code} // ${t('mediaFullscreenSuffix')}`;
     $('#media-modal-code').textContent = code;
     $('#media-modal-type').textContent = category;
-    $('#media-modal-year').textContent = item.year;
+    $('#media-modal-year').textContent = displayDate;
     $('#media-modal-title').textContent = title;
     $('#media-modal-desc').textContent = desc;
     syncFullscreenBtn();
@@ -2265,22 +2465,50 @@
 
     if (hasSrc) {
       if (type === 'IMG') {
-        mediaModalStage.innerHTML = `<img src="${item.src}" alt="${title}" class="border-1bit max-h-full max-w-full object-contain" />`;
-      } else if (type === 'VID') {
-        const posterAttr = item.poster ? ` poster="${item.poster}"` : '';
-        mediaModalStage.innerHTML = `<video src="${item.src}"${posterAttr} controls autoplay playsinline class="border-1bit max-h-full max-w-full bg-black"></video>`;
-      } else if (type === 'AUD') {
+        mediaModalStage.classList.add('gallery-stage-mode');
         mediaModalStage.innerHTML = `
-          <div class="border-1bit shadow-1bit w-full max-w-lg rounded-sm bg-[var(--surface)] p-6 text-center">
-            <div class="mb-4 flex justify-center">${renderAudioBars()}</div>
-            <p class="text-[11px] font-bold tracking-widest uppercase text-[var(--accent-text)]">${code} · ${category}</p>
-            <h4 class="font-title mt-1 text-lg font-bold tracking-tight">${title}</h4>
-            <p class="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">${desc}</p>
-            <audio src="${item.src}" controls autoplay class="mt-5 w-full"></audio>
+          <div id="gallery-viewport" class="gallery-viewport media-protected" tabindex="0">
+            <div id="gallery-transform" class="gallery-transform">
+              <img
+                src="${item.src}"
+                alt="${title}"
+                draggable="false"
+                class="gallery-image border-1bit shadow-1bit"
+              />
+              <span class="media-shield" aria-hidden="true"></span>
+            </div>
+
+            <div class="gallery-toolbar border-1bit shadow-1bit" role="group" aria-label="Image zoom controls">
+              <button id="gallery-zoom-out" type="button" class="gallery-ctrl-btn" aria-label="Zoom out">−</button>
+              <button id="gallery-zoom-reset" type="button" class="gallery-ctrl-btn" aria-label="Reset zoom to 100%">1:1</button>
+              <button id="gallery-zoom-in" type="button" class="gallery-ctrl-btn" aria-label="Zoom in">+</button>
+            </div>
+
+            <div id="gallery-zoom-indicator" class="gallery-zoom-indicator border-1bit shadow-1bit" aria-live="polite">
+              100%
+            </div>
           </div>
         `;
+        initImageGalleryViewer();
+      } else {
+        mediaModalStage.classList.remove('gallery-stage-mode');
+        if (type === 'VID') {
+          const posterAttr = item.poster ? ` poster="${item.poster}"` : '';
+          mediaModalStage.innerHTML = `<video src="${item.src}"${posterAttr} controls autoplay playsinline class="border-1bit max-h-full max-w-full bg-black"></video>`;
+        } else if (type === 'AUD') {
+          mediaModalStage.innerHTML = `
+            <div class="border-1bit shadow-1bit w-full max-w-lg rounded-sm bg-[var(--surface)] p-6 text-center">
+              <div class="mb-4 flex justify-center">${renderAudioBars()}</div>
+              <p class="text-[11px] font-bold tracking-widest uppercase text-[var(--accent-text)]">${code} · ${category}</p>
+              <h4 class="font-title mt-1 text-lg font-bold tracking-tight">${title}</h4>
+              <p class="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">${desc}</p>
+              <audio src="${item.src}" controls autoplay class="mt-5 w-full"></audio>
+            </div>
+          `;
+        }
       }
     } else {
+      mediaModalStage.classList.remove('gallery-stage-mode');
       mediaModalStage.innerHTML = `
         <div class="border-1bit shadow-1bit dither-50 flex w-full max-w-md flex-col items-center justify-center rounded-sm bg-[var(--recess)] p-8 text-center">
           <div class="border-1bit space-y-3 bg-[var(--surface)] p-6">
@@ -2331,6 +2559,7 @@
       return;
     }
 
+    destroyGalleryControls();
     pauseActiveMediaPlayback();
     if (document.fullscreenElement) {
       document.exitFullscreen?.().catch(() => { });
@@ -2342,7 +2571,10 @@
 
     const finishClose = () => {
       mediaModalCloseTimer = null;
-      if (mediaModalStage) mediaModalStage.innerHTML = '';
+      if (mediaModalStage) {
+        mediaModalStage.classList.remove('gallery-stage-mode');
+        mediaModalStage.innerHTML = '';
+      }
       mediaModal.classList.add('hidden');
       mediaModal.classList.remove('flex', 'is-closing');
       if (!modal || modal.classList.contains('hidden')) {

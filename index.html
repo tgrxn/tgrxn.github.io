@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-palette="mono">
 
 <head>
   <meta charset="UTF-8" />
@@ -55,22 +55,22 @@
   <div id="pixel-intro-overlay" aria-hidden="true">
     <div id="pixel-intro-grid"></div>
     <div id="pixel-intro-shutter"></div>
-    <div id="pixel-intro-boot" class="border-1bit shadow-1bit rounded-sm bg-[var(--paper)] p-4 sm:p-5">
+    <div id="pixel-intro-boot" class="border-1bit shadow-1bit rounded-sm bg-[var(--surface)] p-4 sm:p-5">
       <div
-        class="mb-2 flex items-center justify-between gap-4 border-b border-[var(--ink)] pb-1.5 text-[10px] font-bold tracking-widest uppercase">
+        class="mb-2 flex items-center justify-between gap-4 border-b border-[var(--border)] pb-1.5 text-[10px] font-bold tracking-widest uppercase">
         <span>TEGAR.ENV</span>
         <span id="pixel-intro-pct">0%</span>
       </div>
       <p class="font-title text-sm font-bold tracking-widest uppercase">INIT // 1-BIT</p>
       <div class="border-1bit mt-3 h-3 w-full bg-[var(--paper)] p-0.5">
-        <div id="pixel-intro-bar" class="h-full w-0 bg-[var(--ink)]"></div>
+        <div id="pixel-intro-bar" class="h-full w-0 bg-[var(--accent)]"></div>
       </div>
-      <p class="mt-2 text-[10px] tracking-wider uppercase opacity-80">MOUNTING 4×4 DITHER…</p>
+      <p class="mt-2 text-[10px] tracking-wider uppercase text-[var(--muted)]">MOUNTING 4×4 DITHER…</p>
     </div>
   </div>
 
   <!-- HEADER -->
-  <header id="site-header" class="sticky top-0 z-40 border-b border-[var(--ink)]">
+  <header id="site-header" class="sticky top-0 z-40 border-b border-[var(--border)]">
     <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 sm:px-6">
       <a href="#top" class="font-title text-xs font-bold tracking-widest uppercase hover:underline sm:text-sm"
         data-i18n="brand">
@@ -108,10 +108,10 @@
     </div>
 
     <nav id="mobile-nav" aria-label="Mobile" data-i18n-aria="navMobileAria"
-      class="border-t border-[var(--ink)] px-4 text-xs uppercase md:hidden">
+      class="border-t border-[var(--border)] px-4 text-xs uppercase md:hidden">
       <div class="mobile-nav-inner">
         <!-- Endless Mode Links -->
-        <div id="mobile-endless-nav-list" class="flex flex-col divide-y divide-dotted divide-[var(--ink)] py-2">
+        <div id="mobile-endless-nav-list" class="flex flex-col divide-y divide-dotted divide-[var(--border)] py-2">
           <a href="#anything" class="mobile-nav-link py-3 font-medium hover:underline" data-i18n="mobAnything">01 ·
             Anything</a>
           <a href="#notes" class="mobile-nav-link py-3 font-medium hover:underline" data-i18n="mobNotes">02 · Notes</a>
@@ -121,7 +121,7 @@
         </div>
 
         <!-- Pages Mode Links (shown when transformed into hamburger on mobile scroll) -->
-        <div id="mobile-pages-nav-list" class="hidden flex-col divide-y divide-dotted divide-[var(--ink)] py-2">
+        <div id="mobile-pages-nav-list" class="hidden flex-col divide-y divide-dotted divide-[var(--border)] py-2">
           <button type="button" data-page-target="home" aria-current="page"
             class="mobile-nav-link mobile-pages-tab py-3 text-left font-medium uppercase hover:underline"
             data-i18n="pageHome">HOME</button>
@@ -150,7 +150,7 @@
   <nav id="pages-nav-bar" aria-label="Pages navigation" data-i18n-aria="pagesNavAria"
     class="relative z-30 mx-auto max-w-4xl px-4 pt-5 sm:px-6 sm:pt-6">
     <div
-      class="pages-nav-inner shadow-1bit-dither grid grid-cols-2 gap-px bg-[var(--ink)] p-px text-[11px] font-semibold uppercase sm:grid-cols-5">
+      class="pages-nav-inner shadow-1bit-dither grid grid-cols-2 gap-px bg-[var(--border)] p-px text-[11px] font-semibold uppercase sm:grid-cols-5">
       <button type="button" data-page-target="home" aria-current="page" class="pages-tab px-2 py-2.5 text-center"
         data-i18n="pageHome">
         HOME
@@ -180,7 +180,8 @@
       class="page-section is-active-page grid grid-cols-1 gap-8 md:grid-cols-12 md:items-start">
       <div class="space-y-5 sm:space-y-6 md:col-span-7">
         <div class="space-y-2">
-          <p class="inline-flex items-center gap-1.5 text-[11px] tracking-widest uppercase sm:text-xs">
+          <p
+            class="inline-flex items-center gap-1.5 text-[11px] tracking-widest uppercase text-[var(--accent-text)] sm:text-xs">
             <!-- Globe (Base, 24×24) -->
             <svg class="pixel-icon h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor"
               shape-rendering="crispEdges" aria-hidden="true">
@@ -198,43 +199,44 @@
           </p>
         </div>
 
-        <div class="border-1bit rounded-sm bg-[var(--paper)] p-3 text-xs">
+        <div class="border-1bit rounded-sm bg-[var(--surface)] p-3 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-bold" data-i18n="statusLabel">STATUS : ONLINE</span>
-            <span data-i18n="locationLabel">UTC+7 · INDONESIA</span>
+            <span class="font-bold text-[var(--accent-text)]" data-i18n="statusLabel">STATUS : ONLINE</span>
+            <span class="text-[var(--muted)]" data-i18n="locationLabel">UTC+7 · INDONESIA</span>
           </div>
         </div>
 
         <div id="hero-contents" class="space-y-1.5 pt-1 text-xs sm:space-y-2 sm:text-sm">
-          <p class="text-[11px] font-bold tracking-widest uppercase" data-i18n="contentsHeading">CONTENTS</p>
-          <a href="#anything" class="leader-row px-1 py-2 hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:py-0.5">
+          <p class="text-[11px] font-bold tracking-widest uppercase text-[var(--muted)]" data-i18n="contentsHeading">
+            CONTENTS</p>
+          <a href="#anything" class="leader-row leader-link px-1 py-2 sm:py-0.5">
             <span class="truncate" data-i18n="tocAnything">01. Anything</span>
             <span class="leader-dots"></span>
-            <span class="shrink-0" data-i18n="tocAnythingMeta">04 ITEMS</span>
+            <span class="leader-meta shrink-0 text-[var(--muted)]" data-i18n="tocAnythingMeta">04 ITEMS</span>
           </a>
-          <a href="#notes" class="leader-row px-1 py-2 hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:py-0.5">
+          <a href="#notes" class="leader-row leader-link px-1 py-2 sm:py-0.5">
             <span class="truncate" data-i18n="tocNotes">02. Notes</span>
             <span class="leader-dots"></span>
-            <span class="shrink-0" data-i18n="tocNotesMeta">INDEX</span>
+            <span class="leader-meta shrink-0 text-[var(--muted)]" data-i18n="tocNotesMeta">INDEX</span>
           </a>
-          <a href="#media" class="leader-row px-1 py-2 hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:py-0.5">
+          <a href="#media" class="leader-row leader-link px-1 py-2 sm:py-0.5">
             <span class="truncate" data-i18n="tocMedia">03. Media</span>
             <span class="leader-dots"></span>
-            <span class="shrink-0" data-i18n="tocMediaMeta">03 TYPES</span>
+            <span class="leader-meta shrink-0 text-[var(--muted)]" data-i18n="tocMediaMeta">03 TYPES</span>
           </a>
-          <a href="#contact" class="leader-row px-1 py-2 hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:py-0.5">
+          <a href="#contact" class="leader-row leader-link px-1 py-2 sm:py-0.5">
             <span class="truncate" data-i18n="tocContact">04. Contact</span>
             <span class="leader-dots"></span>
-            <span class="shrink-0" data-i18n="tocContactMeta">DIRECT</span>
+            <span class="leader-meta shrink-0 text-[var(--muted)]" data-i18n="tocContactMeta">DIRECT</span>
           </a>
         </div>
       </div>
 
       <!-- INTERACTIVE 1-BIT PORTRAIT -->
       <div class="mx-auto w-full max-w-xs sm:max-w-sm md:col-span-5 md:max-w-none">
-        <div class="border-1bit shadow-1bit-dither rounded-sm bg-[var(--paper)]">
+        <div class="border-1bit shadow-1bit-dither rounded-sm bg-[var(--surface)]">
           <div
-            class="flex items-center justify-between gap-2 border-b border-[var(--ink)] px-3 py-2 text-[11px] font-semibold sm:py-1.5">
+            class="flex items-center justify-between gap-2 border-b border-[var(--border)] px-3 py-2 text-[11px] font-semibold sm:py-1.5">
             <span class="truncate" data-i18n="portraitHeader">LOG 00 · TEGAR.ENV</span>
             <button id="portrait-mode-btn" type="button"
               class="btn-1bit shrink-0 rounded-sm px-2.5 py-1 text-[10px] font-bold uppercase sm:px-2 sm:py-0.5"
@@ -243,14 +245,14 @@
             </button>
           </div>
 
-          <div id="portrait-stage" class="relative aspect-square w-full overflow-hidden bg-[var(--paper)]">
+          <div id="portrait-stage" class="relative aspect-square w-full overflow-hidden bg-[var(--recess)]">
             <canvas id="hero-canvas" class="pixel-art" aria-label="Interactive 1-bit Bayer dithered sphere"
               data-i18n-aria="heroCanvasAria"></canvas>
 
             <pre id="hero-ascii" role="img" aria-label="ASCII art portrait of Tegar" data-i18n-aria="heroAsciiAria"
-              class="hidden h-full w-full select-none items-center justify-center overflow-hidden p-2 text-center text-[9px] leading-[1.15] sm:p-3 sm:text-[11px]">
+              class="hidden h-full w-full select-none items-center justify-center overflow-hidden p-2 text-center text-[9px] leading-[1.15] text-[var(--secondary)] sm:p-3 sm:text-[11px]">
     .-------------------.
-   /  .-"""-.            \
+   /  .-\"\"\"-.            \
   |  /  ___  \   TEGAR    |
   | |  /   \  |           |
   | | | o o | |  -------- |
@@ -265,7 +267,8 @@
             </pre>
           </div>
 
-          <div class="flex items-center justify-between gap-2 border-t border-[var(--ink)] px-3 py-1.5 text-[10px]">
+          <div
+            class="flex items-center justify-between gap-2 border-t border-[var(--border)] px-3 py-1.5 text-[10px] text-[var(--muted)]">
             <span data-i18n="portraitFooter">GLOBE 4×4 · 1-BIT</span>
             <span id="coord-readout" class="truncate">LIGHT: 0.45, -0.35</span>
           </div>
@@ -279,10 +282,11 @@
     <section id="anything" data-page="anything" class="page-section scroll-mt-20 space-y-6">
       <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p class="text-[11px] font-bold tracking-widest uppercase" data-i18n="sec01Label">SECTION 01</p>
+          <p class="text-[11px] font-bold tracking-widest uppercase text-[var(--accent-text)]" data-i18n="sec01Label">
+            SECTION 01</p>
           <h2 class="inline-flex items-center gap-2 text-xl font-bold tracking-tight sm:text-2xl">
             <!-- Save (Base, 24×24) -->
-            <svg class="pixel-icon h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="currentColor"
+            <svg class="pixel-icon h-5 w-5 shrink-0 text-[var(--secondary)]" viewBox="0 0 24 24" fill="currentColor"
               shape-rendering="crispEdges" aria-hidden="true">
               <path
                 d="M4 2h14v2h2v2h2v16H2V2h2zm2 2v6h10V4H6zm6 2h2v2h-2V6zm6 0v6H4V4H4v16h2v-6h12v6h2V6h-2zM8 16v4h8v-4H8z" />
@@ -312,11 +316,12 @@
     <!-- 02. NOTES -->
     <section id="notes" data-page="notes" class="page-section scroll-mt-20 space-y-6">
       <div>
-        <p class="text-[11px] font-bold tracking-widest uppercase" data-i18n="sec02Label">SECTION 02</p>
+        <p class="text-[11px] font-bold tracking-widest uppercase text-[var(--accent-text)]" data-i18n="sec02Label">
+          SECTION 02</p>
         <h2 class="inline-flex items-center gap-2 text-xl font-bold tracking-tight sm:text-2xl">
           <!-- Sticky Note Text (Base, 24×24) -->
-          <svg class="pixel-icon h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges"
-            aria-hidden="true">
+          <svg class="pixel-icon h-5 w-5 shrink-0 text-[var(--secondary)]" viewBox="0 0 24 24" fill="currentColor"
+            shape-rendering="crispEdges" aria-hidden="true">
             <path
               d="M3 3h18v12h-2v2h-2v2h-2v2H3V3zm2 2v14h8v-6h6V5H5zm10 10v2h2v-2h-2zM7 7h10v2H7V7zm0 4h7v2H7v-2zm0 4h4v2H7v-2z" />
           </svg>
@@ -332,11 +337,12 @@
     <!-- 03. MEDIA -->
     <section id="media" data-page="media" class="page-section scroll-mt-20 space-y-6">
       <div>
-        <p class="text-[11px] font-bold tracking-widest uppercase" data-i18n="sec03Label">SECTION 03</p>
+        <p class="text-[11px] font-bold tracking-widest uppercase text-[var(--accent-text)]" data-i18n="sec03Label">
+          SECTION 03</p>
         <h2 class="inline-flex items-center gap-2 text-xl font-bold tracking-tight sm:text-2xl">
           <!-- Folder (Base, 24×24) -->
-          <svg class="pixel-icon h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges"
-            aria-hidden="true">
+          <svg class="pixel-icon h-5 w-5 shrink-0 text-[var(--secondary)]" viewBox="0 0 24 24" fill="currentColor"
+            shape-rendering="crispEdges" aria-hidden="true">
             <path d="M2 4h8v2h2v2h10v12H2V4zm2 2v12h16V10H10V8H8V6H4z" />
           </svg>
           <span data-i18n="sec03Title">MEDIA</span>
@@ -351,11 +357,12 @@
     <!-- 04. CONTACT -->
     <section id="contact" data-page="contact" class="page-section scroll-mt-20 space-y-6">
       <div>
-        <p class="text-[11px] font-bold tracking-widest uppercase" data-i18n="sec04Label">SECTION 04</p>
+        <p class="text-[11px] font-bold tracking-widest uppercase text-[var(--accent-text)]" data-i18n="sec04Label">
+          SECTION 04</p>
         <h2 class="inline-flex items-center gap-2 text-xl font-bold tracking-tight sm:text-2xl">
           <!-- Avatar Circle (Base, 24×24) -->
-          <svg class="pixel-icon h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" shape-rendering="crispEdges"
-            aria-hidden="true">
+          <svg class="pixel-icon h-5 w-5 shrink-0 text-[var(--secondary)]" viewBox="0 0 24 24" fill="currentColor"
+            shape-rendering="crispEdges" aria-hidden="true">
             <path
               d="M8 2h8v2h2v2h2v2h2v8h-2v2h-2v2h-2v2H8v-2H6v-2H4v-2H2V8h2V6h2V4h2V2zm0 2v2H6v2H4v8h2v2h2v-2h8v2h2v-2h2V8h-2V6h-2V4H8zm2 2h4v2h2v4h-2v2h-4v-2H8V8h2V6zm0 2v4h4V8h-4zm-2 8v2h8v-2H8z" />
           </svg>
@@ -366,7 +373,7 @@
       <div class="space-y-3 text-xs sm:space-y-2 sm:text-sm">
         <a href="https://instagram.com/tgrxn" target="_blank" rel="noopener noreferrer"
           aria-label="Instagram @tgrxn (opens in new tab)" data-i18n-aria="contactInstagramAria"
-          class="leader-row px-1 py-2.5 hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:py-1.5">
+          class="leader-row leader-link px-1 py-2.5 sm:py-1.5">
           <span class="inline-flex shrink-0 items-center gap-2 font-bold">
             <!-- Instagram (Solid, 24×24) -->
             <svg class="pixel-icon h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"
@@ -382,7 +389,7 @@
 
         <a href="https://github.com/tgrxn" target="_blank" rel="noopener noreferrer"
           aria-label="GitHub @tgrxn (opens in new tab)" data-i18n-aria="contactGithubAria"
-          class="leader-row px-1 py-2.5 hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:py-1.5">
+          class="leader-row leader-link px-1 py-2.5 sm:py-1.5">
           <span class="inline-flex shrink-0 items-center gap-2 font-bold">
             <!-- GitHub (Solid, 24×24) -->
             <svg class="pixel-icon h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"
@@ -398,7 +405,7 @@
 
         <button id="copy-email-btn" type="button" data-copy-email="tgrxn@outlook.com"
           aria-label="Copy email tgrxn@outlook.com to clipboard" data-i18n-aria="contactEmailAria"
-          class="leader-row w-full cursor-pointer px-1 py-2.5 text-left hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:py-1.5">
+          class="leader-row leader-link w-full cursor-pointer px-1 py-2.5 text-left sm:py-1.5">
           <span class="inline-flex shrink-0 items-center gap-2 font-bold">
             <!-- Mail (Solid, 24×24) -->
             <svg class="pixel-icon h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor"
@@ -416,7 +423,7 @@
 
     <!-- VIEW MODE TOGGLE (WIDE BUTTON BELOW CONTACT) -->
     <div class="mt-10 sm:mt-12">
-      <div class="border-1bit shadow-1bit-dither rounded-sm bg-[var(--paper)] p-3 sm:p-4">
+      <div class="border-1bit shadow-1bit-dither rounded-sm bg-[var(--surface)] p-3 sm:p-4">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p class="text-[11px] font-bold tracking-widest uppercase" data-i18n="viewModeLabel">
             LAYOUT VIEW
@@ -437,14 +444,39 @@
         </div>
       </div>
     </div>
+
+    <!-- PALETTE / THEME STYLE TOGGLE (MONO / COLOR) BELOW LAYOUT VIEW -->
+    <div class="mt-4">
+      <div class="border-1bit shadow-1bit-dither rounded-sm bg-[var(--surface)] p-3 sm:p-4">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-[11px] font-bold tracking-widest uppercase" data-i18n="paletteLabel">
+            THEME
+          </p>
+          <div class="grid w-full grid-cols-2 gap-2 text-xs sm:w-auto sm:min-w-[260px]" role="group"
+            aria-label="Switch color theme between Mono and Color" data-i18n-aria="paletteAria">
+            <button type="button" id="palette-mono-btn" data-palette-btn="mono" aria-pressed="true"
+              class="btn-1bit w-full rounded-sm px-4 py-2.5 text-xs font-bold tracking-wider uppercase sm:py-2"
+              data-i18n="paletteMono">
+              MONO
+            </button>
+            <button type="button" id="palette-color-btn" data-palette-btn="color" aria-pressed="false"
+              class="btn-1bit w-full rounded-sm px-4 py-2.5 text-xs font-bold tracking-wider uppercase sm:py-2"
+              data-i18n="paletteColor">
+              COLOR
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </main>
 
   <!-- FOOTER -->
-  <footer class="relative z-10 mt-10 border-t border-[var(--ink)] bg-[var(--paper)] sm:mt-12">
+  <footer class="relative z-10 mt-10 border-t border-[var(--border)] bg-[var(--surface)] sm:mt-12">
     <div
       class="mx-auto flex max-w-4xl flex-col items-center justify-between gap-3 px-4 py-6 text-center text-xs sm:flex-row sm:px-6 sm:text-left">
-      <span data-i18n="footerCopy">© 2026 TEGAR</span>
-      <a href="#top" class="py-1 font-semibold hover:underline" data-i18n="backToTop">↑ BACK TO TOP</a>
+      <span class="text-[var(--muted)]" data-i18n="footerCopy">© 2026 TEGAR</span>
+      <a href="#top" class="py-1 font-semibold text-[var(--accent-text)] hover:underline" data-i18n="backToTop">↑ BACK
+        TO TOP</a>
     </div>
   </footer>
 
@@ -453,43 +485,44 @@
     aria-modal="true" aria-labelledby="modal-title">
     <div id="modal-backdrop" class="dither-50 absolute inset-0 opacity-60"></div>
 
-    <div class="border-1bit shadow-1bit relative z-10 w-full max-w-xl rounded-sm bg-[var(--paper)]">
-      <div class="mac-titlebar flex items-center justify-between border-b border-[var(--ink)] px-3 py-2 sm:py-1.5">
+    <div class="border-1bit shadow-1bit relative z-10 w-full max-w-xl rounded-sm bg-[var(--surface)]">
+      <div class="mac-titlebar flex items-center justify-between border-b border-[var(--border)] px-3 py-2 sm:py-1.5">
         <button id="modal-close-btn" type="button"
-          class="border-1bit bg-[var(--paper)] px-2.5 py-1 text-xs font-bold leading-none hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:px-2 sm:py-0.5"
+          class="border-1bit bg-[var(--surface)] px-2.5 py-1 text-xs font-bold leading-none hover:bg-[var(--secondary)] hover:text-[var(--on-secondary)] sm:px-2 sm:py-0.5"
           aria-label="Close modal" data-i18n-aria="modalCloseAria">
           ×
         </button>
         <span id="modal-window-label"
-          class="truncate bg-[var(--paper)] px-2 text-[11px] font-bold tracking-wider uppercase">
+          class="truncate bg-[var(--surface)] px-2 text-[11px] font-bold tracking-wider uppercase">
           REVEALED.TXT
         </span>
         <span class="w-5 shrink-0"></span>
       </div>
 
       <div class="max-h-[78dvh] space-y-4 overflow-y-auto p-4 text-xs sm:max-h-[80vh] sm:p-5 sm:text-sm">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ink)] pb-2">
-          <span id="modal-category" class="font-bold uppercase"></span>
-          <span id="modal-year"></span>
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-2">
+          <span id="modal-category" class="font-bold uppercase text-[var(--accent-text)]"></span>
+          <span id="modal-year" class="text-[var(--muted)]"></span>
         </div>
 
         <h3 id="modal-title" class="text-xl font-bold tracking-tight"></h3>
 
         <p id="modal-summary" class="leading-relaxed"></p>
 
-        <div class="grid grid-cols-1 gap-3 border-y border-[var(--ink)] py-3 text-xs sm:grid-cols-2">
+        <div class="grid grid-cols-1 gap-3 border-y border-[var(--border)] py-3 text-xs sm:grid-cols-2">
           <div>
-            <p class="font-bold uppercase" data-i18n="modalRoleLabel">No Title Yet.</p>
+            <p class="font-bold uppercase text-[var(--secondary)]" data-i18n="modalRoleLabel">No Title Yet.</p>
             <p id="modal-role" class="mt-0.5"></p>
           </div>
           <div>
-            <p class="font-bold uppercase" data-i18n="modalToolsLabel">No Title Yet.</p>
+            <p class="font-bold uppercase text-[var(--secondary)]" data-i18n="modalToolsLabel">No Title Yet.</p>
             <p id="modal-tools" class="mt-0.5"></p>
           </div>
         </div>
 
         <div class="space-y-1.5">
-          <p class="text-xs font-bold uppercase" data-i18n="modalOutcomesLabel">No Title Yet.</p>
+          <p class="text-xs font-bold uppercase text-[var(--secondary)]" data-i18n="modalOutcomesLabel">No Title Yet.
+          </p>
           <ul id="modal-outcomes" class="space-y-1 text-xs"></ul>
         </div>
 
@@ -507,38 +540,39 @@
   <div id="media-modal" class="fixed inset-0 z-50 hidden flex-col bg-[var(--paper)]" role="dialog" aria-modal="true"
     aria-labelledby="media-modal-title">
     <div
-      class="mac-titlebar flex shrink-0 items-center justify-between gap-2 border-b border-[var(--ink)] px-3 py-2 sm:py-1.5">
+      class="mac-titlebar flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border)] px-3 py-2 sm:py-1.5">
       <button id="media-modal-close-btn" type="button"
-        class="border-1bit shrink-0 bg-[var(--paper)] px-2.5 py-1 text-xs font-bold leading-none hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:px-2 sm:py-0.5"
+        class="border-1bit shrink-0 bg-[var(--surface)] px-2.5 py-1 text-xs font-bold leading-none hover:bg-[var(--secondary)] hover:text-[var(--on-secondary)] sm:px-2 sm:py-0.5"
         aria-label="Close media viewer" data-i18n-aria="mediaCloseAria">
         ×
       </button>
       <span id="media-modal-window-label"
-        class="truncate bg-[var(--paper)] px-2 text-[11px] font-bold tracking-wider uppercase">
+        class="truncate bg-[var(--surface)] px-2 text-[11px] font-bold tracking-wider uppercase">
         IMG 01 // FULLSCREEN.VIEW
       </span>
       <button id="media-modal-fullscreen-btn" type="button"
-        class="border-1bit shrink-0 bg-[var(--paper)] px-2.5 py-1 text-[10px] font-bold leading-none uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)] sm:px-2 sm:py-0.5"
+        class="border-1bit shrink-0 bg-[var(--surface)] px-2.5 py-1 text-[10px] font-bold leading-none uppercase hover:bg-[var(--secondary)] hover:text-[var(--on-secondary)] sm:px-2 sm:py-0.5"
         aria-label="Toggle native browser fullscreen" data-i18n-aria="mediaFullscreenAria"
         data-i18n="mediaFullscreenEnter">
         [ ] FULL
       </button>
     </div>
 
-    <div id="media-modal-stage" class="flex flex-1 items-center justify-center overflow-auto p-4 sm:p-6"></div>
+    <div id="media-modal-stage"
+      class="flex flex-1 items-center justify-center overflow-auto bg-[var(--recess)] p-4 sm:p-6"></div>
 
     <div
-      class="flex shrink-0 flex-col gap-3 border-t border-[var(--ink)] bg-[var(--paper)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+      class="flex shrink-0 flex-col gap-3 border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
       <div class="min-w-0 space-y-0.5">
-        <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase">
+        <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase text-[var(--accent-text)]">
           <span id="media-modal-code"></span>
           <span aria-hidden="true">·</span>
           <span id="media-modal-type"></span>
           <span aria-hidden="true">·</span>
-          <span id="media-modal-year"></span>
+          <span id="media-modal-year" class="text-[var(--muted)]"></span>
         </div>
         <h3 id="media-modal-title" class="font-title truncate text-sm font-bold tracking-tight sm:text-base"></h3>
-        <p id="media-modal-desc" class="truncate text-xs opacity-80"></p>
+        <p id="media-modal-desc" class="truncate text-xs text-[var(--muted)]"></p>
       </div>
       <button id="media-modal-close-footer" type="button" data-i18n="mediaClose"
         class="btn-1bit shrink-0 rounded-sm px-4 py-2 text-xs font-bold uppercase sm:py-1.5">
@@ -549,7 +583,7 @@
 
   <!-- 1-BIT COPY TOAST -->
   <div id="copy-toast" role="status" aria-live="polite" aria-atomic="true"
-    class="border-1bit shadow-1bit pointer-events-none fixed bottom-5 left-1/2 z-50 rounded-sm bg-[var(--paper)] px-3.5 py-2 text-[11px] font-bold tracking-wider uppercase sm:right-6 sm:bottom-6 sm:left-auto">
+    class="border-1bit shadow-1bit pointer-events-none fixed bottom-5 left-1/2 z-50 rounded-sm bg-[var(--surface)] px-3.5 py-2 text-[11px] font-bold tracking-wider uppercase text-[var(--accent-text)] sm:right-6 sm:bottom-6 sm:left-auto">
     <span id="copy-toast-text">EMAIL COPIED</span>
   </div>
 

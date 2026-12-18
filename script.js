@@ -1250,7 +1250,14 @@
 
   pagesNavBar?.addEventListener('click', (e) => {
     const tab = e.target.closest('.pages-tab[data-page-target]');
-    if (tab) setActivePage(tab.dataset.pageTarget, true);
+    if (!tab) return;
+    const targetPage = tab.dataset.pageTarget;
+    if (targetPage === currentPage) return;
+
+    runPixelNavTransition(() => {
+      setActivePage(targetPage, false);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    });
   });
 
   /* 10C. COPY EMAIL TO CLIPBOARD */
@@ -1389,6 +1396,101 @@
       setTimeout(cleanup, 780);
     }
   }
+
+  /* 10E. PIXELATED INTERNAL LINK & PAGES TAB TRANSITION */
+  let navOverlayEl = null;
+  let navTiles = [];
+  let isPixelNavigating = false;
+
+  function ensureNavOverlay() {
+    if (navOverlayEl) return;
+    const cols = 12;
+    const rows = 8;
+    const overlay = document.createElement('div');
+    overlay.id = 'pixel-nav-overlay';
+    overlay.setAttribute('aria-hidden', 'true');
+
+    const frag = document.createDocumentFragment();
+    navTiles = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const tile = document.createElement('div');
+        tile.className = 'pixel-nav-tile';
+        navTiles.push({ el: tile, order: BAYER_4X4[r & 3][c & 3] });
+        frag.appendChild(tile);
+      }
+    }
+    overlay.appendChild(frag);
+    document.body.appendChild(overlay);
+    navOverlayEl = overlay;
+  }
+
+  function runPixelNavTransition(onCovered) {
+    if (isReducedMotion()) {
+      onCovered();
+      return;
+    }
+    if (isPixelNavigating) return;
+
+    ensureNavOverlay();
+    isPixelNavigating = true;
+    navOverlayEl.classList.add('is-active');
+
+    const stepMs = 12; // cepat & responsif (total ~420ms)
+
+    // Fase 1: Tutup layar dengan gelombang Bayer 4x4
+    navTiles.forEach(({ el, order }) => {
+      setTimeout(() => el.classList.add('is-solid'), order * stepMs);
+    });
+
+    // Fase 2: Pindah posisi / halaman saat layar tertutup penuh
+    const coverDoneMs = 15 * stepMs + 40;
+    setTimeout(() => {
+      onCovered();
+
+      // Fase 3: Buka kembali layar dengan urutan terbalik
+      navTiles.forEach(({ el, order }) => {
+        setTimeout(() => el.classList.remove('is-solid'), (15 - order) * stepMs);
+      });
+
+      setTimeout(() => {
+        navOverlayEl.classList.remove('is-active');
+        isPixelNavigating = false;
+      }, 15 * stepMs + 60);
+    }, coverDoneMs);
+  }
+
+  // Tangkap klik link internal (<a href="#...">)
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href^="#"]');
+    if (!link) return;
+    const href = link.getAttribute('href');
+    if (!href || href === '#') return;
+
+    const targetId = href.slice(1);
+    const targetEl = document.getElementById(targetId);
+    if (!targetEl) return;
+
+    e.preventDefault();
+
+    // Jika sedang di mode Pages, pindahkan tab aktif ke section tujuan
+    const targetPage = targetEl.dataset.page || (targetId === 'top' ? 'home' : null);
+
+    runPixelNavTransition(() => {
+      if (currentViewMode === 'pages' && targetPage) {
+        setActivePage(targetPage, false);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      } else if (targetId === 'top') {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      } else {
+        targetEl.scrollIntoView({ behavior: 'auto', block: 'start' });
+      }
+
+      if (history.replaceState) {
+        history.replaceState(null, '', href);
+      }
+    });
+  });
 
   /* 11. INIT */
   function init() {

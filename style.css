@@ -669,8 +669,8 @@ html.theme-transitioning .starfield-bg {
 /* 8×8 Pixel Moon Icon (Dark Mode Toggle) */
 .icon-moon {
   display: inline-block;
-  width: 16px;
-  height: 16px;
+  width: 0.875rem;  /* 14px — matches h-3.5 w-3.5 sun icon */
+  height: 0.875rem;
   vertical-align: middle;
   background-color: currentColor;
   -webkit-mask: var(--moon-svg) no-repeat center / contain;

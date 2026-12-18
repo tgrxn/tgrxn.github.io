@@ -1316,6 +1316,33 @@
     }
   });
 
+  /* 10D. FIRST-VISIT vs. REFRESH PIXEL INTRO ANIMATION */
+  function initIntroAnimation() {
+    const mode = document.documentElement.dataset.introMode;
+    const overlay = $('#pixel-intro-overlay');
+    if (!mode || !overlay) return;
+
+    if (mode === 'first') {
+      const pctEl = $('#pixel-intro-pct');
+      const steps = [0, 13, 25, 38, 50, 63, 75, 88, 100];
+      steps.forEach((value, idx) => {
+        setTimeout(() => {
+          if (pctEl) pctEl.textContent = `${value}%`;
+        }, 80 + idx * 80);
+      });
+
+      setTimeout(() => {
+        overlay.remove();
+        delete document.documentElement.dataset.introMode;
+      }, 1350);
+    } else if (mode === 'refresh') {
+      setTimeout(() => {
+        overlay.remove();
+        delete document.documentElement.dataset.introMode;
+      }, 560);
+    }
+  }
+
   /* 11. INIT */
   function init() {
     initLanguage();
@@ -1323,6 +1350,7 @@
     initViewMode();
     applyLanguage();
     syncThemeUI();
+    initIntroAnimation();
   }
 
   if (document.readyState === 'loading') {

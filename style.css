@@ -619,3 +619,33 @@ html.theme-transitioning .starfield-bg {
     animation: none !important;
   }
 }
+
+/* 1-Bit Pixel-Style Copy Toast */
+#copy-toast {
+  opacity: 0;
+  transform: translate(-50%, 10px);
+  transition:
+    opacity 0.16s steps(3, end),
+    transform 0.16s steps(3, end);
+}
+
+#copy-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+@media (min-width: 640px) {
+  #copy-toast {
+    transform: translateY(10px);
+  }
+
+  #copy-toast.is-visible {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #copy-toast {
+    transition: none !important;
+  }
+}

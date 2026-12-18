@@ -564,10 +564,7 @@
         return `
           <article
             data-project-id="${proj.id}"
-            tabindex="0"
-            role="button"
             style="animation-delay: ${delay}ms"
-            aria-label="${t('openDetailsAria')} ${title}"
             class="is-entering border-1bit shadow-1bit-dither group flex cursor-pointer flex-col rounded-sm bg-[var(--paper)] hover:-translate-y-0.5"
           >
             <div class="flex items-center justify-between border-b border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold">
@@ -582,7 +579,14 @@
                 <h3 class="font-title text-sm font-bold tracking-tight group-hover:underline sm:text-base">${title}</h3>
                 <p class="text-xs leading-relaxed">${blurb}</p>
               </div>
-              <div class="pt-1 text-[11px] font-bold uppercase">${t('reveal')}</div>
+              <div class="pt-1">
+                <button
+                  type="button"
+                  data-project-trigger="${proj.id}"
+                  aria-label="${t('openDetailsAria')} ${title}"
+                  class="card-action-btn cursor-pointer text-left text-[11px] font-bold uppercase hover:underline focus-visible:outline-2 focus-visible:outline-dotted focus-visible:outline-[var(--ink)] focus-visible:outline-offset-2"
+                >${t('reveal')}</button>
+              </div>
             </div>
           </article>
         `;
@@ -614,14 +618,6 @@
   projectsGrid?.addEventListener('click', (e) => {
     const card = e.target.closest('[data-project-id]');
     if (card) openProjectModal(card.dataset.projectId, card);
-  });
-
-  projectsGrid?.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    const card = e.target.closest('[data-project-id]');
-    if (!card) return;
-    e.preventDefault();
-    openProjectModal(card.dataset.projectId, card);
   });
 
   /* 6. NOTES GRID (LOCALIZED) */
@@ -714,9 +710,6 @@
         return `
           <article
             data-media-key="${key}"
-            tabindex="0"
-            role="button"
-            aria-label="${t('mediaOpenAria')} ${title}"
             class="border-1bit shadow-1bit-dither group flex cursor-pointer flex-col rounded-sm bg-[var(--paper)] transition-transform hover:-translate-y-0.5"
           >
             <div class="flex items-center justify-between border-b border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold">
@@ -729,7 +722,14 @@
                 <h3 class="font-title text-sm font-bold tracking-tight group-hover:underline">${title}</h3>
                 <p class="text-[11px] leading-relaxed">${localize(item.description)}</p>
               </div>
-              <div class="pt-1 text-[10px] font-bold uppercase">${item.action ? `${localize(item.action)} ↗` : t('mediaOpenFullscreen')}</div>
+              <div class="pt-1">
+                <button
+                  type="button"
+                  data-media-trigger="${key}"
+                  aria-label="${t('mediaOpenAria')} ${title}"
+                  class="card-action-btn cursor-pointer text-left text-[10px] font-bold uppercase hover:underline focus-visible:outline-2 focus-visible:outline-dotted focus-visible:outline-[var(--ink)] focus-visible:outline-offset-2"
+                >${item.action ? `${localize(item.action)} ↗` : t('mediaOpenFullscreen')}</button>
+              </div>
             </div>
           </article>
         `;
@@ -742,14 +742,6 @@
   mediaGrid?.addEventListener('click', (e) => {
     const card = e.target.closest('[data-media-key]');
     if (card) openMediaModal(card.dataset.mediaKey, card);
-  });
-
-  mediaGrid?.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    const card = e.target.closest('[data-media-key]');
-    if (!card) return;
-    e.preventDefault();
-    openMediaModal(card.dataset.mediaKey, card);
   });
 
   /* 8. MODAL WITH FOCUS RESTORATION, SMOOTH ANIMATION & LIVE LANGUAGE SYNC */
@@ -1322,24 +1314,79 @@
     const overlay = $('#pixel-intro-overlay');
     if (!mode || !overlay) return;
 
-    if (mode === 'first') {
-      const pctEl = $('#pixel-intro-pct');
-      const steps = [0, 13, 25, 38, 50, 63, 75, 88, 100];
-      steps.forEach((value, idx) => {
-        setTimeout(() => {
-          if (pctEl) pctEl.textContent = `${value}%`;
-        }, 80 + idx * 80);
-      });
+    const cleanup = () => {
+      overlay.remove();
+      delete document.documentElement.dataset.introMode;
+    };
 
-      setTimeout(() => {
-        overlay.remove();
-        delete document.documentElement.dataset.introMode;
-      }, 1350);
+    if (mode === 'first') {
+      const grid = $('#pixel-intro-grid');
+      const pctEl = $('#pixel-intro-pct');
+      const barEl = $('#pixel-intro-bar');
+
+      // Build crisp 12x8 monochrome pixel-block grid ordered by Bayer-like threshold
+      if (grid) {
+        const cols = 12;
+        const rows = 8;
+        const frag = document.createDocumentFragment();
+        const tiles = [];
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const tile = document.createElement('div');
+            tile.className = 'pixel-intro-tile';
+            const bayer = BAYER_4X4[r & 3][c & 3]; // 0..15
+            tiles.push({ el: tile, order: bayer });
+            frag.appendChild(tile);
+          }
+        }
+        grid.appendChild(frag);
+
+        // Step progress bar & percentage text
+        const steps = [0, 14, 29, 43, 57, 71, 86, 100];
+        steps.forEach((value, idx) => {
+          setTimeout(() => {
+            if (pctEl) pctEl.textContent = `${value}%`;
+            if (barEl) barEl.style.width = `${value}%`;
+          }, idx * 85);
+        });
+
+        // Dissolve tiles in Bayer 4x4 checkerboard waves
+        setTimeout(() => {
+          const boot = $('#pixel-intro-boot');
+          if (boot) boot.classList.add('is-hidden');
+
+          tiles.forEach(({ el, order }) => {
+            setTimeout(() => {
+              el.classList.add('is-cleared');
+            }, order * 32);
+          });
+
+          setTimeout(cleanup, 16 * 32 + 120);
+        }, 760);
+      } else {
+        setTimeout(cleanup, 1200);
+      }
     } else if (mode === 'refresh') {
-      setTimeout(() => {
-        overlay.remove();
-        delete document.documentElement.dataset.introMode;
-      }, 560);
+      const shutter = $('#pixel-intro-shutter');
+      if (shutter) {
+        const barCount = 14;
+        const frag = document.createDocumentFragment();
+        for (let i = 0; i < barCount; i++) {
+          const bar = document.createElement('div');
+          bar.className = i % 2 === 0
+            ? 'pixel-shutter-bar is-even'
+            : 'pixel-shutter-bar is-odd';
+          bar.style.animationDelay = `${(i % 4) * 35}ms`;
+          frag.appendChild(bar);
+        }
+        shutter.appendChild(frag);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            shutter.classList.add('is-running');
+          });
+        });
+      }
+      setTimeout(cleanup, 780);
     }
   }
 

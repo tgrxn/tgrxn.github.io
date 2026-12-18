@@ -403,7 +403,7 @@
 
     if (isColor) {
       return isDark
-        ? { ink: [155, 77, 132], paper: [8, 7, 8] }        // Orchid Plum #9B4D84 on Velvet Inset #080708
+        ? { ink: [105, 46, 148], paper: [9, 7, 11] }       // Royal Violet #692E94 on Velvet Inset #09070B
         : { ink: [90, 35, 72], paper: [230, 216, 190] };   // Wine Violet #5A2348 on Ivory Dark #E6D8BE
     }
 

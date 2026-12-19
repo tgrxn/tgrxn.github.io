@@ -2227,9 +2227,10 @@
         }
         const posterAttr = item.poster ? ` poster="${item.poster}"` : '';
         return `
-          <div class="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--border)] bg-[var(--recess)]">
-            <video src="${item.src}"${posterAttr} muted playsinline preload="metadata" class="h-full w-full object-cover"></video>
-            <span class="border-1bit absolute right-2 bottom-2 bg-[var(--surface)] px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-[var(--heading)]">▶</span>
+          <div class="media-protected relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--border)] bg-[var(--recess)]">
+            <video src="${item.src}"${posterAttr} muted playsinline preload="metadata" controlsList="nodownload noplaybackrate" disablePictureInPicture disableRemotePlayback draggable="false" class="h-full w-full object-cover"></video>
+            <span class="border-1bit absolute right-2 bottom-2 z-[3] bg-[var(--surface)] px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-[var(--heading)]">▶</span>
+            <span class="media-shield" aria-hidden="true"></span>
           </div>
         `;
       }
@@ -3151,6 +3152,14 @@
     progressWrap?.addEventListener('pointercancel', onProgUp);
     video.addEventListener('loadedmetadata', updateTimes);
     video.addEventListener('timeupdate', updateTimes);
+    const blockVideoAction = (e) => e.preventDefault();
+    const vidWrapEl = mediaModalStage?.querySelector('#video-player-wrap');
+    vidWrapEl?.addEventListener('contextmenu', blockVideoAction);
+    vidWrapEl?.addEventListener('dragstart', blockVideoAction);
+    vidWrapEl?.addEventListener('copy', blockVideoAction);
+    video.addEventListener('contextmenu', blockVideoAction);
+    video.addEventListener('dragstart', blockVideoAction);
+
     video.addEventListener('play', updatePlayState);
     video.addEventListener('pause', updatePlayState);
     video.addEventListener('ended', updatePlayState);
@@ -3167,6 +3176,11 @@
 
     cleanupVideoPlayerListeners = () => {
       if (noticeTimer) clearTimeout(noticeTimer);
+      vidWrapEl?.removeEventListener('contextmenu', blockVideoAction);
+      vidWrapEl?.removeEventListener('dragstart', blockVideoAction);
+      vidWrapEl?.removeEventListener('copy', blockVideoAction);
+      video.removeEventListener('contextmenu', blockVideoAction);
+      video.removeEventListener('dragstart', blockVideoAction);
       zoomInBtn?.removeEventListener('click', onVidZoomIn);
       zoomOutBtn?.removeEventListener('click', onVidZoomOut);
       zoomResetBtn?.removeEventListener('click', onVidZoomReset);
@@ -3546,8 +3560,8 @@
           mediaModalStage.classList.add('gallery-stage-mode');
           const posterAttr = item.poster ? ` poster="${item.poster}"` : '';
           mediaModalStage.innerHTML = `
-            <div id="video-player-wrap" class="video-player-wrap">
-              <div id="video-viewport" class="gallery-viewport video-viewport" tabindex="0">
+            <div id="video-player-wrap" class="video-player-wrap media-protected">
+              <div id="video-viewport" class="gallery-viewport video-viewport media-protected" tabindex="0">
                 <div id="video-transform" class="gallery-transform video-transform">
                   <video
                     id="custom-video-el"
@@ -3555,8 +3569,13 @@
                     autoplay
                     playsinline
                     preload="auto"
+                    controlsList="nodownload noplaybackrate"
+                    disablePictureInPicture
+                    disableRemotePlayback
+                    draggable="false"
                     class="video-player-el border-1bit shadow-1bit"
                   ></video>
+                  <span class="media-shield" aria-hidden="true"></span>
                 </div>
 
                 <button id="video-center-play" type="button" class="video-center-play border-1bit shadow-1bit" aria-label="${t('videoPlayAria')}">

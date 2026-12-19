@@ -136,6 +136,11 @@
       videoRewindAria: 'Rewind 5 seconds',
       videoForwardAria: 'Forward 5 seconds',
       videoSeekAria: 'Video progress seek bar',
+      videoSpeedLabel: 'Playback speed',
+      videoSpeedAria: 'Playback speed',
+      videoSpeedNormal: 'Normal',
+      descMore: 'MORE',
+      descLess: 'LESS',
     },
     id: {
       pageTitle: 'TEGAR',
@@ -253,6 +258,11 @@
       videoRewindAria: 'Mundur 5 detik',
       videoForwardAria: 'Maju 5 detik',
       videoSeekAria: 'Bilah durasi video',
+      videoSpeedLabel: 'Kecepatan putar',
+      videoSpeedAria: 'Kecepatan putar',
+      videoSpeedNormal: 'Normal',
+      descMore: 'SELENGKAPNYA',
+      descLess: 'SEMBUNYIKAN',
     },
   };
 
@@ -2735,8 +2745,13 @@
   function initCustomVideoPlayer(entry) {
     destroyVideoPlayerControls();
     const wrap = mediaModalStage?.querySelector('#video-player-wrap');
+    const viewport = mediaModalStage?.querySelector('#video-viewport');
+    const transformEl = mediaModalStage?.querySelector('#video-transform');
     const video = mediaModalStage?.querySelector('#custom-video-el');
-    const controls = mediaModalStage?.querySelector('#video-controls');
+    const zoomIndicator = mediaModalStage?.querySelector('#video-zoom-indicator');
+    const zoomInBtn = mediaModalStage?.querySelector('#video-zoom-in');
+    const zoomOutBtn = mediaModalStage?.querySelector('#video-zoom-out');
+    const zoomResetBtn = mediaModalStage?.querySelector('#video-zoom-reset');
     const progressWrap = mediaModalStage?.querySelector('#video-progress-wrap');
     const progressFill = mediaModalStage?.querySelector('#video-progress-fill');
     const curTimeEl = mediaModalStage?.querySelector('#video-current-time');
@@ -2752,6 +2767,14 @@
     const subBtn = mediaModalStage?.querySelector('#video-sub-btn');
     const subOverlay = mediaModalStage?.querySelector('#video-sub-overlay');
     const subNotice = mediaModalStage?.querySelector('#video-sub-notice');
+    const speedBtn = mediaModalStage?.querySelector('#video-speed-btn');
+    const speedPopover = mediaModalStage?.querySelector('#video-speed-popover');
+    const speedCloseBtn = mediaModalStage?.querySelector('#video-speed-close');
+    const speedReadout = mediaModalStage?.querySelector('#video-speed-readout');
+    const speedSlider = mediaModalStage?.querySelector('#video-speed-slider');
+    const speedMinusBtn = mediaModalStage?.querySelector('#video-speed-minus');
+    const speedPlusBtn = mediaModalStage?.querySelector('#video-speed-plus');
+    const speedPresetBtns = speedPopover ? [...speedPopover.querySelectorAll('[data-speed-preset]')] : [];
 
     if (!wrap || !video || !playBtn) return;
 
@@ -2761,10 +2784,58 @@
     const VOL_OFF_SVG = `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="1" y="4" width="2" height="4"/><rect x="3" y="3" width="2" height="6"/><rect x="5" y="2" width="1" height="8"/><rect x="8" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="9" y="5" width="1" height="2"/><rect x="8" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/></svg>`;
 
     let isScrubbing = false;
-    let hideTimer = null;
     let noticeTimer = null;
     let subEnabled = false;
     let vttCues = [];
+    let speedMenuOpen = false;
+    let currentSpeed = 1;
+
+    // Zoom & pan state (matching photo full view)
+    let vidZoom = 1;
+    let vidPanX = 0;
+    let vidPanY = 0;
+    const activePointers = new Map();
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let panStartX = 0;
+    let panStartY = 0;
+    let pinchStartDist = 0;
+    let pinchStartZoom = 1;
+    let didDragMove = false;
+
+    const clampVidZoom = (z) => Math.min(GALLERY_MAX_ZOOM, Math.max(GALLERY_MIN_ZOOM, z));
+
+    function updateVidTransform(instant = false) {
+      if (!viewport || !transformEl || !zoomIndicator) return;
+      if (vidZoom <= 1) {
+        vidPanX = 0;
+        vidPanY = 0;
+      } else {
+        const rect = viewport.getBoundingClientRect();
+        const maxX = Math.max(0, (rect.width * (vidZoom - 1)) / 2 + 120);
+        const maxY = Math.max(0, (rect.height * (vidZoom - 1)) / 2 + 120);
+        vidPanX = clamp(vidPanX, -maxX, maxX);
+        vidPanY = clamp(vidPanY, -maxY, maxY);
+      }
+      transformEl.style.transition = instant ? 'none' : 'transform 0.14s steps(4, end)';
+      transformEl.style.transform = `translate3d(${vidPanX}px, ${vidPanY}px, 0) scale(${vidZoom})`;
+      viewport.classList.toggle('is-zoomed', vidZoom > 1);
+      zoomIndicator.textContent = `${Math.round(vidZoom * 100)}%`;
+    }
+
+    function setVidZoom(nextZoom, instant = false) {
+      vidZoom = clampVidZoom(Math.round(nextZoom * 100) / 100);
+      updateVidTransform(instant);
+    }
+
+    const onVidZoomIn = () => setVidZoom(vidZoom + GALLERY_STEP);
+    const onVidZoomOut = () => setVidZoom(vidZoom - GALLERY_STEP);
+    const onVidZoomReset = () => {
+      vidPanX = 0;
+      vidPanY = 0;
+      setVidZoom(1);
+    };
 
     if (typeof entry.item.subSrc === 'string' && entry.item.subSrc.trim() !== '') {
       fetch(entry.item.subSrc)
@@ -2778,16 +2849,26 @@
         });
     }
 
-    function showControls() {
-      wrap.classList.remove('controls-hidden');
-      if (hideTimer) clearTimeout(hideTimer);
-      if (!video.paused && !video.ended) {
-        hideTimer = setTimeout(() => {
-          if (!isScrubbing && !video.paused && !video.ended) {
-            wrap.classList.add('controls-hidden');
-          }
-        }, 2400);
-      }
+    function setPlaybackSpeed(rate) {
+      const clamped = Math.round(clamp(Number(rate) || 1, 0.25, 3.0) * 100) / 100;
+      currentSpeed = clamped;
+      video.playbackRate = clamped;
+      if (speedReadout) speedReadout.textContent = `${clamped.toFixed(2)}x`;
+      if (speedSlider) speedSlider.value = String(clamped);
+      speedPresetBtns.forEach((btn) => {
+        const presetVal = Number(btn.dataset.speedPreset);
+        const active = Math.abs(presetVal - clamped) < 0.01;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    function setSpeedMenuOpen(open) {
+      speedMenuOpen = open;
+      speedPopover?.classList.toggle('is-open', open);
+      speedPopover?.setAttribute('aria-hidden', String(!open));
+      speedBtn?.setAttribute('aria-pressed', String(open));
+      speedBtn?.classList.toggle('is-active', open);
     }
 
     function showNoSubNotice() {
@@ -2835,12 +2916,6 @@
       if (playIcon) playIcon.innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
       playBtn.setAttribute('aria-label', playing ? t('videoPauseAria') : t('videoPlayAria'));
       centerPlayBtn?.classList.toggle('is-hidden', playing);
-      if (!playing) {
-        wrap.classList.remove('controls-hidden');
-        if (hideTimer) clearTimeout(hideTimer);
-      } else {
-        showControls();
-      }
     }
 
     function updateMuteState() {
@@ -2865,33 +2940,28 @@
       } else {
         video.pause();
       }
-      showControls();
     };
 
     const onBack = () => {
       video.currentTime = Math.max(0, video.currentTime - 5);
       updateTimes();
-      showControls();
     };
 
     const onFwd = () => {
       const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
       video.currentTime = dur > 0 ? Math.min(dur, video.currentTime + 5) : video.currentTime + 5;
       updateTimes();
-      showControls();
     };
 
     const onMute = () => {
       video.muted = !video.muted;
       updateMuteState();
-      showControls();
     };
 
     const onRepeat = () => {
       video.loop = !video.loop;
       repeatBtn?.setAttribute('aria-pressed', String(video.loop));
       repeatBtn?.classList.toggle('is-active', video.loop);
-      showControls();
     };
 
     const onSubToggle = () => {
@@ -2904,16 +2974,114 @@
         subNotice?.classList.remove('is-visible');
       }
       updateSubtitle();
-      showControls();
     };
 
-    const onStagePointerMove = () => showControls();
-    const onStageClick = (e) => {
-      if (e.target.closest('#video-controls')) return;
-      if (wrap.classList.contains('controls-hidden')) {
-        showControls();
+    const onSpeedBtnClick = (e) => {
+      e.stopPropagation();
+      setSpeedMenuOpen(!speedMenuOpen);
+    };
+
+    const onSpeedCloseClick = (e) => {
+      e.stopPropagation();
+      setSpeedMenuOpen(false);
+    };
+
+    const onSpeedSliderInput = () => {
+      setPlaybackSpeed(parseFloat(speedSlider.value));
+    };
+
+    const onSpeedMinusClick = () => {
+      setPlaybackSpeed(currentSpeed - 0.05);
+    };
+
+    const onSpeedPlusClick = () => {
+      setPlaybackSpeed(currentSpeed + 0.05);
+    };
+
+    const onSpeedPresetClick = (e) => {
+      const btn = e.target.closest('[data-speed-preset]');
+      if (!btn) return;
+      setPlaybackSpeed(parseFloat(btn.dataset.speedPreset));
+    };
+
+    const onWrapClick = (e) => {
+      if (speedMenuOpen && !e.target.closest('#video-speed-popover') && !e.target.closest('#video-speed-btn')) {
+        setSpeedMenuOpen(false);
+      }
+    };
+
+    const onViewportClick = (e) => {
+      if (e.target.closest('.gallery-toolbar') || e.target.closest('#video-controls') || e.target.closest('#video-speed-popover')) return;
+      if (didDragMove) {
+        didDragMove = false;
+        return;
+      }
+      togglePlay();
+    };
+
+    const onViewportWheel = (e) => {
+      if (e.target.closest('#video-speed-popover') || e.target.closest('#video-controls')) return;
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? GALLERY_STEP : -GALLERY_STEP;
+      setVidZoom(vidZoom + delta, true);
+    };
+
+    const onViewportDblClick = (e) => {
+      if (e.target.closest('.gallery-toolbar') || e.target.closest('#video-controls') || e.target.closest('#video-speed-popover')) return;
+      e.preventDefault();
+      if (vidZoom > 1) {
+        onVidZoomReset();
       } else {
-        togglePlay();
+        setVidZoom(2);
+      }
+    };
+
+    const onViewportPointerDown = (e) => {
+      if (e.target.closest('.gallery-toolbar') || e.target.closest('#video-controls') || e.target.closest('#video-speed-popover') || e.target.closest('#video-center-play')) return;
+      viewport?.setPointerCapture?.(e.pointerId);
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      didDragMove = false;
+
+      if (activePointers.size === 2) {
+        isDragging = false;
+        const pts = [...activePointers.values()];
+        pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+        pinchStartZoom = vidZoom;
+      } else if (activePointers.size === 1 && vidZoom > 1) {
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        panStartX = vidPanX;
+        panStartY = vidPanY;
+        viewport?.classList.add('is-dragging');
+      }
+    };
+
+    const onViewportPointerMove = (e) => {
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 2) {
+        const pts = [...activePointers.values()];
+        const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        setVidZoom(pinchStartZoom * (dist / pinchStartDist), true);
+        didDragMove = true;
+      } else if (isDragging && vidZoom > 1) {
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        if (Math.hypot(dx, dy) > 4) didDragMove = true;
+        vidPanX = panStartX + dx;
+        vidPanY = panStartY + dy;
+        updateVidTransform(true);
+      }
+    };
+
+    const onViewportPointerUp = (e) => {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) pinchStartDist = 0;
+      if (activePointers.size === 0) {
+        isDragging = false;
+        viewport?.classList.remove('is-dragging');
       }
     };
 
@@ -2921,17 +3089,12 @@
       isScrubbing = true;
       progressWrap?.setPointerCapture?.(e.pointerId);
       seekFromClientX(e.clientX);
-      showControls();
     };
     const onProgMove = (e) => {
-      if (isScrubbing) {
-        seekFromClientX(e.clientX);
-        showControls();
-      }
+      if (isScrubbing) seekFromClientX(e.clientX);
     };
     const onProgUp = () => {
       isScrubbing = false;
-      showControls();
     };
 
     const onKeyDown = (e) => {
@@ -2946,9 +3109,21 @@
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
         onFwd();
+      } else if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        onVidZoomIn();
+      } else if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        onVidZoomOut();
+      } else if (e.key === '0') {
+        e.preventDefault();
+        onVidZoomReset();
       }
     };
 
+    zoomInBtn?.addEventListener('click', onVidZoomIn);
+    zoomOutBtn?.addEventListener('click', onVidZoomOut);
+    zoomResetBtn?.addEventListener('click', onVidZoomReset);
     playBtn.addEventListener('click', togglePlay);
     centerPlayBtn?.addEventListener('click', togglePlay);
     backBtn?.addEventListener('click', onBack);
@@ -2956,8 +3131,20 @@
     muteBtn?.addEventListener('click', onMute);
     repeatBtn?.addEventListener('click', onRepeat);
     subBtn?.addEventListener('click', onSubToggle);
-    wrap.addEventListener('pointermove', onStagePointerMove);
-    wrap.addEventListener('click', onStageClick);
+    speedBtn?.addEventListener('click', onSpeedBtnClick);
+    speedCloseBtn?.addEventListener('click', onSpeedCloseClick);
+    speedSlider?.addEventListener('input', onSpeedSliderInput);
+    speedMinusBtn?.addEventListener('click', onSpeedMinusClick);
+    speedPlusBtn?.addEventListener('click', onSpeedPlusClick);
+    speedPopover?.addEventListener('click', onSpeedPresetClick);
+    wrap.addEventListener('click', onWrapClick);
+    viewport?.addEventListener('click', onViewportClick);
+    viewport?.addEventListener('wheel', onViewportWheel, { passive: false });
+    viewport?.addEventListener('dblclick', onViewportDblClick);
+    viewport?.addEventListener('pointerdown', onViewportPointerDown);
+    viewport?.addEventListener('pointermove', onViewportPointerMove);
+    viewport?.addEventListener('pointerup', onViewportPointerUp);
+    viewport?.addEventListener('pointercancel', onViewportPointerUp);
     progressWrap?.addEventListener('pointerdown', onProgDown);
     progressWrap?.addEventListener('pointermove', onProgMove);
     progressWrap?.addEventListener('pointerup', onProgUp);
@@ -2969,13 +3156,20 @@
     video.addEventListener('ended', updatePlayState);
     document.addEventListener('keydown', onKeyDown);
 
+    setPlaybackSpeed(1);
+    updateVidTransform(true);
     updateTimes();
     updatePlayState();
     updateMuteState();
 
+    // Autoplay on full view
+    video.play().catch(() => {});
+
     cleanupVideoPlayerListeners = () => {
-      if (hideTimer) clearTimeout(hideTimer);
       if (noticeTimer) clearTimeout(noticeTimer);
+      zoomInBtn?.removeEventListener('click', onVidZoomIn);
+      zoomOutBtn?.removeEventListener('click', onVidZoomOut);
+      zoomResetBtn?.removeEventListener('click', onVidZoomReset);
       playBtn.removeEventListener('click', togglePlay);
       centerPlayBtn?.removeEventListener('click', togglePlay);
       backBtn?.removeEventListener('click', onBack);
@@ -2983,8 +3177,20 @@
       muteBtn?.removeEventListener('click', onMute);
       repeatBtn?.removeEventListener('click', onRepeat);
       subBtn?.removeEventListener('click', onSubToggle);
-      wrap.removeEventListener('pointermove', onStagePointerMove);
-      wrap.removeEventListener('click', onStageClick);
+      speedBtn?.removeEventListener('click', onSpeedBtnClick);
+      speedCloseBtn?.removeEventListener('click', onSpeedCloseClick);
+      speedSlider?.removeEventListener('input', onSpeedSliderInput);
+      speedMinusBtn?.removeEventListener('click', onSpeedMinusClick);
+      speedPlusBtn?.removeEventListener('click', onSpeedPlusClick);
+      speedPopover?.removeEventListener('click', onSpeedPresetClick);
+      wrap.removeEventListener('click', onWrapClick);
+      viewport?.removeEventListener('click', onViewportClick);
+      viewport?.removeEventListener('wheel', onViewportWheel);
+      viewport?.removeEventListener('dblclick', onViewportDblClick);
+      viewport?.removeEventListener('pointerdown', onViewportPointerDown);
+      viewport?.removeEventListener('pointermove', onViewportPointerMove);
+      viewport?.removeEventListener('pointerup', onViewportPointerUp);
+      viewport?.removeEventListener('pointercancel', onViewportPointerUp);
       progressWrap?.removeEventListener('pointerdown', onProgDown);
       progressWrap?.removeEventListener('pointermove', onProgMove);
       progressWrap?.removeEventListener('pointerup', onProgUp);
@@ -3286,7 +3492,23 @@
     $('#media-modal-type').textContent = category;
     $('#media-modal-year').textContent = displayDate;
     $('#media-modal-title').textContent = title;
-    $('#media-modal-desc').textContent = desc;
+    const mediaDescEl = $('#media-modal-desc');
+    const mediaDescWrap = $('#media-modal-desc-wrap');
+    const mediaDescToggle = $('#media-modal-desc-toggle');
+    if (mediaDescEl) mediaDescEl.textContent = desc;
+    if (mediaDescWrap && mediaDescToggle) {
+      mediaDescWrap.classList.remove('is-expanded');
+      mediaDescToggle.setAttribute('aria-expanded', 'false');
+      mediaDescToggle.textContent = t('descMore');
+      mediaDescToggle.classList.add('hidden');
+      requestAnimationFrame(() => {
+        if (mediaDescEl && mediaDescEl.scrollWidth > mediaDescEl.clientWidth + 2) {
+          mediaDescToggle.classList.remove('hidden');
+        } else if (mediaDescEl && mediaDescEl.scrollHeight > mediaDescEl.clientHeight + 2) {
+          mediaDescToggle.classList.remove('hidden');
+        }
+      });
+    }
     syncFullscreenBtn();
 
     if (!mediaModalStage) return;
@@ -3325,27 +3547,67 @@
           const posterAttr = item.poster ? ` poster="${item.poster}"` : '';
           mediaModalStage.innerHTML = `
             <div id="video-player-wrap" class="video-player-wrap">
-              <video
-                id="custom-video-el"
-                src="${item.src}"${posterAttr}
-                playsinline
-                preload="metadata"
-                class="video-player-el"
-              ></video>
+              <div id="video-viewport" class="gallery-viewport video-viewport" tabindex="0">
+                <div id="video-transform" class="gallery-transform video-transform">
+                  <video
+                    id="custom-video-el"
+                    src="${item.src}"${posterAttr}
+                    autoplay
+                    playsinline
+                    preload="auto"
+                    class="video-player-el border-1bit shadow-1bit"
+                  ></video>
+                </div>
 
-              <button id="video-center-play" type="button" class="video-center-play border-1bit shadow-1bit" aria-label="${t('videoPlayAria')}">
-                <svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
-                  <rect x="2" y="1" width="2" height="10"/>
-                  <rect x="4" y="2" width="2" height="8"/>
-                  <rect x="6" y="3" width="2" height="6"/>
-                  <rect x="8" y="4" width="2" height="4"/>
-                  <rect x="10" y="5" width="1" height="2"/>
-                </svg>
-              </button>
+                <button id="video-center-play" type="button" class="video-center-play border-1bit shadow-1bit" aria-label="${t('videoPlayAria')}">
+                  <svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+                    <rect x="2" y="1" width="2" height="10"/>
+                    <rect x="4" y="2" width="2" height="8"/>
+                    <rect x="6" y="3" width="2" height="6"/>
+                    <rect x="8" y="4" width="2" height="4"/>
+                    <rect x="10" y="5" width="1" height="2"/>
+                  </svg>
+                </button>
+              </div>
+
+              <!-- Top Zoom Toolbar & Indicator (same UI as Photo viewer, positioned at top) -->
+              <div class="gallery-toolbar video-zoom-toolbar border-1bit shadow-1bit" role="group" aria-label="Video zoom controls">
+                <button id="video-zoom-out" type="button" class="gallery-ctrl-btn" aria-label="Zoom out">−</button>
+                <button id="video-zoom-reset" type="button" class="gallery-ctrl-btn" aria-label="Reset zoom to 100%">1:1</button>
+                <button id="video-zoom-in" type="button" class="gallery-ctrl-btn" aria-label="Zoom in">+</button>
+              </div>
+
+              <div id="video-zoom-indicator" class="gallery-zoom-indicator video-zoom-indicator border-1bit shadow-1bit" aria-live="polite">
+                100%
+              </div>
 
               <div id="video-sub-notice" class="video-sub-notice border-1bit" role="status" aria-live="polite">${t('videoNoSubtitles')}</div>
               <div id="video-sub-overlay" class="video-sub-overlay" aria-live="polite"></div>
 
+              <!-- Pixelated Floating Playback Speed Popover -->
+              <div id="video-speed-popover" class="video-speed-popover border-1bit shadow-1bit" aria-hidden="true" role="dialog" aria-label="${t('videoSpeedAria')}">
+                <div class="video-speed-header">
+                  <button id="video-speed-close" type="button" class="video-speed-back" aria-label="Close playback speed">&lt;</button>
+                  <span class="text-[11px] font-bold tracking-wider uppercase">${t('videoSpeedLabel')}</span>
+                  <span class="w-5 shrink-0"></span>
+                </div>
+                <div id="video-speed-readout" class="video-speed-readout">1.00x</div>
+                <div class="video-speed-slider-row">
+                  <button id="video-speed-minus" type="button" class="video-ctrl-btn border-1bit" aria-label="Decrease speed">−</button>
+                  <input id="video-speed-slider" type="range" min="0.25" max="3.0" step="0.05" value="1" class="video-speed-slider" aria-label="${t('videoSpeedAria')}" />
+                  <button id="video-speed-plus" type="button" class="video-ctrl-btn border-1bit" aria-label="Increase speed">+</button>
+                </div>
+                <div class="video-speed-presets">
+                  <button type="button" data-speed-preset="1.0" class="video-speed-preset border-1bit is-active" aria-pressed="true">1.0</button>
+                  <button type="button" data-speed-preset="1.25" class="video-speed-preset border-1bit" aria-pressed="false">1.25</button>
+                  <button type="button" data-speed-preset="1.5" class="video-speed-preset border-1bit" aria-pressed="false">1.5</button>
+                  <button type="button" data-speed-preset="1.75" class="video-speed-preset border-1bit" aria-pressed="false">1.75</button>
+                  <button type="button" data-speed-preset="2.0" class="video-speed-preset border-1bit" aria-pressed="false">2.0</button>
+                  <button type="button" data-speed-preset="3.0" class="video-speed-preset border-1bit" aria-pressed="false">3.0</button>
+                </div>
+              </div>
+
+              <!-- Always-Visible Pixel Video Player Controls -->
               <div id="video-controls" class="video-controls border-1bit shadow-1bit">
                 <div id="video-progress-wrap" class="video-progress-wrap" role="slider" aria-label="${t('videoSeekAria')}" tabindex="0">
                   <div id="video-progress-fill" class="video-progress-fill"></div>
@@ -3368,6 +3630,21 @@
                   </div>
 
                   <div class="video-controls-group">
+                    <button id="video-speed-btn" type="button" aria-pressed="false" aria-label="${t('videoSpeedAria')}" title="${t('videoSpeedLabel')}" class="video-ctrl-btn border-1bit">
+                      <svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+                        <rect x="3" y="1" width="6" height="1"/>
+                        <rect x="2" y="2" width="1" height="1"/>
+                        <rect x="9" y="2" width="1" height="1"/>
+                        <rect x="1" y="3" width="1" height="6"/>
+                        <rect x="10" y="3" width="1" height="6"/>
+                        <rect x="2" y="9" width="1" height="1"/>
+                        <rect x="9" y="9" width="1" height="1"/>
+                        <rect x="3" y="10" width="6" height="1"/>
+                        <rect x="5" y="6" width="2" height="2"/>
+                        <rect x="7" y="5" width="1" height="1"/>
+                        <rect x="8" y="4" width="1" height="1"/>
+                      </svg>
+                    </button>
                     <button id="video-back-btn" type="button" aria-label="${t('videoRewindAria')}" title="-5s" class="video-ctrl-btn border-1bit">
                       <span class="text-[10px] font-bold">-5</span>
                     </button>
@@ -3672,6 +3949,15 @@
 
   ['#media-modal-close-btn', '#media-modal-close-footer'].forEach((sel) => {
     $(sel)?.addEventListener('click', closeMediaModal);
+  });
+
+  $('#media-modal-desc-toggle')?.addEventListener('click', () => {
+    const wrap = $('#media-modal-desc-wrap');
+    const btn = $('#media-modal-desc-toggle');
+    if (!wrap || !btn) return;
+    const expanded = wrap.classList.toggle('is-expanded');
+    btn.setAttribute('aria-expanded', String(expanded));
+    btn.textContent = expanded ? t('descLess') : t('descMore');
   });
 
   /* 9. LANGUAGE, LIGHT/DARK THEME & MONO/COLOR PALETTE TOGGLES */

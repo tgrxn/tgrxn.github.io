@@ -127,6 +127,15 @@
       modelHint: 'DRAG · SCROLL',
       modelAutoRotate: 'AUTO',
       modelReset: 'RESET',
+      videoNoSubtitles: 'No subtitles',
+      videoRepeatAria: 'Toggle repeat',
+      videoSubtitleAria: 'Toggle subtitles',
+      videoPlayAria: 'Play video',
+      videoPauseAria: 'Pause video',
+      videoMuteAria: 'Toggle mute',
+      videoRewindAria: 'Rewind 5 seconds',
+      videoForwardAria: 'Forward 5 seconds',
+      videoSeekAria: 'Video progress seek bar',
     },
     id: {
       pageTitle: 'TEGAR',
@@ -235,6 +244,15 @@
       modelHint: 'GESER · GULIR',
       modelAutoRotate: 'AUTO',
       modelReset: 'RESET',
+      videoNoSubtitles: 'Tidak ada subtitle',
+      videoRepeatAria: 'Aktifkan atau matikan ulangi',
+      videoSubtitleAria: 'Aktifkan atau matikan subtitle',
+      videoPlayAria: 'Putar video',
+      videoPauseAria: 'Jeda video',
+      videoMuteAria: 'Bisukan atau bunyikan audio',
+      videoRewindAria: 'Mundur 5 detik',
+      videoForwardAria: 'Maju 5 detik',
+      videoSeekAria: 'Bilah durasi video',
     },
   };
 
@@ -393,14 +411,17 @@
     ],
     VID: [
       {
-        src: '',
+        src: './Media/Video_01.mp4',
+        previewSrc: './Media/Video_01.gif',
         poster: '',
+        subSrc: '',
         year: '2026',
+        fullDate: '2026-12-19',
         label: { en: '[ ▶ CLIP SLOT ]', id: '[ ▶ SLOT KLIP ]' },
-        title: { en: 'Untitled Reel 01', id: 'Reel Tanpa Judul 01' },
+        title: { en: 'An everlasting journey', id: 'Perjalanan yang abadi' },
         description: {
-          en: 'Embed a short loop, screen capture, or video link here.',
-          id: 'Sematkan loop singkat, rekaman layar, atau tautan video di sini.',
+          en: 'Grow old together, embracing every journey of life, sharing countless memories & choosing each other through every moment. Love that lasts beyond time, forever & always.',
+          id: 'Menua bersama, merangkul setiap perjalanan hidup, berbagi kenangan tak terhitung & selalu memilih satu sama lain di setiap momen. Cinta yang bertahan melampaui waktu, selamanya & selalu.',
         },
         action: { en: 'OPEN FULLSCREEN', id: 'BUKA LAYAR PENUH' },
       },
@@ -430,10 +451,10 @@
         year: '2026',
         fullDate: '2026-12-19',
         label: { en: '[ ◆ 3D MODEL ]', id: '[ ◆ MODEL 3D ]' },
-        title: { en: 'Spaceship', id: 'Spaceship' },
+        title: { en: 'Spaceship', id: 'Pesawat Luar Angkasa' },
         description: {
           en: '3d model of spaceship',
-          id: '3d model of spaceship',
+          id: 'Model 3D pesawat luar angkasa',
         },
         action: { en: 'OPEN FULLSCREEN', id: 'BUKA LAYAR PENUH' },
       },
@@ -2175,6 +2196,25 @@
         `;
       }
       if (type === 'VID') {
+        const isImagePreview = /\.(gif|webp|png|jpe?g|avif)(\?.*)?$/i.test(previewSrc);
+        if (isImagePreview) {
+          return `
+            <div class="dither-50 media-preview-blend media-protected relative flex aspect-[16/10] w-full items-center justify-center overflow-hidden border-b border-[var(--border)] bg-[var(--recess)]">
+              <div class="media-preview-frame relative flex h-full max-w-full items-center justify-center bg-[var(--recess)]">
+                <img
+                  src="${previewSrc}"
+                  alt="${title}"
+                  loading="lazy"
+                  draggable="false"
+                  class="media-preview-img block h-full w-auto max-w-full object-contain"
+                />
+                <span class="media-preview-tint" aria-hidden="true"></span>
+              </div>
+              <span class="border-1bit absolute right-2 bottom-2 z-[3] bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold text-[var(--on-accent)]">▶</span>
+              <span class="media-shield" aria-hidden="true"></span>
+            </div>
+          `;
+        }
         const posterAttr = item.poster ? ` poster="${item.poster}"` : '';
         return `
           <div class="relative aspect-[16/10] w-full overflow-hidden border-b border-[var(--border)] bg-[var(--recess)]">
@@ -2650,6 +2690,314 @@
     };
   }
 
+  function parseVTT(raw) {
+    if (typeof raw !== 'string' || raw.trim() === '') return [];
+    const blocks = raw.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split(/\n\n+/);
+    const cues = [];
+    const toSec = (ts) => {
+      const parts = ts.trim().split(':');
+      if (parts.length === 3) {
+        return Number(parts[0]) * 3600 + Number(parts[1]) * 60 + parseFloat(parts[2]);
+      }
+      if (parts.length === 2) {
+        return Number(parts[0]) * 60 + parseFloat(parts[1]);
+      }
+      return 0;
+    };
+    for (const block of blocks) {
+      const lines = block.trim().split('\n');
+      const timeIdx = lines.findIndex((l) => l.includes('-->'));
+      if (timeIdx === -1) continue;
+      const [startRaw, endRaw] = lines[timeIdx].split('-->');
+      const start = toSec(startRaw);
+      const end = toSec((endRaw || '').trim().split(/\s+/)[0]);
+      const text = lines
+        .slice(timeIdx + 1)
+        .join('\n')
+        .replace(/<[^>]+>/g, '')
+        .trim();
+      if (Number.isFinite(start) && Number.isFinite(end) && end >= start && text) {
+        cues.push({ start, end, text });
+      }
+    }
+    return cues;
+  }
+
+  let cleanupVideoPlayerListeners = null;
+
+  function destroyVideoPlayerControls() {
+    if (typeof cleanupVideoPlayerListeners === 'function') {
+      cleanupVideoPlayerListeners();
+      cleanupVideoPlayerListeners = null;
+    }
+  }
+
+  function initCustomVideoPlayer(entry) {
+    destroyVideoPlayerControls();
+    const wrap = mediaModalStage?.querySelector('#video-player-wrap');
+    const video = mediaModalStage?.querySelector('#custom-video-el');
+    const controls = mediaModalStage?.querySelector('#video-controls');
+    const progressWrap = mediaModalStage?.querySelector('#video-progress-wrap');
+    const progressFill = mediaModalStage?.querySelector('#video-progress-fill');
+    const curTimeEl = mediaModalStage?.querySelector('#video-current-time');
+    const durTimeEl = mediaModalStage?.querySelector('#video-duration-time');
+    const playBtn = mediaModalStage?.querySelector('#video-play-btn');
+    const playIcon = mediaModalStage?.querySelector('#video-play-icon');
+    const centerPlayBtn = mediaModalStage?.querySelector('#video-center-play');
+    const backBtn = mediaModalStage?.querySelector('#video-back-btn');
+    const fwdBtn = mediaModalStage?.querySelector('#video-fwd-btn');
+    const muteBtn = mediaModalStage?.querySelector('#video-mute-btn');
+    const muteIcon = mediaModalStage?.querySelector('#video-mute-icon');
+    const repeatBtn = mediaModalStage?.querySelector('#video-repeat-btn');
+    const subBtn = mediaModalStage?.querySelector('#video-sub-btn');
+    const subOverlay = mediaModalStage?.querySelector('#video-sub-overlay');
+    const subNotice = mediaModalStage?.querySelector('#video-sub-notice');
+
+    if (!wrap || !video || !playBtn) return;
+
+    const PLAY_SVG = `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="2" y="1" width="2" height="10"/><rect x="4" y="2" width="2" height="8"/><rect x="6" y="3" width="2" height="6"/><rect x="8" y="4" width="2" height="4"/><rect x="10" y="5" width="1" height="2"/></svg>`;
+    const PAUSE_SVG = `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="3" height="8"/><rect x="7" y="2" width="3" height="8"/></svg>`;
+    const VOL_ON_SVG = `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="1" y="4" width="2" height="4"/><rect x="3" y="3" width="2" height="6"/><rect x="5" y="2" width="1" height="8"/><rect x="8" y="4" width="1" height="4"/><rect x="10" y="2" width="1" height="8"/></svg>`;
+    const VOL_OFF_SVG = `<svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true"><rect x="1" y="4" width="2" height="4"/><rect x="3" y="3" width="2" height="6"/><rect x="5" y="2" width="1" height="8"/><rect x="8" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="9" y="5" width="1" height="2"/><rect x="8" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/></svg>`;
+
+    let isScrubbing = false;
+    let hideTimer = null;
+    let noticeTimer = null;
+    let subEnabled = false;
+    let vttCues = [];
+
+    if (typeof entry.item.subSrc === 'string' && entry.item.subSrc.trim() !== '') {
+      fetch(entry.item.subSrc)
+        .then((res) => (res.ok ? res.text() : ''))
+        .then((txt) => {
+          vttCues = parseVTT(txt);
+          updateSubtitle();
+        })
+        .catch(() => {
+          vttCues = [];
+        });
+    }
+
+    function showControls() {
+      wrap.classList.remove('controls-hidden');
+      if (hideTimer) clearTimeout(hideTimer);
+      if (!video.paused && !video.ended) {
+        hideTimer = setTimeout(() => {
+          if (!isScrubbing && !video.paused && !video.ended) {
+            wrap.classList.add('controls-hidden');
+          }
+        }, 2400);
+      }
+    }
+
+    function showNoSubNotice() {
+      if (!subNotice) return;
+      subNotice.textContent = t('videoNoSubtitles');
+      subNotice.classList.add('is-visible');
+      if (noticeTimer) clearTimeout(noticeTimer);
+      noticeTimer = setTimeout(() => {
+        subNotice.classList.remove('is-visible');
+      }, 2200);
+    }
+
+    function updateSubtitle() {
+      if (!subOverlay) return;
+      if (!subEnabled || !vttCues.length) {
+        subOverlay.textContent = '';
+        subOverlay.classList.remove('is-visible');
+        return;
+      }
+      const cur = video.currentTime;
+      const active = vttCues.find((c) => cur >= c.start && cur <= c.end);
+      if (active) {
+        subOverlay.textContent = active.text;
+        subOverlay.classList.add('is-visible');
+      } else {
+        subOverlay.textContent = '';
+        subOverlay.classList.remove('is-visible');
+      }
+    }
+
+    function updateTimes() {
+      const cur = video.currentTime || 0;
+      const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+      if (curTimeEl) curTimeEl.textContent = formatAudioTime(cur);
+      if (durTimeEl) durTimeEl.textContent = formatAudioTime(dur);
+      if (progressFill) {
+        const pct = dur > 0 ? Math.max(0, Math.min(100, (cur / dur) * 100)) : 0;
+        progressFill.style.width = `${pct}%`;
+      }
+      updateSubtitle();
+    }
+
+    function updatePlayState() {
+      const playing = !video.paused && !video.ended;
+      if (playIcon) playIcon.innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
+      playBtn.setAttribute('aria-label', playing ? t('videoPauseAria') : t('videoPlayAria'));
+      centerPlayBtn?.classList.toggle('is-hidden', playing);
+      if (!playing) {
+        wrap.classList.remove('controls-hidden');
+        if (hideTimer) clearTimeout(hideTimer);
+      } else {
+        showControls();
+      }
+    }
+
+    function updateMuteState() {
+      if (muteIcon) muteIcon.innerHTML = video.muted || video.volume === 0 ? VOL_OFF_SVG : VOL_ON_SVG;
+    }
+
+    function seekFromClientX(clientX) {
+      if (!progressWrap) return;
+      const rect = progressWrap.getBoundingClientRect();
+      if (rect.width <= 0) return;
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+      if (dur > 0) {
+        video.currentTime = ratio * dur;
+        updateTimes();
+      }
+    }
+
+    const togglePlay = () => {
+      if (video.paused || video.ended) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+      showControls();
+    };
+
+    const onBack = () => {
+      video.currentTime = Math.max(0, video.currentTime - 5);
+      updateTimes();
+      showControls();
+    };
+
+    const onFwd = () => {
+      const dur = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+      video.currentTime = dur > 0 ? Math.min(dur, video.currentTime + 5) : video.currentTime + 5;
+      updateTimes();
+      showControls();
+    };
+
+    const onMute = () => {
+      video.muted = !video.muted;
+      updateMuteState();
+      showControls();
+    };
+
+    const onRepeat = () => {
+      video.loop = !video.loop;
+      repeatBtn?.setAttribute('aria-pressed', String(video.loop));
+      repeatBtn?.classList.toggle('is-active', video.loop);
+      showControls();
+    };
+
+    const onSubToggle = () => {
+      subEnabled = !subEnabled;
+      subBtn?.setAttribute('aria-pressed', String(subEnabled));
+      subBtn?.classList.toggle('is-active', subEnabled);
+      if (subEnabled && !vttCues.length) {
+        showNoSubNotice();
+      } else {
+        subNotice?.classList.remove('is-visible');
+      }
+      updateSubtitle();
+      showControls();
+    };
+
+    const onStagePointerMove = () => showControls();
+    const onStageClick = (e) => {
+      if (e.target.closest('#video-controls')) return;
+      if (wrap.classList.contains('controls-hidden')) {
+        showControls();
+      } else {
+        togglePlay();
+      }
+    };
+
+    const onProgDown = (e) => {
+      isScrubbing = true;
+      progressWrap?.setPointerCapture?.(e.pointerId);
+      seekFromClientX(e.clientX);
+      showControls();
+    };
+    const onProgMove = (e) => {
+      if (isScrubbing) {
+        seekFromClientX(e.clientX);
+        showControls();
+      }
+    };
+    const onProgUp = () => {
+      isScrubbing = false;
+      showControls();
+    };
+
+    const onKeyDown = (e) => {
+      if (!mediaModal || mediaModal.classList.contains('hidden')) return;
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        togglePlay();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        onBack();
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        onFwd();
+      }
+    };
+
+    playBtn.addEventListener('click', togglePlay);
+    centerPlayBtn?.addEventListener('click', togglePlay);
+    backBtn?.addEventListener('click', onBack);
+    fwdBtn?.addEventListener('click', onFwd);
+    muteBtn?.addEventListener('click', onMute);
+    repeatBtn?.addEventListener('click', onRepeat);
+    subBtn?.addEventListener('click', onSubToggle);
+    wrap.addEventListener('pointermove', onStagePointerMove);
+    wrap.addEventListener('click', onStageClick);
+    progressWrap?.addEventListener('pointerdown', onProgDown);
+    progressWrap?.addEventListener('pointermove', onProgMove);
+    progressWrap?.addEventListener('pointerup', onProgUp);
+    progressWrap?.addEventListener('pointercancel', onProgUp);
+    video.addEventListener('loadedmetadata', updateTimes);
+    video.addEventListener('timeupdate', updateTimes);
+    video.addEventListener('play', updatePlayState);
+    video.addEventListener('pause', updatePlayState);
+    video.addEventListener('ended', updatePlayState);
+    document.addEventListener('keydown', onKeyDown);
+
+    updateTimes();
+    updatePlayState();
+    updateMuteState();
+
+    cleanupVideoPlayerListeners = () => {
+      if (hideTimer) clearTimeout(hideTimer);
+      if (noticeTimer) clearTimeout(noticeTimer);
+      playBtn.removeEventListener('click', togglePlay);
+      centerPlayBtn?.removeEventListener('click', togglePlay);
+      backBtn?.removeEventListener('click', onBack);
+      fwdBtn?.removeEventListener('click', onFwd);
+      muteBtn?.removeEventListener('click', onMute);
+      repeatBtn?.removeEventListener('click', onRepeat);
+      subBtn?.removeEventListener('click', onSubToggle);
+      wrap.removeEventListener('pointermove', onStagePointerMove);
+      wrap.removeEventListener('click', onStageClick);
+      progressWrap?.removeEventListener('pointerdown', onProgDown);
+      progressWrap?.removeEventListener('pointermove', onProgMove);
+      progressWrap?.removeEventListener('pointerup', onProgUp);
+      progressWrap?.removeEventListener('pointercancel', onProgUp);
+      video.removeEventListener('loadedmetadata', updateTimes);
+      video.removeEventListener('timeupdate', updateTimes);
+      video.removeEventListener('play', updatePlayState);
+      video.removeEventListener('pause', updatePlayState);
+      video.removeEventListener('ended', updatePlayState);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }
+
   let cleanupModelViewerListeners = null;
 
   function destroyModelViewerControls() {
@@ -2747,6 +3095,7 @@
 
   function destroyGalleryControls() {
     destroyAudioPlayerControls();
+    destroyVideoPlayerControls();
     destroyModelViewerControls();
     if (typeof cleanupGalleryListeners === 'function') {
       cleanupGalleryListeners();
@@ -2972,8 +3321,86 @@
       } else {
         mediaModalStage.classList.remove('gallery-stage-mode');
         if (type === 'VID') {
+          mediaModalStage.classList.add('gallery-stage-mode');
           const posterAttr = item.poster ? ` poster="${item.poster}"` : '';
-          mediaModalStage.innerHTML = `<video src="${item.src}"${posterAttr} controls autoplay playsinline class="border-1bit max-h-full max-w-full bg-black"></video>`;
+          mediaModalStage.innerHTML = `
+            <div id="video-player-wrap" class="video-player-wrap">
+              <video
+                id="custom-video-el"
+                src="${item.src}"${posterAttr}
+                playsinline
+                preload="metadata"
+                class="video-player-el"
+              ></video>
+
+              <button id="video-center-play" type="button" class="video-center-play border-1bit shadow-1bit" aria-label="${t('videoPlayAria')}">
+                <svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+                  <rect x="2" y="1" width="2" height="10"/>
+                  <rect x="4" y="2" width="2" height="8"/>
+                  <rect x="6" y="3" width="2" height="6"/>
+                  <rect x="8" y="4" width="2" height="4"/>
+                  <rect x="10" y="5" width="1" height="2"/>
+                </svg>
+              </button>
+
+              <div id="video-sub-notice" class="video-sub-notice border-1bit" role="status" aria-live="polite">${t('videoNoSubtitles')}</div>
+              <div id="video-sub-overlay" class="video-sub-overlay" aria-live="polite"></div>
+
+              <div id="video-controls" class="video-controls border-1bit shadow-1bit">
+                <div id="video-progress-wrap" class="video-progress-wrap" role="slider" aria-label="${t('videoSeekAria')}" tabindex="0">
+                  <div id="video-progress-fill" class="video-progress-fill"></div>
+                </div>
+                <div class="video-controls-row">
+                  <div class="video-controls-group">
+                    <button id="video-repeat-btn" type="button" aria-pressed="false" aria-label="${t('videoRepeatAria')}" title="${t('videoRepeatAria')}" class="video-ctrl-btn border-1bit">
+                      <svg width="15" height="15" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+                        <rect x="2" y="2" width="7" height="1"/>
+                        <rect x="8" y="1" width="1" height="3"/>
+                        <rect x="9" y="2" width="1" height="1"/>
+                        <rect x="1" y="3" width="1" height="3"/>
+                        <rect x="10" y="6" width="1" height="3"/>
+                        <rect x="3" y="9" width="7" height="1"/>
+                        <rect x="3" y="8" width="1" height="3"/>
+                        <rect x="2" y="9" width="1" height="1"/>
+                      </svg>
+                    </button>
+                    <span id="video-current-time" class="video-time">0:00</span>
+                  </div>
+
+                  <div class="video-controls-group">
+                    <button id="video-back-btn" type="button" aria-label="${t('videoRewindAria')}" title="-5s" class="video-ctrl-btn border-1bit">
+                      <span class="text-[10px] font-bold">-5</span>
+                    </button>
+                    <button id="video-play-btn" type="button" aria-label="${t('videoPlayAria')}" class="video-ctrl-btn video-play-main border-1bit">
+                      <span id="video-play-icon" class="inline-flex"></span>
+                    </button>
+                    <button id="video-fwd-btn" type="button" aria-label="${t('videoForwardAria')}" title="+5s" class="video-ctrl-btn border-1bit">
+                      <span class="text-[10px] font-bold">+5</span>
+                    </button>
+                    <button id="video-mute-btn" type="button" aria-label="${t('videoMuteAria')}" class="video-ctrl-btn border-1bit">
+                      <span id="video-mute-icon" class="inline-flex"></span>
+                    </button>
+                  </div>
+
+                  <div class="video-controls-group">
+                    <span id="video-duration-time" class="video-time text-[var(--muted)]">0:00</span>
+                    <button id="video-sub-btn" type="button" aria-pressed="false" aria-label="${t('videoSubtitleAria')}" title="${t('videoSubtitleAria')}" class="video-ctrl-btn border-1bit">
+                      <svg width="16" height="16" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
+                        <rect x="1" y="2" width="10" height="1"/>
+                        <rect x="1" y="9" width="10" height="1"/>
+                        <rect x="1" y="3" width="1" height="6"/>
+                        <rect x="10" y="3" width="1" height="6"/>
+                        <rect x="3" y="5" width="3" height="1"/>
+                        <rect x="7" y="5" width="2" height="1"/>
+                        <rect x="3" y="7" width="6" height="1"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          initCustomVideoPlayer(entry);
         } else if (type === 'AUD') {
           const waveData = Array.isArray(item.waveform) && item.waveform.length > 0
             ? item.waveform

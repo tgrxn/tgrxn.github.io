@@ -10,7 +10,7 @@ This is a living project. I'll keep updating it anytime whenever I find somethin
 
 * **01. Anything**: Random stuff, archives, and diary entries.
 * **02. Notes**: Short lists, thoughts, and index entries.
-* **03. Media**: Photos (`IMG`), videos (`VID`), and audio (`AUD`) with a fullscreen viewer.
+* **03. Media**: Photos (`IMG`), videos (`VID`), 3D model (`MDL`), and audio (`AUD`) with a fullscreen viewer.
 * **04. Contact**: Where to find me directly.
 
 ## Features

@@ -582,31 +582,31 @@
       class="flex flex-1 items-center justify-center overflow-auto bg-[var(--recess)] p-4 sm:p-6"></div>
 
     <div
-      class="flex shrink-0 flex-col gap-3 border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-      <div class="min-w-0 space-y-0.5">
-        <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase text-[var(--accent-text)]">
-          <span id="media-modal-code"></span>
-          <span aria-hidden="true">·</span>
-          <span id="media-modal-type"></span>
-          <span aria-hidden="true">·</span>
-          <span id="media-modal-year" class="text-[var(--muted)]"></span>
-        </div>
+      class="media-modal-footer shrink-0 border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3 sm:px-6">
+      <div class="media-modal-meta flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase text-[var(--accent-text)]">
+        <span id="media-modal-code"></span>
+        <span aria-hidden="true">·</span>
+        <span id="media-modal-type"></span>
+        <span aria-hidden="true">·</span>
+        <span id="media-modal-year" class="text-[var(--muted)]"></span>
+      </div>
+      <div class="media-modal-heading min-w-0 space-y-0.5">
         <h3 id="media-modal-title" class="font-title truncate text-sm font-bold tracking-tight sm:text-base"></h3>
         <div id="media-modal-desc-wrap" class="media-desc-wrap">
           <div id="media-modal-desc-inner" class="media-desc-inner">
             <p id="media-modal-desc" class="media-desc-text text-xs leading-relaxed text-[var(--muted)]"></p>
           </div>
-          <button
-            id="media-modal-desc-toggle"
-            type="button"
-            class="media-desc-toggle border-1bit hidden rounded-sm px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase"
-            aria-expanded="false"
-            aria-controls="media-modal-desc-inner"
-          >MORE</button>
         </div>
       </div>
+      <button
+        id="media-modal-desc-toggle"
+        type="button"
+        class="media-desc-toggle border-1bit hidden shrink-0 rounded-sm px-2.5 py-1 text-[10px] font-bold leading-none tracking-wider uppercase"
+        aria-expanded="false"
+        aria-controls="media-modal-desc-inner"
+      >MORE</button>
       <button id="media-modal-close-footer" type="button" data-i18n="mediaClose"
-        class="btn-1bit shrink-0 rounded-sm px-4 py-2 text-xs font-bold uppercase sm:py-1.5">
+        class="media-modal-close-footer btn-1bit shrink-0 rounded-sm px-4 py-2 text-xs font-bold uppercase sm:py-1.5">
         CLOSE
       </button>
     </div>

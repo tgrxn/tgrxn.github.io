@@ -3015,9 +3015,7 @@
       if (e.target.closest('.gallery-toolbar') || e.target.closest('#video-controls') || e.target.closest('#video-speed-popover')) return;
       if (didDragMove) {
         didDragMove = false;
-        return;
       }
-      togglePlay();
     };
 
     const onViewportWheel = (e) => {
@@ -3126,7 +3124,6 @@
     zoomOutBtn?.addEventListener('click', onVidZoomOut);
     zoomResetBtn?.addEventListener('click', onVidZoomReset);
     playBtn.addEventListener('click', togglePlay);
-    centerPlayBtn?.addEventListener('click', togglePlay);
     backBtn?.addEventListener('click', onBack);
     fwdBtn?.addEventListener('click', onFwd);
     muteBtn?.addEventListener('click', onMute);
@@ -3152,13 +3149,19 @@
     progressWrap?.addEventListener('pointercancel', onProgUp);
     video.addEventListener('loadedmetadata', updateTimes);
     video.addEventListener('timeupdate', updateTimes);
-    const blockVideoAction = (e) => e.preventDefault();
+    const blockVideoAction = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      return false;
+    };
     const vidWrapEl = mediaModalStage?.querySelector('#video-player-wrap');
-    vidWrapEl?.addEventListener('contextmenu', blockVideoAction);
-    vidWrapEl?.addEventListener('dragstart', blockVideoAction);
-    vidWrapEl?.addEventListener('copy', blockVideoAction);
-    video.addEventListener('contextmenu', blockVideoAction);
-    video.addEventListener('dragstart', blockVideoAction);
+    vidWrapEl?.addEventListener('contextmenu', blockVideoAction, true);
+    vidWrapEl?.addEventListener('dragstart', blockVideoAction, true);
+    vidWrapEl?.addEventListener('copy', blockVideoAction, true);
+    viewport?.addEventListener('contextmenu', blockVideoAction, true);
+    viewport?.addEventListener('dragstart', blockVideoAction, true);
+    video.addEventListener('contextmenu', blockVideoAction, true);
+    video.addEventListener('dragstart', blockVideoAction, true);
 
     video.addEventListener('play', updatePlayState);
     video.addEventListener('pause', updatePlayState);
@@ -3176,16 +3179,17 @@
 
     cleanupVideoPlayerListeners = () => {
       if (noticeTimer) clearTimeout(noticeTimer);
-      vidWrapEl?.removeEventListener('contextmenu', blockVideoAction);
-      vidWrapEl?.removeEventListener('dragstart', blockVideoAction);
-      vidWrapEl?.removeEventListener('copy', blockVideoAction);
-      video.removeEventListener('contextmenu', blockVideoAction);
-      video.removeEventListener('dragstart', blockVideoAction);
+      vidWrapEl?.removeEventListener('contextmenu', blockVideoAction, true);
+      vidWrapEl?.removeEventListener('dragstart', blockVideoAction, true);
+      vidWrapEl?.removeEventListener('copy', blockVideoAction, true);
+      viewport?.removeEventListener('contextmenu', blockVideoAction, true);
+      viewport?.removeEventListener('dragstart', blockVideoAction, true);
+      video.removeEventListener('contextmenu', blockVideoAction, true);
+      video.removeEventListener('dragstart', blockVideoAction, true);
       zoomInBtn?.removeEventListener('click', onVidZoomIn);
       zoomOutBtn?.removeEventListener('click', onVidZoomOut);
       zoomResetBtn?.removeEventListener('click', onVidZoomReset);
       playBtn.removeEventListener('click', togglePlay);
-      centerPlayBtn?.removeEventListener('click', togglePlay);
       backBtn?.removeEventListener('click', onBack);
       fwdBtn?.removeEventListener('click', onFwd);
       muteBtn?.removeEventListener('click', onMute);
@@ -3578,15 +3582,7 @@
                   <span class="media-shield" aria-hidden="true"></span>
                 </div>
 
-                <button id="video-center-play" type="button" class="video-center-play border-1bit shadow-1bit" aria-label="${t('videoPlayAria')}">
-                  <svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">
-                    <rect x="2" y="1" width="2" height="10"/>
-                    <rect x="4" y="2" width="2" height="8"/>
-                    <rect x="6" y="3" width="2" height="6"/>
-                    <rect x="8" y="4" width="2" height="4"/>
-                    <rect x="10" y="5" width="1" height="2"/>
-                  </svg>
-                </button>
+                
               </div>
 
               <!-- Top Zoom Toolbar & Indicator (same UI as Photo viewer, positioned at top) -->

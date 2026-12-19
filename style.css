@@ -9,6 +9,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-100.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: italic;
@@ -16,6 +17,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-100italic.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
@@ -23,6 +25,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-200.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: italic;
@@ -30,6 +33,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-200italic.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
@@ -37,6 +41,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-300.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: italic;
@@ -44,6 +49,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-300italic.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
@@ -51,6 +57,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-regular.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: italic;
@@ -58,6 +65,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-italic.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
@@ -65,6 +73,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-500.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: italic;
@@ -72,6 +81,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-500italic.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
@@ -79,6 +89,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-600.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: italic;
@@ -86,6 +97,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-600italic.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
@@ -93,6 +105,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-700.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: italic;
@@ -100,6 +113,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-700italic.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
@@ -107,6 +121,7 @@
   font-display: swap;
   src: url('./fonts/jetbrains-mono-v24-latin-800.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'JetBrains Mono';
   font-style: italic;
@@ -123,6 +138,7 @@
   font-display: swap;
   src: url('./fonts/space-mono-v17-latin-regular.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'Space Mono';
   font-style: italic;
@@ -130,6 +146,7 @@
   font-display: swap;
   src: url('./fonts/space-mono-v17-latin-italic.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'Space Mono';
   font-style: normal;
@@ -137,6 +154,7 @@
   font-display: swap;
   src: url('./fonts/space-mono-v17-latin-700.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'Space Mono';
   font-style: italic;
@@ -153,6 +171,7 @@
   font-display: swap;
   src: url('./fonts/roboto-mono-v31-latin-regular.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'Roboto Mono';
   font-style: normal;
@@ -160,6 +179,7 @@
   font-display: swap;
   src: url('./fonts/roboto-mono-v31-latin-500.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'Roboto Mono';
   font-style: normal;
@@ -167,6 +187,7 @@
   font-display: swap;
   src: url('./fonts/roboto-mono-v31-latin-600.woff2') format('woff2');
 }
+
 @font-face {
   font-family: 'Roboto Mono';
   font-style: normal;
@@ -1948,6 +1969,7 @@ html[data-intro-mode="refresh"] main {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .audio-lyrics-wrap,
   .audio-lyric-line {
     transition: none !important;
@@ -2374,10 +2396,10 @@ html[data-intro-mode="refresh"] main {
   paint-order: stroke fill;
   text-shadow:
     -1px -1px 0 #000000,
-     1px -1px 0 #000000,
-    -1px  1px 0 #000000,
-     1px  1px 0 #000000,
-     0px  2px 4px rgba(0, 0, 0, 0.85);
+    1px -1px 0 #000000,
+    -1px 1px 0 #000000,
+    1px 1px 0 #000000,
+    0px 2px 4px rgba(0, 0, 0, 0.85);
   white-space: pre-line;
   pointer-events: none;
   opacity: 0;
@@ -2411,75 +2433,17 @@ html[data-intro-mode="refresh"] main {
   transform: translate(-50%, 0);
 }
 
-/* Fullscreen Modal Footer Grid & Description More / Less Toggle */
-.media-modal-footer {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "meta more"
-    "heading heading"
-    "close close";
-  align-items: center;
-  column-gap: 0.75rem;
-  row-gap: 0.5rem;
-}
-
-.media-modal-meta {
-  grid-area: meta;
-  min-width: 0;
-}
-
-.media-modal-heading {
-  grid-area: heading;
-  min-width: 0;
+/* Fullscreen Modal Description More / Less Toggle */
+.media-desc-wrap {
+  display: block;
 }
 
 .media-desc-toggle {
-  grid-area: more;
-  justify-self: end;
   background-color: var(--accent);
   border-color: var(--accent-dark);
   color: var(--on-accent);
   cursor: pointer;
   transition: background-color 0.16s steps(2, end), color 0.16s steps(2, end), transform 0.14s steps(2, end);
-}
-
-.media-modal-close-footer {
-  grid-area: close;
-  width: 100%;
-  margin-top: 0.15rem;
-}
-
-@media (min-width: 640px) {
-  .media-modal-footer {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      "meta more"
-      "heading close";
-    align-items: start;
-    column-gap: 1rem;
-    row-gap: 0.35rem;
-  }
-
-  .media-modal-meta {
-    align-self: center;
-  }
-
-  .media-desc-toggle {
-    align-self: center;
-    width: 100%;
-    text-align: center;
-  }
-
-  .media-modal-close-footer {
-    width: 100%;
-    margin-top: 0;
-    align-self: start;
-  }
-}
-
-.media-desc-wrap {
-  display: block;
 }
 
 .media-desc-inner {
@@ -2563,6 +2527,7 @@ html[data-intro-mode="refresh"] main {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   .video-center-play,
   .video-sub-overlay,
   .video-sub-notice,

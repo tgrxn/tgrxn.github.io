@@ -592,7 +592,18 @@
           <span id="media-modal-year" class="text-[var(--muted)]"></span>
         </div>
         <h3 id="media-modal-title" class="font-title truncate text-sm font-bold tracking-tight sm:text-base"></h3>
-        <p id="media-modal-desc" class="truncate text-xs text-[var(--muted)]"></p>
+        <div id="media-modal-desc-wrap" class="media-desc-wrap">
+          <div id="media-modal-desc-inner" class="media-desc-inner">
+            <p id="media-modal-desc" class="media-desc-text text-xs leading-relaxed text-[var(--muted)]"></p>
+          </div>
+          <button
+            id="media-modal-desc-toggle"
+            type="button"
+            class="media-desc-toggle border-1bit hidden rounded-sm px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase"
+            aria-expanded="false"
+            aria-controls="media-modal-desc-inner"
+          >MORE</button>
+        </div>
       </div>
       <button id="media-modal-close-footer" type="button" data-i18n="mediaClose"
         class="btn-1bit shrink-0 rounded-sm px-4 py-2 text-xs font-bold uppercase sm:py-1.5">
